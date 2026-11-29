@@ -1,47 +1,96 @@
 {{extend layout}}
-
 {{block 'css'}}
 <link rel="stylesheet" type="text/css" href="{{pluResPath}}/help/index.css" />
 {{/block}}
-
 {{block 'main'}}
+<div id="container">
+      <div class="top-mizuhiki"></div>
+      <div class="washi-pattern"></div>
+      <svg class="bg-ornament" aria-hidden="true" viewBox="0 0 900 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Decorative red Mizuhiki cord curves & floating peach blossoms -->
+        <path d="M-20 55 Q 190 5, 380 45 T 890 25" stroke="#d9385a" stroke-opacity="0.14" stroke-width="2" fill="none"/>
+        <path d="M-20 68 Q 210 22, 400 58 T 910 38" stroke="#d6a253" stroke-opacity="0.18" stroke-width="1.4" stroke-dasharray="5 5" fill="none"/>
+        <g fill="#ec4899" fill-opacity="0.18">
+          <path d="M76 22 C80 12, 92 12, 89 24 C99 21, 103 32, 93 36 C99 45, 89 52, 83 43 C77 52, 67 45, 73 36 C63 32, 67 21, 76 22 Z"/>
+          <path d="M468 20 C471 13, 480 13, 478 21 C486 19, 489 27, 481 30 C486 37, 478 42, 474 35 C470 42, 462 37, 467 30 C459 27, 462 19, 468 20 Z"/>
+          <circle cx="430" cy="48" r="3.5"/>
+          <circle cx="145" cy="18" r="2.8"/>
+        </g>
+      </svg>
 
-<div class="help-page">
-  <header class="help-hero">
-    <span class="help-hero-bar" aria-hidden="true"></span>
-    <h1 class="help-title">悠悠帮助</h1>
-  </header>
+      <div class="wrap">
+        <header class="hero-scroll">
+          <div class="moon-halo"></div>
+          {{if helpAssets.faction}}<img class="faction-crest" src="{{pluResPath}}/{{helpAssets.faction}}" alt="">{{/if}}
+          {{if helpAssets.splash}}<img class="xiaoyu-art" src="{{pluResPath}}/{{helpAssets.splash}}" alt="涂山小玉">{{/if}}
 
-  <section class="help-body">
-    {{each helpGroup group}}
-    <article class="help-group">
-      <div class="help-group-head">
-        <span class="help-group-ornament" aria-hidden="true"></span>
-        <span class="help-group-title">{{group.group}}</span>
-      </div>
-      <div class="help-grid">
-        {{each group.list help}}
-        <div class="help-item">
-          <div class="help-item-icon">
-            <img src="{{pluResPath}}/UI/{{help.icon}}" alt="" />
-          </div>
-          <div class="help-item-text">
-            <div class="help-item-cmd" style="{{style(help.style)}}">
-              <span class="help-pfx">{{rulePrefix}}</span>{{help.title.replace(/^#/, '')}}
+          <div class="hero-left">
+            <div class="tag-strip">
+              <span class="crimson-pill">✦ 蓝色星原：旅谣 · 青华乡</span>
+              <span class="gold-pill">
+                {{if helpAssets.wind}}<img src="{{pluResPath}}/{{helpAssets.wind}}" alt="">{{/if}}
+                <span>涂山小玉 · ★★★★★</span>
+              </span>
             </div>
-            <div class="help-item-desc">{{help.desc}}</div>
+
+            <div class="title-line">
+              <h1 class="main-title">悠悠帮助</h1>
+              <span class="hanko-seal">与君结缘</span>
+            </div>
+            <p class="hero-subtitle">星原万物图鉴 · 角色技能星赐 · 奇波灵子攻略 · 每日结缘签到</p>
+
+            <div class="ema-quote">
+              {{if helpAssets.avatar}}<img class="ema-avatar" src="{{pluResPath}}/{{helpAssets.avatar}}" alt="涂山小玉">{{/if}}
+              <div>
+                <div class="ema-speaker">青华乡狐仙 · 涂山小玉</div>
+                <div class="ema-text">「又到了桃花盛开的季节啦~ 想翻阅星原图鉴，还是结一段今日良缘？星临者敲个前缀就能唤我出来哟♪」</div>
+              </div>
+            </div>
+
+            <div class="prefix-bar">
+              <span class="prefix-label">可用触发前缀：</span>
+              {{each helpPrefixes prefix}}<span class="prefix-chip">{{prefix}}</span>{{/each}}
+            </div>
           </div>
-        </div>
-        {{/each}}
+        </header>
+
+        <main class="groups-stack">
+          {{each helpGroup group}}
+<section class="group-card">
+  <div class="group-header">
+    <div class="group-title-left">
+      <span class="bell-knot" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3L14.4 9.6L21 12L14.4 14.4L12 21L9.6 14.4L3 12L9.6 9.6L12 3Z" fill="#fff6d6" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+      <h2 class="group-name">{{group.group}}</h2>
+    </div>
+    <span class="group-count">{{group.countLabel}}</span>
+  </div>
+  <div class="cmd-grid-{{group.columns}}">
+    {{each group.list item}}
+    <div class="cmd-cell">
+      <div class="icon-medallion">
+        {{if item.iconPath}}<img src="{{pluResPath}}/{{item.iconPath}}" alt="">{{/if}}
       </div>
-    </article>
+      <div class="cmd-info">
+        <div class="cmd-line">{{if item.hasPrefix}}<span class="cmd-pfx">{{helpPrefix}}</span>{{/if}}{{item.command}}</div>
+        <div class="cmd-desc">{{item.desc}}</div>
+      </div>
+    </div>
     {{/each}}
-  </section>
+  </div>
+</section>
+{{/each}}
+        </main>
 
-  <footer class="help-footer">
-    <img class="help-footer-logo" src="{{pluResPath}}/common/theme/logo_c.png" alt="" />
-    <span class="help-footer-name">yoyo-plugin</span>
-  </footer>
-</div>
-
+        <footer class="scroll-footer">
+          <div class="footer-left">
+            {{if helpAssets.logo}}<img class="footer-logo" src="{{pluResPath}}/{{helpAssets.logo}}" alt="蓝色星原">{{/if}}
+            <span class="footer-tip">提示：示例中的「寒悠悠」可替换为「涂山小玉」等任意星原角色名查询！</span>
+          </div>
+          <div class="footer-right">
+            {{if helpAssets.soul}}<img class="soul-mini" src="{{pluResPath}}/{{helpAssets.soul}}" alt="">{{/if}}
+            <span class="footer-brand">TUSHAN XIAOYU · YOYO UI</span>
+          </div>
+        </footer>
+      </div>
+    </div>
 {{/block}}
