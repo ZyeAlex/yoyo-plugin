@@ -97,9 +97,15 @@ helpGroup:
   - title: "#抽卡记录"
     icon: "tex_icon_currency_gongdou_ticket_type_01.png"
     desc: "角色抽卡记录分析"
+  - title: "#抽卡帮助"
+    icon: "tex_icon_currency_particle05.png"
+    desc: "导入教程消息合集"
   - title: "#导入抽卡"
     icon: "tex_icon_currency_particle05.png"
-    desc: "回复 gacha.json 导入"
+    desc: "回复 yoyo-data JSON 导入"
+  - title: "#下载抽卡工具"
+    icon: "tex_icon_currency_particle05.png"
+    desc: "发送导出程序 yoyo-gate.exe"
 
 - group: 插件管理
   auth: master

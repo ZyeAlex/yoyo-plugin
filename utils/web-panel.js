@@ -230,6 +230,22 @@ export function registerWebPanel() {
     }
   })
 
+  // 抽卡导出工具直链（无面板登录；能否下取决于 2536 是否对访问方可达）
+  router.get('/download/yoyo-gate.exe', (req, res) => {
+    const filePath = path.join(setting.path, 'yoyo-gate.exe')
+    const alt = path.join(setting.path, 'resources', 'download', 'yoyo-gate.exe')
+    const target = fs.existsSync(filePath) ? filePath : fs.existsSync(alt) ? alt : ''
+    if (!target) {
+      return res.status(404).type('text').send('yoyo-gate.exe not found on server')
+    }
+    res.download(target, 'yoyo-gate.exe', err => {
+      if (err && !res.headersSent) {
+        logger?.warn?.(`[yoyo-plugin] 导出工具下载失败: ${err.message}`)
+        res.status(500).type('text').send('download failed')
+      }
+    })
+  })
+
   router.use(express.static(STATIC_DIR, { index: false, maxAge: 0, etag: true }))
   router.use(
     '/theme',

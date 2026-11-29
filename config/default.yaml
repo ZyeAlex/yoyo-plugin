@@ -27,7 +27,7 @@ signInclude: [] # 签到包含群聊
 signExclude: [] # 签到排除群聊
 
 # 抽卡记录
-gachaDownloadUrl: "" # 抽卡记录导出工具下载地址（留空时提示“待补充”）
+# 导出工具改由服务器本地 yoyo-gate.exe 提供：~下载抽卡工具 发 QQ 文件，或 /yoyo/download/yoyo-gate.exe
 
 # 群聊 Chat Brain（#安装悠悠 → server/）
 chatEnabled: false

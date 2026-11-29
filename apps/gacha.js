@@ -5,13 +5,16 @@ import user from '#user'
 import game from '#game'
 import render from '#render'
 import {
-  getGachaDataDir,
-  parseGachaPayload,
-  loadUidGacha,
-  saveUidGacha,
+  parseYoyoData,
+  loadUidData,
+  saveUidData,
   analyzeCharacterGacha,
-  buildUnboundTip,
 } from '../utils/gacha.js'
+import {
+  getGachaToolPath,
+  getGachaToolFileName,
+  sendGachaHelp,
+} from '../utils/gacha-tool.js'
 
 const MAX_GACHA_FILE_BYTES = 10 * 1024 * 1024 // 10MB
 
@@ -25,8 +28,16 @@ export const Gacha = plugin({
       fnc: showGachaRecord,
     },
     {
+      reg: '^#抽卡(帮助|教程|说明|指南)$',
+      fnc: showGachaHelp,
+    },
+    {
       reg: '^#(导入|绑定|更新|上传)抽卡(记录|数据)?$',
       fnc: importGachaRecord,
+    },
+    {
+      reg: '^#(下载|获取)(抽卡|导出)?(工具|程序|软件|exe)?$',
+      fnc: sendGachaTool,
     },
     {
       reg: '^#?(模拟)?(抽卡)$',
@@ -41,10 +52,6 @@ function getDisplayPrefix() {
     return String(list[0]).replace(/[#?]/g, '') || '~'
   }
   return '~'
-}
-
-function getDownloadUrl() {
-  return String(setting.config?.gachaDownloadUrl ?? '').trim()
 }
 
 async function getReplyMessage(e) {
@@ -110,7 +117,7 @@ function extractRawJsonFromText(msgObj) {
     parts.push(msgObj.raw_message)
   }
   const text = parts.join('').trim()
-  if (text.startsWith('{') && text.endsWith('}') && text.includes('"records"')) {
+  if (text.startsWith('{') && text.endsWith('}') && text.includes('"yoyo-data"') && text.includes('"gacha"')) {
     return text
   }
   return ''
@@ -207,26 +214,33 @@ async function readFileContentFromSegment(e, fileSeg) {
   throw new Error('未能从协议端下载该文件，请确认机器人有读取群/私聊文件的权限，或尝试私聊发送文件后回复导入')
 }
 
+async function showGachaHelp(e) {
+  return sendGachaHelp(e)
+}
+
 async function showGachaRecord(e) {
   const rulePrefix = getDisplayPrefix()
-  const downloadUrl = getDownloadUrl()
   const uid = await user.getActiveUid(e.user_id)
 
   if (!uid) {
-    await e.reply(buildUnboundTip({ hasUid: false, downloadUrl, rulePrefix }))
-    return true
+    return sendGachaHelp(e, {
+      preface: `你还没有绑定 UID 哦~ 先看导入教程，也可发送「${rulePrefix}绑定UID 你的UID」。`,
+    })
   }
 
-  const dataDir = getGachaDataDir(setting.yunzaiPath)
-  const gachaData = loadUidGacha(uid, dataDir)
-  if (!gachaData || !gachaData.records?.length) {
-    await e.reply(buildUnboundTip({ hasUid: true, uid, downloadUrl, rulePrefix }))
-    return true
+  const uidData = loadUidData(uid, setting.yunzaiPath)
+  if (!uidData || !uidData.gacha?.length) {
+    return sendGachaHelp(e, {
+      preface: `当前 UID ${uid} 还没有抽卡数据，按教程导出并「${rulePrefix}导入抽卡」即可。`,
+    })
   }
 
-  const analysis = analyzeCharacterGacha(gachaData, { heroMap: game.heros })
+  const analysis = analyzeCharacterGacha(uidData, {
+    heroMap: game.heros,
+    spiritMap: game.spirits,
+  })
   if (!analysis.hasCharacterRecords) {
-    await e.reply(`UID ${uid} 当前记录中暂无角色池（限定/常驻/新手）抽卡数据，请重新导出后再试~`)
+    await e.reply(`UID ${uid} 当前记录中暂无角色/灵子池抽卡数据，请重新导出后再试~`)
     return true
   }
 
@@ -235,7 +249,6 @@ async function showGachaRecord(e) {
 
 async function importGachaRecord(e) {
   const rulePrefix = getDisplayPrefix()
-  const downloadUrl = getDownloadUrl()
 
   // 优先从当前消息或引用回复消息中查找文件
   const replyMsg = await getReplyMessage(e)
@@ -258,51 +271,72 @@ async function importGachaRecord(e) {
   }
 
   if (!rawText) {
-    const linkText = downloadUrl || '（待补充）'
     await e.reply([
-      '未检测到抽卡记录文件哦~',
-      `请先将导出的 gacha.json 发送到群里或私聊，再回复该文件发送「${rulePrefix}导入抽卡」。`,
-      `导出工具下载地址：${linkText}`,
+      '未检测到账号数据文件哦~',
+      `请先将导出的 yoyo-data JSON 发送到群里或私聊，再回复该文件发送「${rulePrefix}导入抽卡」。`,
+      `没有工具可先发「${rulePrefix}下载抽卡工具」。`,
     ].join('\n'))
     return true
   }
 
   let parsed
   try {
-    parsed = parseGachaPayload(rawText)
+    parsed = parseYoyoData(rawText)
   } catch (err) {
-    await e.reply(`抽卡记录解析失败：${err.message}`)
+    await e.reply(`账号数据解析失败：${err.message}`)
     return true
   }
 
-  let targetUid = parsed.uid
-  if (targetUid) {
-    try {
-      await user.bindUids(e.group_id, e.user_id, targetUid)
-    } catch (err) {
-      await e.reply(`自动绑定 UID 失败：${err.message}`)
-      return true
-    }
-  } else {
-    targetUid = await user.getActiveUid(e.user_id)
-    if (!targetUid) {
-      await e.reply(`文件中未包含 player_id，请先发送「${rulePrefix}绑定UID 你的UID」后再导入。`)
-      return true
-    }
+  const targetUid = parsed.uid
+  try {
+    await user.bindUids(e.group_id, e.user_id, targetUid)
+  } catch (err) {
+    await e.reply(`自动绑定 UID 失败：${err.message}`)
+    return true
   }
 
-  const dataDir = getGachaDataDir(setting.yunzaiPath)
-  const saved = saveUidGacha(targetUid, parsed, dataDir)
-  const analysis = analyzeCharacterGacha(saved.data, { heroMap: game.heros })
+  const saved = saveUidData(targetUid, parsed, setting.yunzaiPath)
+  const analysis = analyzeCharacterGacha(saved.data, {
+    heroMap: game.heros,
+    spiritMap: game.spirits,
+  })
   const nickPart = saved.data.nickname ? `（${saved.data.nickname}）` : ''
 
   await e.reply([
-    '抽卡记录导入成功！',
+    '账号数据导入成功！',
     `UID：${targetUid}${nickPart}`,
-    `本次新增：${saved.addedCount} 条，累计保存：${saved.totalCount} 条`,
-    `角色池统计：共 ${analysis.totalPulls} 抽，${analysis.fiveStarCount} 金`,
+    `角色 ${saved.data.characters?.length || 0} / 道具 ${saved.data.items?.length || 0}`,
+    `抽卡本次新增：${saved.addedCount} 条，累计：${saved.totalCount} 条`,
+    `角色池：${analysis.totalPulls} 抽 / ${analysis.fiveStarCount} 金；灵子金：${analysis.spiritFiveCount}`,
     `发送「${rulePrefix}抽卡记录」即可查看角色抽卡分析图~`,
   ].join('\n'))
+  return true
+}
+
+
+async function sendGachaTool(e) {
+  const filePath = getGachaToolPath()
+  if (!filePath) {
+    await e.reply('服务器上还没有 yoyo-gate.exe，请先把文件放到插件根目录后再试。')
+    return true
+  }
+
+  const name = getGachaToolFileName()
+  try {
+    if (e.isGroup && e.group?.sendFile) {
+      await e.reply(`正在发送导出工具 ${name}，请稍等…`)
+      await e.group.sendFile(filePath, name)
+      return true
+    }
+    if (e.friend?.sendFile) {
+      await e.reply(`正在发送导出工具 ${name}，请稍等…`)
+      await e.friend.sendFile(filePath, name)
+      return true
+    }
+    await e.reply(segment.file(filePath, name))
+  } catch (err) {
+    await e.reply(`发送文件失败：${err.message}`)
+  }
   return true
 }
 

@@ -6,7 +6,13 @@
 PS5 实机演示PV：https://www.bilibili.com/video/BV1GZ421h7XP<br>
 PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 「星至测试」旅行手册：https://www.bilibili.com/video/BV1CvuyzzEhw<br>
-姬瑟贝露角色PV：https://www.bilibili.com/video/BV1A3cvzdEzh/<br><br>
+姬瑟贝露角色PV：https://www.bilibili.com/video/BV1A3cvzdEzh/<br>
+「恒序测试」旅行手册：https://www.bilibili.com/video/BV1nK97BDEn8<br>
+「旅迹测试」招募PV 奇波大世界！：https://www.bilibili.com/video/BV1gaMJ6aE43<br>
+枫糖角色PV：https://www.bilibili.com/video/BV1L7ec6JE5v<br>
+公测预告PV：https://www.bilibili.com/video/BV1NdWo6vEQL<br>
+公测前瞻节目回顾：https://www.bilibili.com/video/BV13Fsb6AEam<br>
+公测动画短片：https://www.bilibili.com/video/BV1oRsu6XE2o<br><br>
 官网：https://azurpromilia.manjuu.com/home/<br>
 <big>另请注意：当前所有信息都是初步的，在游戏测试期间，可能会多次更改。<br><font color=red>鉴于游戏测试已经结束，故将本页面中测试出现的部分内容移动至[[已击毁的卫星]]，有需要的可前往该页面查看。</font></big><br>
 </center>
@@ -29,11 +35,11 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 |-
 |[[file:{{icon|阵营|无阵营|2}}|80px|class=img-black]]||[[file:{{icon|阵营|辰王朝|2}}|80px|class=img-black]] ||[[file:{{icon|阵营|镜花洲|2}}|80px|class=img-black]] ||[[file:{{icon|阵营|青华乡|2}}|80px|class=img-black]] ||[[file:{{icon|阵营|夏露露村|2}}|80px|class=img-black]] ||[[file:{{icon|阵营|断风磐|2}}|80px|class=img-black]] ||[[file:{{icon|阵营|洛斯兰瑟|2}}|80px|class=img-black]] ||[[file:{{icon|阵营|阿瓦利安|2}}|80px|class=img-black]] ||[[file:{{icon|阵营|祈云|2}}|80px|class=img-black]] 
 |-
-|无阵营||辰王朝<br>Chen Dynasty||辰王朝-镜花洲<br>Jinghua Cape||辰王朝-青华乡<br>||夏露露村<br>Charlulu Village||断风磐<br>Windbreak Weir||洛斯兰瑟<br>Lors Lains||阿瓦利安<br>Averian||祈云
+|无阵营||辰王朝<br>Chen Dynasty||辰王朝-镜花洲<br>Jinghua Cape||辰王朝-青华乡<br>Qinghua Village||夏露露村<br>Charlulu Village||断风磐<br>Windbreak Weir||洛斯兰瑟<br>Lors Lains||阿瓦利安<br>Averian||祈云
 |-
 |[[file:{{icon|阵营|弗利斯城邦|2}}|80px|class=img-black]]||[[file:{{icon|阵营|罗吉亚帝国|2}}|80px|class=img-black]] || [[file:{{icon|阵营|罗吉尼亚联邦|2}}|80px|class=img-black]]|| [[file:{{icon|阵营|勒布|2}}|80px|class=img-black]] ||<!-- [[file:{{icon|阵营|艾登兰|2}}|80px|class=img-black]] -->||<!-- [[file:{{icon|阵营|天穹洛特兰|2}}|80px|class=img-black]] -->|| ||
 |-
-|弗利斯城邦<br>Fleece City||罗吉亚帝国<br>Rosier Empire||罗吉尼亚联邦||罗吉尼亚联邦-勒布<br>Lebe||艾登兰||天穹洛特兰||伊冬大公国||涅瓦兰
+|弗利斯城邦<br>Fleece City||罗吉亚帝国<br>Rosier Empire||罗吉尼亚联邦<br>Rogenia Union||罗吉尼亚联邦-勒布<br>Lebe||艾登兰||天穹洛特兰||伊冬大公国||涅瓦兰
 |}
 
 </div>
@@ -44,7 +50,7 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 <div style="overflow-x:auto">
 {| class="wikitable" style="text-align:center;min-width:600px;"
 |-
-|智人族<br>Sapiens||兽人族<br>Furrian||狐人族||龙人族<br>Dragonborn||木精灵族<br>Wood Elf||高等精灵族<br>High Elf||魔灵族<br>Phantom Elf||妖精族||帕米族<br>Pammy||鬼人族||天人族
+|智人族<br>Sapiens||兽人族<br>Furrian||狐人族<br>Spirit Fox||龙人族<br>Dragonborn||木精灵族<br>Wood Elf||高等精灵族<br>High Elf||魔灵族<br>Phantom Elf||妖精族||帕米族<br>Pammy||鬼人族||天人族
 |}
 
 </div>
@@ -106,19 +112,23 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 |-
 ! style="min-width:150px;" | 模型 !! style="min-width:150px;" | 立绘/展板 !! style="min-width:12em;" | 角色名 !! style="min-width:5em;" | 稀有度 !! style="min-width:6em;" | 种族 !! style="min-width:7em;" | 阵营 !! style="min-width:5em;" | 元素 !! style="min-width:5em;" | 职业  !! style="min-width:15em;" | 介绍
 |-
-| [[file:卫星-涂山芷霜模型.jpg|200px]] || <!--[[file:卫星-涂山芷霜立绘.jpg|200px]]--> || 涂山芷霜<br>（Tushan Zhishuang） || style="background:gold"|金 || 狐人族 || 辰王朝<br>[[file:{{icon|阵营|辰王朝|2}}|60px|class=img-black]] || 火<br>[[file:{{icon|元素|火|3}}]] || N/A || 涂山小玉的姐姐，狐人一族居所青华乡的管理层，疑似为九尾狐。
+| [[file:卫星-涂山芷霜模型.jpg|200px]] || [[file:卫星-涂山芷霜动画形象.png|200px]] || 涂山芷霜<br>（Tushan Zhishuang） || style="background:gold"|金 || 狐人族 || 辰王朝<br>[[file:{{icon|阵营|辰王朝|2}}|60px|class=img-black]] || 火<br>[[file:{{icon|元素|火|3}}]] || N/A || 涂山小玉的姐姐，狐人一族居所青华乡的管理层，疑似为九尾狐。
 |-
 | [[file:卫星-缇缇模型.jpg|200px]] || [[file:卫星-缇缇立绘.jpg|200px]] || 缇缇<br>（Titti） || N/A || 帕米族 || 无阵营<br>[[file:{{icon|阵营|无阵营|2}}|60px|class=img-black]] || N/A || N/A || 橡果栗寻宝队成员，和诺诺是好朋友。
 |-
 |  || [[file:卫星-Flear Vogel.jpg|200px]] || Fleur Vogel || N/A || 智人族？ || 弗利斯城邦？<br>[[file:{{icon|阵营|弗利斯城邦|2}}|60px|class=img-black]] || N/A || N/A || 蛮啾赠送/抽奖的官方色纸（已经被线下证实目前不再使用）
 |-
-|  || [[file:卫星-宣传图CN龙女.jpg|200px]] || ？？？ || N/A || 龙人族 || 辰王朝<br>[[file:{{icon|阵营|辰王朝|2}}|60px|class=img-black]] || N/A || N/A || 游戏宣传图
+| [[file:卫星-宣传图CN龙女模型.png|200px]] || [[file:卫星-宣传图CN龙女.jpg|200px]] || ？？？ || N/A || 龙人族 || 辰王朝<br>[[file:{{icon|阵营|辰王朝|2}}|60px|class=img-black]] || N/A || N/A || 游戏宣传图
 |-
-| [[file:卫星-LOGO女模型.jpg|200px]] || [[file:卫星-未知角色2.jpg|200px]] || 永远 || N/A || N/A || N/A || N/A || N/A || PV和主线剧情中出现，所在处名为无垢海
+| [[file:卫星-LOGO女模型.jpg|200px]] || [[file:卫星-未知角色2.jpg|200px]] || 永远 || N/A || N/A || N/A || N/A || N/A || PV和主线剧情中出现，所在处名为无垢海<br>名字来源官方著作权申请名
 |-
-| [[file:卫星-一测过场pv粉毛女.jpg|200px]] || || ？？？ || N/A || N/A || 天穹洛特兰？<br>[[file:{{icon|阵营|天穹洛特兰|2}}|60px|class=img-black]] || N/A || N/A || 游戏序章PV，疑似为天人族。
+| [[file:卫星-一测过场pv粉毛女.jpg|200px]] || [[file:卫星-粉毛天人动画形象.png|200px]] || ？？？ || N/A || N/A || 天穹洛特兰？<br>[[file:{{icon|阵营|天穹洛特兰|2}}|60px|class=img-black]] || N/A || N/A || 游戏序章PV，疑似为天人族。
 |-
-| [[file:卫星-西格莉德模型.png|200px]] ||  || 西格莉德 || N/A || 龙人族 || N/A || 火<br>[[file:{{icon|元素|火|3}}]] || N/A || 主线剧情登场，数千约以前神谕之城贝卡·什拉格的执政王
+| [[file:卫星-西格莉德模型.png|200px]] || [[file:卫星-西格莉德动画形象.png|200px]] || 西格莉德 || N/A || 龙人族 || N/A || 火<br>[[file:{{icon|元素|火|3}}]] || N/A || 主线剧情登场，数千约以前神谕之城贝卡·什拉格的执政王
+|-
+| || [[file:卫星-公测动画短片新角色1.png|200px]] || ？？？ || N/A || N/A || N/A || N/A || N/A || 公测动画短片中出现
+|-
+| || [[file:卫星-公测动画短片新角色2.png|200px]] || ？？？ || N/A || N/A || 赤蝎团？ || N/A || N/A || 公测动画短片中出现，从造型看疑似与赤蝎团有关
 |}
 </div>
 </center>
@@ -143,9 +153,9 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 |-
 | [[file:卫星-剧情里的坏女人模型.png|200px]] ||  || ？？？ || 智人族？ || 进化教派 || 进化教派司教，主导了新芽山谷篇进化教派对弗利斯的行动，发动能力时会有若干纸牌出现在周围。
 |-
-| [[file:卫星-小麦穗.png|200px]] ||  || 小麦穗 || 智人族 || 弗利斯城邦<br>[[file:{{icon|阵营|弗利斯城邦|2}}|60px|class=img-black]] || 弗利斯城邦海尔温领主的孙女
+| [[file:卫星-小麦穗.png|200px]] || [[File:卫星-小麦穗立绘.png|200px]] || 小麦穗 || 智人族 || 弗利斯城邦<br>[[file:{{icon|阵营|弗利斯城邦|2}}|60px|class=img-black]] || 弗利斯城邦海尔温领主的孙女
 |-
-| [[file:卫星-无名.png|200px]] ||  || 无名 || 智人族？ || 祈云？<br>[[file:{{icon|阵营|祈云|2}}|60px|class=img-black]] || 浪人
+| [[file:卫星-无名.png|200px]] ||  || 无名 || 鬼人族？ || 祈云？<br>[[file:{{icon|阵营|祈云|2}}|60px|class=img-black]] || 浪人
 |-
 | [[file:卫星-费拉古特.png|200px]] ||  || 费拉古特 || 智人族 || 艾登兰<br><!-- [[file:{{icon|阵营|艾登兰|2}}|60px|class=img-black]] --> || 流浪骑士
 |-
@@ -266,6 +276,8 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 |-
 | [[file:卫星-角鹿.png|80px]] || ？？？ || N/A || N/A ||  N/A || N/A || 来源首曝PV
 |-
+| [[file:卫星-乌米.png|80px]] || 乌咪<br>（Umi） || N/A|| N/A || N/A || N/A || 三次测试均无法获得，可解密互动
+|-
 | [[file:卫星-丸地灵.png|80px]] || 土灵仔 || 幻生类-元素族 || 幼年期 || 地<br>[[file:{{icon|元素|地|3}}]] || / || 
 |-
 | [[file:卫星-土灵偶.png|80px]] || 土灵偶 || 幻生类-元素族 || 成长期 || 地<br>[[file:{{icon|元素|地|3}}]]|| / || 
@@ -286,7 +298,7 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 |-
 | [[file:卫星-灯笼兽.png|80px]] || ？？？ || 异生类-鳞形族 || N/A || 水<br>[[file:{{icon|元素|水|3}}]] || 光<br>[[file:{{icon|元素|光|3}}]] ||
 |-
-| [[file:卫星-浮结鱼.png|80px]] || 浮结鱼 || 异生类-鳞形族 || 成长期 || 水<br>[[file:{{icon|元素|水|3}}]] || 光<br>[[file:{{icon|元素|光|3}}]] || 来源BW2024
+| [[file:卫星-浮结鱼.png|80px]] || 浮结鱼<br>(Floatfish) || 异生类-鳞形族 || 成长期 || 水<br>[[file:{{icon|元素|水|3}}]] || 光<br>[[file:{{icon|元素|光|3}}]] || 来源BW2024
 |-
 | [[file:卫星-墩墩.png|80px]] || 墩墩 || 异生类-兽形族 || 幼年期 || 地<br>[[file:{{icon|元素|地|3}}]] || / || 来源BW2024
 |-
@@ -296,11 +308,21 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 |-
 | [[file:卫星-尾木羊.png|80px]] || 尾木羊？ || 异生类-兽形族 || 成长期 || 木<br>[[file:{{icon|元素|木|3}}]] || N/A || 一测过场动画出现，显然是尾火羊的木属性换色版
 |-
-| [[file:卫星-糖鸟.png|80px]] || 糖鸟 || N/A || N/A ||  N/A || N/A || [[糖啾啾]]的普通个体，名字来源二测游戏内书籍《奇物保价专场拍卖图录书》
+| [[file:卫星-糖鸟.png|80px]] || 糖鸟<br>(Tangtang) || N/A || N/A ||  N/A || N/A || [[糖啾啾]]的普通个体，名字来源二测游戏内书籍《奇物保价专场拍卖图录书》
 |-
-| [[file:卫星-春节贺图奇波.png|80px]] || ？？？ || N/A || N/A ||  N/A || N/A || 来源2026年春节贺图
+| [[file:卫星-春节贺图奇波.png|80px]] || ？？？ || N/A || N/A ||  N/A || N/A || 来源2026年春节贺图，可能是骊渊蛟的幼年期
+|-
+| [[file:卫星-骊渊蛟.png|80px]] || 骊渊蛟<br>(Abyssian) || N/A || N/A ||  N/A || N/A || 来源官网-辰王朝奇波
 |-
 | [[file:卫星-司方犬.png|80px]] || 司方犬 || N/A || N/A ||  N/A || N/A || 来源2026年元宵节贺图
+|-
+| [[file:卫星-TGS2025预告奇波.png|80px]] || [[赛可洛]] || 异生类-鳞形族 || 幼年期 || 风<br>[[file:{{icon|元素|风|3}}]] || / || 二测实装，三测移除<br>公测定档宣传图中出现了伊欧利安，公测时大概率回归
+|-
+| [[file:tex_icon_pet_500323.png|80px]] || [[托纳缇欧]] || 异生类-鳞形族 || 成长期 || 风<br>[[file:{{icon|元素|风|3}}]] || / || 二测实装，三测移除<br>公测定档宣传图中出现了伊欧利安，公测时大概率回归
+|-
+| [[file:卫星-pv2未知奇波2.png|80px]] || [[伊欧利安]] || 异生类-鳞形族 || 完全体 || 风<br>[[file:{{icon|元素|风|3}}]] || / || 二测实装，三测移除<br>公测定档宣传图中出现了伊欧利安，公测时大概率回归
+|-
+| [[file:卫星-哞姆托.png|80px]] || 哞姆托 || N/A || N/A ||  N/A || N/A || 出现于游戏内缤纷巡游团营地，二测还出现在了夏露露村
 |-
 | [[file:卫星-毛腿谷鹫.png|80px]] || 毛腿谷鹫 || N/A || N/A ||  N/A || N/A || 名字来源官方动态，奇波图鉴-跳跳稻草人
 |-
@@ -308,9 +330,25 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 |-
 | [[file:卫星-希露波可.png|80px]] || 希露波可 || N/A || N/A ||  N/A || N/A || 居住于圣湖之境的圣域，头上长着两只角、四只大耳朵。来源二测游戏内书籍《圣域王者》
 |-
-| [[file:卫星-竹筒猫.png|80px]] || 竹筒猫 || N/A || N/A ||  N/A || N/A || 图片与名字来源三测佩佩灵子剧情
+| [[file:卫星-竹筒猫.png|80px]] || 竹筒猫 || N/A || N/A ||  N/A || N/A || 图片与名字来源三测佩佩灵子剧情<br>灵子：[[修行中]]
 |-
-| [[file:卫星-竹宝.png|80px]] || 竹宝 || N/A || N/A ||  N/A || N/A || [[佩佩]]的奇波伙伴，竹筒猫的特殊个体<br>图片与名字来源三测佩佩灵子剧情
+| [[file:卫星-竹宝.png|80px]] || 竹宝 || N/A || N/A ||  N/A || N/A || [[佩佩]]的奇波伙伴，竹筒猫的特殊个体<br>图片与名字来源三测佩佩灵子剧情<br>灵子：[[修行中]]
+|-
+| [[file:卫星-竹林的羊.png|80px]] || ？？？ || N/A || N/A ||  N/A || N/A || 图片来源三测佩佩灵子剧情<br>灵子：[[修行中]]
+|-
+| [[file:卫星-仿生蝉.png|80px]] || 仿生蝉 || N/A || N/A ||  N/A || N/A || 名字来源[[电锯螳]]的介绍，显然源自“螳螂捕蝉黄雀在后”，但仿生蝉的命名风格像是一种奇波
+|-
+| [[file:卫星-机械黄雀.png|80px]] || 机械黄雀 || N/A || N/A ||  N/A || N/A || 名字来源[[电锯螳]]的介绍，显然源自“螳螂捕蝉黄雀在后”。虽然机械黄雀比起另外两者并不像奇波名，但如果另外俩都是奇波，那这只也大概率是奇波
+|-
+| [[file:卫星-珍美螺.png|80px]] || 珍美螺<br>(Snailcess) || N/A || N/A ||  N/A || N/A || 来源官网-辰王朝奇波
+|-
+| [[file:卫星-戏风鸢.png|80px]] || 戏风鸢<br>(Friskite) || N/A || N/A ||  N/A || N/A || 来源官网-辰王朝奇波
+|-
+| [[file:卫星-香浮浮.png|80px]] || 香浮浮<br>(Scenty) || N/A || N/A ||  N/A || N/A || 来源官网-辰王朝奇波
+|-
+| [[file:卫星-椒饱饱&鲜灵灵.png|80px]] || 椒饱饱<br>(Chilipot) || N/A || N/A ||  N/A || N/A || 来源官网-辰王朝奇波
+|-
+| [[file:卫星-椒饱饱&鲜灵灵.png|80px]] || 鲜灵灵<br>(Leafiepot) || N/A || N/A ||  N/A || N/A || 来源官网-辰王朝奇波
 |}
 </div>
 </center>
@@ -388,6 +426,7 @@ PV2 向蓝色的彼方启航：https://www.bilibili.com/video/BV1KUopYZEs5<br>
 
 ==官方插画合集==
 {{main|壁纸}}
+{{main|贺图}}
 
 ==来源==
 <references/>

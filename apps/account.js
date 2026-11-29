@@ -1,5 +1,6 @@
 import plugin from '#plugin'
 import user from '#user'
+import { sendGachaHelp } from '../utils/gacha-tool.js'
 
 export const Account = plugin({
   name: '[悠悠助手]账号',
@@ -46,6 +47,11 @@ async function bind(e, op, uidOrIndex) {
       e.reply(err?.message || String(err))
       return
     }
+    await e.reply(formatAccountMessage(qq, info))
+    await sendGachaHelp(e, {
+      preface: `UID 绑定成功！接下来按教程导出并导入抽卡记录~`,
+    })
+    return
   }
 
   e.reply(formatAccountMessage(qq, info))

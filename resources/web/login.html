@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>悠悠登录</title>
+  <link rel="icon" href="/yoyo/theme/logo_c.png" type="image/png" />
+  <link rel="stylesheet" href="/yoyo/style.css" />
+</head>
+<body>
+  <div class="hud-bg" aria-hidden="true">
+    <div class="hud-grid"></div>
+    <div class="hud-flare hud-flare-a"></div>
+    <div class="hud-flare hud-flare-b"></div>
+  </div>
+
+  <main class="login-shell">
+    <section class="login-panel">
+      <img class="brand-logo" src="/yoyo/theme/logo_c.png" alt="悠悠" />
+      <p class="login-kicker">YOYO PANEL</p>
+      <h1>悠悠登录</h1>
+      <p class="login-lead">填写手机号和密码</p>
+
+      <form id="login-form" class="login-form" autocomplete="on" novalidate>
+        <div class="field">
+          <div class="field-head">
+            <label for="phone">手机号</label>
+          </div>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="username" maxlength="11" placeholder="请输入手机号" required />
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="password">密码</label>
+          </div>
+          <div class="secret-input">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+            <button type="button" class="secret-toggle" id="toggle-password" aria-controls="password" aria-pressed="false">显示</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <span class="btn-glow" aria-hidden="true"></span>
+          登录
+        </button>
+      </form>
+      <p id="login-status" class="login-status" role="status"></p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('login-form')
+    const phone = document.getElementById('phone')
+    const password = document.getElementById('password')
+    const status = document.getElementById('login-status')
+    const toggle = document.getElementById('toggle-password')
+
+    toggle.addEventListener('click', () => {
+      const show = password.type === 'password'
+      password.type = show ? 'text' : 'password'
+      toggle.textContent = show ? '隐藏' : '显示'
+      toggle.setAttribute('aria-pressed', show ? 'true' : 'false')
+    })
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      const mobile = phone.value.trim()
+      const secret = password.value
+      status.className = 'login-status'
+      if (!/^1\d{10}$/.test(mobile)) {
+        status.textContent = '请输入 11 位手机号'
+        status.classList.add('is-err')
+        phone.focus()
+        return
+      }
+      if (!secret) {
+        status.textContent = '请输入密码'
+        status.classList.add('is-err')
+        password.focus()
+        return
+      }
+      status.textContent = '手机号和密码已填写。此页面只展示登录表单，不会提交到外部服务器。'
+      status.classList.add('is-ok')
+    })
+  </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # 《蓝色星原：旅谣》角色抽卡记录功能设计（yoyo-plugin）
 
 > 日期：2026-11-30  
-> 目标：为 `yoyo-plugin` 实现 `~抽卡记录` 角色抽卡分析页面、QQ→UID 绑定精简改造，以及 UID→抽卡记录（`yoyo-gacha` JSON）文件存储与 QQ 文件导入能力。
+> 目标：为 `yoyo-plugin` 实现 `~抽卡记录` 角色抽卡分析页面、QQ→UID 绑定精简改造，以及 UID 整包 `yoyo-data`（account/characters/items/gacha）存储与 QQ 文件导入能力。
 
 ---
 
@@ -37,18 +37,25 @@
   - 未绑定任何 UID 时查看 `~UID` 友好提示，不抛空指针异常。
   - 提供辅助方法 `user.getActiveUid(qq)` 返回当前活跃 UID（无则返回 `null`）。
 
-### 2.2 UID → 抽卡记录表
+### 2.2 UID → 整包账号数据
 
-- 路径：`data/yoyo-plugin/data/gacha/<uid>.json`
-- 输入格式兼容 `C:\Desktop\yoyo-gate\data\gacha.json`（`format: "yoyo-gacha"`）：
+- 路径：`data/yoyo-plugin/data/uid/<uid>/data.json`（不再使用独立 `data/gacha/`）
+- 输入 / 落盘格式为导出工具整包（`format: "yoyo-data"`）：
   ```json
   {
-    "format": "yoyo-gacha",
+    "format": "yoyo-data",
     "schema_version": 1,
-    "uid": "1481802317",
-    "nickname": "子叶",
-    "updated_at": "2026-11-30T01:40:00+08:00",
-    "records": [
+    "resource_version": "2302423",
+    "account": {
+      "player_id": 1481802317,
+      "nickname": "子叶",
+      "level": 5,
+      "created_ts": 1795974319,
+      "last_login_ts": 1795974444
+    },
+    "characters": [],
+    "items": [],
+    "gacha": [
       {
         "record_id": "123377587750174998",
         "pool_id": 9001,
@@ -80,17 +87,17 @@
 
 1. **`~抽卡记录`**（兼容 `~角色抽卡记录`、`~抽卡分析`）
    - 读取 `uid = await user.getActiveUid(qq)`：
-     - 若无 UID：回复未绑定引导（提示先绑定抽卡记录 / `~绑定UID` + `~导入抽卡`，并附带 `gachaDownloadUrl` 下载链接，空时显示「待补充」）。
-   - 读取 `gachaData = gachaStore.getGachaData(uid)`：
-     - 若无记录或 `records.length === 0`：回复该 UID 尚未绑定抽卡记录的引导 + 下载链接占位。
-   - 调用 `analyzeCharacterGacha(gachaData, heroMetaResolver)` 计算角色池统计，调用 `render(e, 'gacha/index', viewData)` 渲染图片回复。
+     - 若无 UID：回复未绑定引导（`~绑定UID` + `~导入抽卡` + `gachaDownloadUrl`）。
+   - 读取 `loadUidData(uid)` → `data/uid/<uid>/data.json`：
+     - 若无文件或 `gacha.length === 0`：回复引导 + 下载链接占位。
+   - 调用 `analyzeCharacterGacha(uidData)` 统计角色池，再 `render(e, 'gacha/index', viewData)`。
 
 2. **`~导入抽卡` / `~绑定抽卡`**
-   - 支持用户引用包含 `gacha.json` 文件的消息，或在消息中直接附带文件（兼容 NapCat / Lagrange / OneBot v11 `get_file`、`get_group_file_url`、`e.group.getFileUrl`、`e.friend.getFileUrl` 与直接 `url`）。
-   - 校验 JSON（需含 `records` 数组；若 `format` 存在需为 `yoyo-gacha`）。
-   - UID 确定逻辑：优先取 `json.player_id` / `json.uid`；若文件未提供则回退到当前 QQ 已绑定的活跃 UID；都无则提示先绑定 UID。
-   - 执行增量合并并落盘 `data/gacha/<uid>.json`；若该 QQ 尚未绑定该 UID，自动调用 `user.bindUids` 绑定并切换为当前活跃 UID。
-   - 回复导入摘要（UID、昵称、新增条数、角色池总条数）并提示发送 `~抽卡记录`。
+   - 支持引用/附带 JSON 文件（兼容 NapCat / Lagrange / OneBot v11）。
+   - 校验 `format === "yoyo-data"`，且含 `account.player_id` 与 `gacha` 数组；`characters` / `items` 一并写入 UID 目录。
+   - UID 取自 `account.player_id`，自动 `user.bindUids`。
+   - `gacha` 增量合并去重后落盘 `data/uid/<uid>/data.json`（`account`/`characters`/`items` 以本次导入覆盖）。
+   - 回复导入摘要并提示 `~抽卡记录`。
 
 3. **`~绑定UID <uid>` / `~解绑UID <uid或序号>` / `~UID [uid或序号]`**
    - 在 `apps/account.js` 中保留并修复边界问题；移除 `#面板` 规则。
@@ -132,7 +139,7 @@
 ## 6. 测试与验证
 
 - 单元测试：`utils/__tests__/gacha.test.mjs`（使用 `node --test` 运行）：
-  - `yoyo-gacha` JSON 校验与非法数据拒绝
+  - `yoyo-data` JSON 校验与非法数据拒绝
   - 增量合并去重与十连顺序稳定性
   - 仅角色池过滤（排除 `category=2/10`，保留角色池内 3★/4★ 灵子计数）
   - 0 金（直接用 `C:\Desktop\yoyo-gate\data\gacha.json` 真实结构）、单金、多金、十连双金、新手池保底与欧气评级计算

@@ -1,0 +1,80 @@
+{{extend layout}}
+
+{{block 'css'}}
+<link rel="stylesheet" type="text/css" href="{{pluResPath}}/gacha/result.css" />
+{{/block}}
+
+{{block 'main'}}
+<div class="gacha-page">
+  <img class="gacha-deco gacha-deco-bl" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_zuoxia_14.png" alt="">
+  <img class="gacha-deco gacha-deco-br" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_youxia_13.png" alt="">
+
+  <header class="gacha-head">
+    <div class="gacha-head-copy">
+      <div class="gacha-title-row">
+        <span class="gacha-title">{{title}}</span>
+        <span class="gacha-title-sep">|</span>
+        <span class="gacha-subtitle">{{subtitle}}</span>
+      </div>
+      <img class="gacha-title-line" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_title_11.png" alt="">
+    </div>
+    <div class="gacha-user">{{username}}</div>
+  </header>
+
+  <div class="gacha-row">
+    {{each results item}}
+    <article class="gacha-card kind-{{item.kind}} rarity-{{item.rarityStars}}">
+      {{if item.glowBg}}
+      <img class="gacha-glow-bg" src="{{pluResPath}}/gacha/ui/{{item.glowBg}}" alt="">
+      {{/if}}
+      {{if item.glow}}
+      <img class="gacha-glow" src="{{pluResPath}}/gacha/ui/{{item.glow}}" alt="">
+      {{/if}}
+      {{if item.glowDust}}
+      <img class="gacha-glow-dust" src="{{pluResPath}}/gacha/ui/{{item.glowDust}}" alt="">
+      {{/if}}
+
+      {{if item.kind === 'hero'}}
+      <div class="gacha-strip">
+        {{if item.englishName}}
+        <div class="gacha-en">- {{item.englishName}} -</div>
+        {{/if}}
+        <div class="gacha-art hero-art">
+          <img src="{{pluResPath}}/UI/{{item.image}}" alt="{{item.name}}"
+            onerror="this.onerror=null;this.src='{{pluResPath}}/UI/{{item.headIcon}}';">
+        </div>
+      </div>
+      {{else}}
+      <div class="gacha-spirit">
+        {{if item.bgImage}}
+        <div class="spirit-blur-bg-wrap" aria-hidden="true">
+          <img class="spirit-blur-bg" src="{{pluResPath}}/UI/{{item.bgImage}}" alt="">
+        </div>
+        {{/if}}
+        <div class="gacha-art spirit-art">
+          <img class="spirit-img" src="{{pluResPath}}/UI/{{item.image}}" alt="{{item.name}}"
+            onerror="this.onerror=null;this.src='{{pluResPath}}/UI/{{item.headIcon}}';">
+        </div>
+      </div>
+      {{/if}}
+
+      {{if item.glowRim}}
+      <img class="gacha-glow-rim" src="{{pluResPath}}/gacha/ui/{{item.glowRim}}" alt="">
+      {{/if}}
+
+      <div class="gacha-stars">
+        <img class="gacha-rarity" src="{{pluResPath}}/common/rarity/rarity-{{item.rarityClass}}.png" alt="">
+      </div>
+
+      <div class="gacha-base">
+        <img class="gacha-baseplate" src="{{pluResPath}}/gacha/ui/{{item.baseplate}}" alt="">
+        <img class="gacha-base-line" src="{{pluResPath}}/gacha/ui/{{item.baseLine}}" alt="">
+        <img class="gacha-base-logo" src="{{pluResPath}}/gacha/ui/{{item.baseLogo}}" alt="">
+        <div class="gacha-cn">{{item.name}}</div>
+        <img class="gacha-badge" src="{{pluResPath}}/gacha/ui/{{item.badge}}" alt="">
+      </div>
+    </article>
+    {{/each}}
+  </div>
+</div>
+{{/block}}

@@ -15,7 +15,7 @@
         <span class="gc-uid">UID {{uid}}</span>
       </div>
       <div class="gc-scope-meta">
-        <span class="gc-scope-pill">限定 / 常驻 / 新手角色池</span>
+        <span class="gc-scope-pill">角色池 + 灵子池</span>
         {{if updatedAt}}<span class="gc-updated">{{updatedAt}}</span>{{/if}}
       </div>
     </div>
@@ -126,9 +126,40 @@
       </div>
       {{/if}}
     </div>
+
+    <!-- 五星灵子汇总（放角色下面） -->
+    <div class="gc-summary-box gc-summary-spirit">
+      <div class="gc-summary-head">
+        <span class="gc-summary-title">五星灵子汇总</span>
+        <span class="gc-summary-count">共获得限定灵子 <b>{{limitedSpiritFiveCount}}</b> 个，常驻灵子 <b>{{standardSpiritFiveCount}}</b> 个</span>
+      </div>
+
+      {{if fiveStarSpiritSummary && fiveStarSpiritSummary.length}}
+      <div class="gc-hero-grid">
+        {{each fiveStarSpiritSummary spirit}}
+        <div class="gc-hero-chip is-spirit {{if spirit.isLimited}}is-limited{{/if}}">
+          <div class="gc-hero-avatar-wrap">
+            <img
+              class="gc-hero-avatar"
+              src="{{pluResPath}}/UI/{{spirit.headIcon}}"
+              onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';"
+              alt="{{spirit.name}}"
+            />
+            <span class="gc-hero-count">×{{spirit.count}}</span>
+          </div>
+          <div class="gc-hero-name">{{spirit.name}}</div>
+        </div>
+        {{/each}}
+      </div>
+      {{else}}
+      <div class="gc-empty-five">
+        暂未获得五星灵子，去羁点观测碰碰运气吧~
+      </div>
+      {{/if}}
+    </div>
   </section>
 
-  <!-- 分卡池详细进度条区 -->
+  <!-- 角色分卡池详细进度 -->
   {{if visiblePools && visiblePools.length}}
   <section class="gc-pools-wrap">
     {{each visiblePools pool}}
@@ -146,7 +177,6 @@
       </div>
 
       <div class="gc-pull-list">
-        <!-- 顶部：当前已垫抽数 -->
         <div class="gc-pull-row is-pity">
           <div class="gc-row-avatar is-q">?</div>
           <div class="gc-pity-track">
@@ -158,7 +188,6 @@
           </div>
         </div>
 
-        <!-- 历史五星记录（最新在上） -->
         {{each pool.fiveStars item}}
         <div class="gc-pull-row">
           <div class="gc-row-avatar">
@@ -184,11 +213,66 @@
     {{/each}}
 
     <div class="gc-legend">
-      <span class="gc-legend-item"><i class="gc-dot tier-good"></i>欧（≤45抽）</span>
-      <span class="gc-legend-item"><i class="gc-dot tier-mid"></i>平（46~69抽）</span>
-      <span class="gc-legend-item"><i class="gc-dot tier-bad"></i>非（≥70抽）</span>
-      <span class="gc-legend-note">· 新手池按 30 抽保底分级</span>
+      <span class="gc-legend-item"><i class="gc-dot tier-good"></i>欧（角色≤45 / 灵子≤40）</span>
+      <span class="gc-legend-item"><i class="gc-dot tier-mid"></i>平</span>
+      <span class="gc-legend-item"><i class="gc-dot tier-bad"></i>非</span>
+      <span class="gc-legend-note">· 新手池 30 保底 · 灵子池 80 保底</span>
     </div>
+  </section>
+  {{/if}}
+
+  <!-- 灵子分卡池（角色池下方） -->
+  {{if visibleSpiritPools && visibleSpiritPools.length}}
+  <section class="gc-pools-wrap gc-spirit-pools">
+    {{each visibleSpiritPools pool}}
+    <div class="gc-card gc-pool-card is-spirit-pool">
+      <div class="gc-pool-head">
+        <div class="gc-pool-title-group">
+          <span class="gc-pool-bar-accent is-spirit {{if pool.isLimited}}is-limited{{/if}}"></span>
+          <span class="gc-pool-name">{{pool.name}}</span>
+          <span class="gc-pool-alias">{{pool.alias}} · {{pool.maxPity}}保底</span>
+        </div>
+        <div class="gc-pool-meta">
+          <span>共 <b>{{pool.totalPulls}}</b> 抽 · <b>{{pool.fiveStarCount}}</b> 金</span>
+          <span class="gc-pool-avg-pill">平均 {{pool.avgPityText}}</span>
+        </div>
+      </div>
+
+      <div class="gc-pull-list">
+        <div class="gc-pull-row is-pity">
+          <div class="gc-row-avatar is-q">?</div>
+          <div class="gc-pity-track">
+            <div class="gc-pity-fill tier-{{pool.currentPityTier}}" style="width: {{pool.currentPityPercent}}%;"></div>
+            <div class="gc-pity-text">
+              <span class="gc-pity-main">已垫 <b>{{pool.currentPity}}</b> 抽</span>
+              <span class="gc-pity-remain">距 {{pool.maxPity}} 保底还差 {{pool.maxPity - pool.currentPity}} 抽</span>
+            </div>
+          </div>
+        </div>
+
+        {{each pool.fiveStars item}}
+        <div class="gc-pull-row">
+          <div class="gc-row-avatar">
+            <img
+              src="{{pluResPath}}/UI/{{item.headIcon}}"
+              onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';"
+              alt="{{item.name}}"
+            />
+          </div>
+          <div class="gc-bar-track">
+            <div class="gc-bar-fill tier-{{item.tier}}" style="width: {{item.barPercent}}%;">
+              <span class="gc-bar-name">{{item.name}}</span>
+            </div>
+            <div class="gc-bar-right">
+              <span class="gc-bar-pity">{{item.pity}}抽</span>
+              {{if item.isLucky}}<span class="gc-lucky-tag">小欧</span>{{/if}}
+            </div>
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+    {{/each}}
   </section>
   {{/if}}
 </div>

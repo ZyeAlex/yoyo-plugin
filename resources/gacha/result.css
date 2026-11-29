@@ -1,0 +1,493 @@
+/* 十连观测结果 · 恢复正常立绘/卡面，去掉 role_01 描边底板 */
+
+/* 与其它面板一致：走 layout bgImg（奇波卡背），这里只留底色 + 纹样 */
+html {
+  background:
+    url("./ui/tex_gacha_dec_pattern_16.png") center 18% / 520px no-repeat,
+    var(--yo-bg) !important;
+}
+
+body {
+  background: transparent !important;
+  width: 1520px !important;
+}
+
+.copyright {
+  opacity: 0.7;
+}
+
+.gacha-page {
+  position: relative;
+  width: 1520px;
+  padding: 22px 16px 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.gacha-deco {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.55;
+  z-index: 0;
+}
+
+.gacha-deco-bl {
+  left: 8px;
+  bottom: 10px;
+  height: 48px;
+}
+
+.gacha-deco-br {
+  right: 12px;
+  bottom: 18px;
+  height: 28px;
+}
+
+.gacha-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding: 0 8px;
+}
+
+.gacha-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.gacha-title {
+  font-family: title01, "PingFang SC", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #4a5d6a;
+}
+
+.gacha-title-sep {
+  color: #b0a694;
+  font-size: 18px;
+}
+
+.gacha-subtitle {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #7a8a96;
+}
+
+.gacha-title-line {
+  display: block;
+  width: 420px;
+  height: 3px;
+  margin-top: 8px;
+  object-fit: cover;
+  opacity: 0.85;
+}
+
+.gacha-user {
+  font-size: 15px;
+  color: #9aa3ab;
+  padding-bottom: 4px;
+}
+
+.gacha-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  min-height: 560px;
+  padding: 8px 0 4px;
+}
+
+.gacha-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  overflow: hidden;
+}
+
+/*
+ * 官方发光（三测 07_发光与转场贴图）：
+ * glow-bg = result_02蓝 / 07紫 / 08金 竖向噪点底光
+ * glow     = light_lingzi_* / light_role_* 柔光
+ * 底部用 mask 收掉，避免名字/星级下方多出一截色块
+ */
+.gacha-glow-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4%;
+  /* 停在星级上方，避免星级背后出现浅色不透明条 */
+  bottom: 68px;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  object-position: center bottom;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+  mix-blend-mode: screen;
+  filter: saturate(1.45) brightness(1.08);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 72%, transparent 100%);
+}
+
+.gacha-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 68px;
+  width: 100%;
+  height: 58%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 1;
+  mix-blend-mode: screen;
+  filter: saturate(1.35) brightness(1.12);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 75%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 75%, transparent 100%);
+}
+
+.gacha-card.rarity-5 .gacha-glow-bg,
+.gacha-card.rarity-5 .gacha-glow {
+  filter: saturate(1.65) brightness(1.22);
+}
+
+/* 五星：金尘颗粒光（角色补 lingzi_gold；灵子 glow 已是同图）——压在立绘后 */
+.gacha-glow-dust {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 52px;
+  width: 100%;
+  height: 65%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+  mix-blend-mode: screen;
+  filter: saturate(1.55) brightness(1.15);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 82%, transparent 100%);
+}
+
+/* 五星：左右品质细金描边（贴边，不盖立绘中部） */
+.gacha-glow-rim {
+  position: absolute;
+  inset: 0 0 52px 0;
+  width: 100%;
+  height: auto;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.35;
+  mix-blend-mode: screen;
+  filter: saturate(1.35) brightness(1.08);
+}
+
+/* 五星脚底金 bloom：CSS 金色径向，压在立绘后，避免白遮罩 */
+.gacha-card.rarity-5::before {
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: 48px;
+  height: 140px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    ellipse 75% 60% at 50% 90%,
+    rgba(255, 188, 70, 0.55) 0%,
+    rgba(230, 150, 40, 0.22) 38%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+.gacha-card.rarity-5 .gacha-base-logo {
+  opacity: 0.55;
+}
+
+/* ---------- 角色竖条：无底板、无描边 ---------- */
+.gacha-strip {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 380px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible;
+}
+
+.gacha-en {
+  flex-shrink: 0;
+  margin-top: 14px;
+  padding: 0 4px;
+  font-family: title02, "PingFang SC", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #5a6a78;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-transform: uppercase;
+  z-index: 2;
+}
+
+.gacha-art {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+}
+
+.hero-art {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  margin-top: 4px;
+  overflow: visible;
+  justify-content: center;
+}
+
+.hero-art img {
+  width: 118%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: drop-shadow(0 6px 12px rgba(40, 30, 20, 0.22));
+}
+
+.gacha-cn {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 灵子：固定高度防塌缩；缩小一号 + 左移 50px ---------- */
+.gacha-spirit {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 16px 0 4px;
+  overflow: hidden;
+}
+
+/* 灵子列背景：方图模糊，底实顶透 */
+.spirit-blur-bg-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.15) 28%,
+    rgba(0, 0, 0, 0.55) 58%,
+    rgba(0, 0, 0, 0.9) 82%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.15) 28%,
+    rgba(0, 0, 0, 0.55) 58%,
+    rgba(0, 0, 0, 0.9) 82%,
+    #000 100%
+  );
+}
+
+.spirit-blur-bg {
+  position: absolute;
+  left: -30%;
+  top: -10%;
+  width: 160%;
+  height: 120%;
+  object-fit: cover;
+  object-position: center center;
+  opacity: 0.95;
+  filter: blur(18px) saturate(1.15) brightness(1.05);
+  transform: scale(1.15);
+  transform-origin: center bottom;
+}
+
+.spirit-art {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  flex: 1 1 auto;
+  height: 78%;
+  min-height: 300px;
+  max-height: 420px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+.spirit-img {
+  height: 92%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: left bottom;
+  padding: 0;
+  transform: translateX(-40px) scale(0.7);
+  transform-origin: left bottom;
+}
+
+/* ---------- 星级：再往下贴色线，绝对定位不占上方高度 ---------- */
+.gacha-stars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 43px;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin: 0;
+  height: 16px;
+  pointer-events: none;
+  background: none;
+}
+
+.gacha-rarity {
+  height: 16px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- 底栏：名字与徽章同位置叠层 ---------- */
+.gacha-base {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 6px 10px rgba(0, 0, 0, 0.28);
+}
+
+/* 素材左右有透明边，只加宽裁掉，高度不动 */
+.gacha-baseplate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3%;
+  width: 106%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0.92;
+}
+
+.gacha-base-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3%;
+  width: 106%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 0.95;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.gacha-base-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.35;
+  mix-blend-mode: screen;
+  z-index: 0;
+}
+
+.gacha-base .gacha-cn {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.gacha-badge {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 26px;
+  margin: 0;
+  object-fit: contain;
+  flex-shrink: 0;
+  opacity: 0.5;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}

@@ -97,11 +97,29 @@ class User {
 
   async getGameInfo(uid, isUpdate) {
     if (isUpdate) await this.updateGameInfo(uid)
-    const info = { uid, heros: [] }
-    return setting.getData('data/uid/' + uid + '/info', info, 'yunzai')
+    const fallback = { uid, heros: [], characters: [], items: [], account: null }
+    // 优先读导入的 yoyo-data 整包
+    try {
+      const { loadUidData } = await import('./gacha.js')
+      const data = loadUidData(uid, setting.yunzaiPath)
+      if (data) {
+        return {
+          uid: String(uid),
+          account: data.account,
+          characters: data.characters,
+          items: data.items,
+          gacha: data.gacha,
+          heros: data.characters,
+          updated_at: data.updated_at,
+          resource_version: data.resource_version,
+        }
+      }
+    } catch {}
+    return setting.getData('data/uid/' + uid + '/info', fallback, 'yunzai')
   }
 
   async updateGameInfo(uid) {
+    // 保留空壳写入兼容旧调用；真实账号数据由 ~导入抽卡 写入 data.json
     setting.setData('data/uid/' + uid + '/info', { uid, heros: [] }, 'yunzai')
   }
 }

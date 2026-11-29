@@ -3,8 +3,8 @@ title: 普罗米利亚
 kind: lore
 description: 游戏世界观、地区、阵营、种族等背景设定
 sourceUrl: https://wiki.biligame.com/ap/%E6%99%AE%E7%BD%97%E7%B1%B3%E5%88%A9%E4%BA%9A
-fetchedAt: 2026-10-31T10:30:45.189Z
-sectionCount: 38
+fetchedAt: 2026-11-29T18:03:44.842Z
+sectionCount: 39
 sections:
   - id: 世界观
     title: 世界观
@@ -58,7 +58,7 @@ sections:
 
       镜花洲（Jinghua Cape）：以中国江南水乡为原型的地区，所属国度辰王朝（Chen Dynasty）。
 
-      勒布（Lebe）：以蒸汽工业文明为原型的地区，所属国度罗吉尼亚联邦。
+      勒布（Lebe）：以蒸汽工业文明为原型的地区，所属国度罗吉尼亚联邦（Rogenia Union）。
 
       从角色语音中，还包括以下非阵营名的地区名：
 
@@ -70,12 +70,12 @@ sections:
 
       云海遥：从洛卿口中得知，洛卿的隐居地，一片高峰连绵的群山的统称，祭祀典仪的场所也在其中，推测所属辰王朝。
 
-      青华乡：涂山小玉等涂山氏的故乡，入口和水月居中的镜子相连，推测所属辰王朝。
+      青华乡（Qinghua Village）：涂山小玉等涂山氏的故乡，入口和水月居中的镜子相连，推测所属辰王朝。
 
       布兰泽亚：罗吉亚帝国所属地区之一，是特色经济作物苍冬葡萄（又名夏日红）的原产地。
 
       阿瓦利安大森林：从露米口中得知，是纤羽叶的主要生长地。
-    charCount: 590
+    charCount: 622
   - id: 阵营
     title: 阵营
     level: 2
@@ -168,7 +168,7 @@ sections:
       代表角色：
     charCount: 111
   - id: 罗吉尼亚联邦
-    title: 罗吉尼亚联邦
+    title: 罗吉尼亚联邦（Rogenia Union）
     level: 3
     text: |-
       勒布所属的国家，可能是蒸汽工业文明为主的地区/国度，擅长魔导技术与飞空艇技术。
@@ -246,6 +246,11 @@ sections:
   - id: 兽人族
     title: 兽人族（Furrian）
     level: 3
+    text: 代表角色：
+    charCount: 5
+  - id: 狐人族
+    title: 狐人族（Spirit Fox）
+    level: 3
     text: 代表角色：、涂山芷霜
     charCount: 10
   - id: 龙人族
@@ -283,8 +288,8 @@ sections:
   - id: 帕米族
     title: 帕米族（Pammy）
     level: 3
-    text: 代表角色：、缇缇、呱呱、咕咕
-    charCount: 14
+    text: 代表角色：、缇缇、呱呱、咕咕、奈奈茶
+    charCount: 18
   - id: 鬼人族
     title: 鬼人族
     level: 3
@@ -299,11 +304,11 @@ sections:
     title: 术语
     level: 2
     text: |-
-      卡拉玛：象征生命能量，赐万物以生命，构成世界循环的两种能量之一。
-      苏亚：代表停滞虚无，构成世界循环的两种能量之一。
-      星脉：流淌于普罗米利亚大陆之下，类似于地脉，是孕育生命的源泉。
+      卡拉玛（Karma）：象征生命能量，赐万物以生命，构成世界循环的两种能量之一。
+      苏亚（Sunya）：代表停滞虚无，构成世界循环的两种能量之一。
+      星脉（Star Vessel）：流淌于普罗米利亚大陆之下，类似于地脉，是孕育生命的源泉。
       约：普罗米利亚大陆丈量时间的单位，目前分为「锦约」和「丰约」。「锦约」万物发芽，草木繁盛；「丰约」硕果满枝，白雪覆野。但目前概念存在矛盾之处，概念明确前建议仅作为时间单位使用。
-    charCount: 178
+    charCount: 205
   - id: 来源
     title: 来源
     level: 2

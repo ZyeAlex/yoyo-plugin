@@ -420,6 +420,32 @@ body.yo-theme-light::before {
   box-shadow: 0 6px 16px rgba(245, 194, 73, 0.24);
 }
 
+.gc-summary-spirit {
+  margin-top: 12px;
+  border-color: rgba(125, 211, 252, 0.22);
+}
+
+.gc-hero-chip.is-spirit .gc-hero-avatar-wrap {
+  background: linear-gradient(145deg, rgba(125, 211, 252, 0.55), rgba(56, 119, 180, 0.45));
+}
+
+.gc-hero-chip.is-spirit.is-limited .gc-hero-avatar-wrap {
+  background: linear-gradient(145deg, #b8ecff 0%, #5eb8ef 55%, #2f6fa8 100%);
+  box-shadow: 0 6px 16px rgba(94, 184, 239, 0.28);
+}
+
+.gc-pool-bar-accent.is-spirit {
+  background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+}
+
+.gc-pool-card.is-spirit-pool {
+  border-color: rgba(125, 211, 252, 0.28);
+}
+
+.gc-spirit-pools {
+  margin-top: 2px;
+}
+
 .gc-hero-avatar {
   width: 100%;
   height: 100%;
