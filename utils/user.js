@@ -1,63 +1,95 @@
 /**
  * 用户配置
- * 
  */
 import setting from '#setting'
 
-/** 账号目录 user/76239010/info.yaml
- * 
- * qq: 76239010
- * uids: [12345678, 12345678]
+/** 账号目录 data/user/76239010/info.yaml
+ *
+ * uids: ['1481802317']
  * active: 0
  */
 
+function normalizeInfo(info) {
+  const safe = info && typeof info === 'object' ? { ...info } : {}
+  safe.uids = Array.isArray(safe.uids) ? safe.uids.map(v => String(v).trim()).filter(Boolean) : []
+  if (safe.uids.length === 0) {
+    delete safe.active
+  } else if (!Number.isInteger(safe.active) || safe.active < 0 || safe.active >= safe.uids.length) {
+    safe.active = 0
+  }
+  return safe
+}
+
+function resolveUidIndex(uids, uidOrIndex) {
+  const key = String(uidOrIndex ?? '').trim()
+  if (!key) return -1
+  // 先精确匹配 UID
+  const exactIdx = uids.indexOf(key)
+  if (exactIdx > -1) return exactIdx
+  // 再按序号匹配（兼容 0-based 与 1-based：优先 1..length 若数字较小）
+  if (/^\d+$/.test(key) && key.length < 8) {
+    const num = Number(key)
+    if (num >= 1 && num <= uids.length) return num - 1
+    if (num === 0 && uids.length > 0) return 0
+  }
+  return -1
+}
+
 class User {
   async getUserInfo(qq) {
-    return setting.getData('data/user/' + qq + '/info', {}, 'yunzai')
+    const raw = setting.getData('data/user/' + qq + '/info', {}, 'yunzai')
+    return normalizeInfo(raw)
+  }
+
+  async getActiveUid(qq) {
+    const info = await this.getUserInfo(qq)
+    if (!info.uids.length) return ''
+    return info.uids[info.active ?? 0] || ''
   }
 
   async bindUids(group, qq, uid) {
-    let info = await this.getUserInfo(qq)
-    info.uids = info.uids || []
-    let length = info.uids.length
-    if (!info.uids.includes(uid)) {
-      info.uids.push(uid)
-      info.active = length
+    const normalizedUid = String(uid ?? '').trim()
+    if (!/^\d{1,15}$/.test(normalizedUid)) {
+      throw new Error('请输入正确的数字 UID')
+    }
+    const info = await this.getUserInfo(qq)
+    const existIdx = info.uids.indexOf(normalizedUid)
+    if (existIdx === -1) {
+      info.uids.push(normalizedUid)
+      info.active = info.uids.length - 1
+    } else {
+      info.active = existIdx
     }
     setting.setData('data/user/' + qq + '/info', info, 'yunzai')
     return info
   }
 
   async unbindUids(group, qq, uidOrIndex) {
-    let info = await this.getUserInfo(qq)
-    info.uids = info.uids || []
-    let index = uidOrIndex
-    if (String(uidOrIndex).length >= 8) {
-      index = info.uids.indexOf(uidOrIndex)
-    }
+    const info = await this.getUserInfo(qq)
+    const index = resolveUidIndex(info.uids, uidOrIndex)
     if (index > -1 && index < info.uids.length) {
       info.uids.splice(index, 1)
-      if (info.active >= index) {
-        info.active--
-        if (info.active < 0) delete info.active
+      if (info.uids.length === 0) {
+        delete info.active
+      } else if (info.active >= info.uids.length) {
+        info.active = info.uids.length - 1
+      } else if (info.active > index) {
+        info.active -= 1
       }
     } else {
-      throw new Error('未查到对应索引或uid')
+      throw new Error('未查到对应序号或 UID')
     }
     setting.setData('data/user/' + qq + '/info', info, 'yunzai')
     return info
   }
 
   async changeUids(qq, uidOrIndex) {
-    let info = await this.getUserInfo(qq)
-    let index = uidOrIndex
-    if (String(uidOrIndex).length >= 8) {
-      index = info.uids.indexOf(uidOrIndex)
-    }
+    const info = await this.getUserInfo(qq)
+    const index = resolveUidIndex(info.uids, uidOrIndex)
     if (index > -1 && index < info.uids.length) {
       info.active = index
     } else {
-      throw new Error('错误的索引或uid')
+      throw new Error('未查到对应序号或 UID')
     }
     setting.setData('data/user/' + qq + '/info', info, 'yunzai')
     return info
@@ -65,7 +97,7 @@ class User {
 
   async getGameInfo(uid, isUpdate) {
     if (isUpdate) await this.updateGameInfo(uid)
-    let info = { uid, heros: [] }
+    const info = { uid, heros: [] }
     return setting.getData('data/uid/' + uid + '/info', info, 'yunzai')
   }
 

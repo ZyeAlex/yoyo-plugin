@@ -2,87 +2,69 @@ import plugin from '#plugin'
 import user from '#user'
 
 export const Account = plugin({
-    name: '[悠悠助手]账号',
-    event: 'message',
-    priority: 100,
-    rule: [
-        {
-            reg: `^#((?:删除?)|(?:解?绑定?))账?号?[Uu]?[Ii]?[Dd]?[Ss]?[ +]?([0-9]{1,10})$`,
-            fnc: bind
-        },
-        {
-            reg: `^#切?换?查?看?[Uu][Ii][Dd][Ss]?([0-9]{0,10})$`,
-            fnc: uid
-        },
-        {
-            reg: `^#(更新)?面板$`,
-            fnc: panel
-        }
-    ]
+  name: '[悠悠助手]账号',
+  event: 'message',
+  priority: 100,
+  rule: [
+    {
+      reg: '^#((?:删除?)|(?:解?绑定?))账?号?[Uu]?[Ii]?[Dd]?[Ss]?[\\s+]*([0-9]{1,15})$',
+      fnc: bind,
+    },
+    {
+      reg: '^#切?换?查?看?[Uu][Ii][Dd][Ss]?\\s*([0-9]{0,15})$',
+      fnc: uid,
+    },
+  ],
 })
-// 绑定账号
+
+function formatAccountMessage(qq, info) {
+  const uids = Array.isArray(info?.uids) ? info.uids : []
+  if (!uids.length) {
+    return `QQ: ${qq}\n当前未绑定任何 UID。\n可发送 ~绑定UID <你的UID>，或发送 gacha.json 后回复 ~导入抽卡 自动绑定。`
+  }
+  const lines = uids.map((v, i) => `${info.active === i ? ' > ' : '   '}${i + 1}. ${v}`)
+  return `QQ: ${qq}\n已绑定 UID：\n${lines.join('\n')}`
+}
+
+// 绑定 / 解绑账号
 async function bind(e, op, uidOrIndex) {
+  const qq = e.user_id
+  const group = e.group_id
+  let info
 
-    let qq = e.user_id
-    let group = e.group_id
-    let info
-    // 解绑账号
-    if (op.includes('解') || op.includes('删')) {
-        try {
-            info = await user.unbindUids(group, qq, uidOrIndex)
-        }
-        catch (msg) {
-            e.reply(msg)
-            return
-        }
+  if (op.includes('解') || op.includes('删')) {
+    try {
+      info = await user.unbindUids(group, qq, uidOrIndex)
+    } catch (err) {
+      e.reply(err?.message || String(err))
+      return
     }
-
-    // 绑定账号
-    else {
-        try {
-            info = await user.bindUids(group, qq, uidOrIndex)
-        }
-        catch (msg) {
-            e.reply(msg)
-            return
-        }
+  } else {
+    try {
+      info = await user.bindUids(group, qq, uidOrIndex)
+    } catch (err) {
+      e.reply(err?.message || String(err))
+      return
     }
+  }
 
-
-    // 展示账号信息
-    e.reply(
-        [
-            `QQ: ${qq}`,
-            `\nUID: \n  ${info.uids.reduce((s, v, i) => info.active == i ? s + '\n >' + v : s + '\n  ' + v, '')}`,
-        ]
-    )
-
+  e.reply(formatAccountMessage(qq, info))
 }
 
-
-// 查看账号
+// 查看 / 切换已绑定 UID
 async function uid(e, uidOrIndex) {
-    let qq = e.user_id
-    let info = await user.getUserInfo(qq)
+  const qq = e.user_id
+  let info
+  try {
     if (uidOrIndex) {
-        info = await user.changeUids(qq, uidOrIndex)
+      info = await user.changeUids(qq, uidOrIndex)
+    } else {
+      info = await user.getUserInfo(qq)
     }
-    // 展示账号信息
-    e.reply(
-        [
-            `QQ: ${qq}`,
-            `\nUID: \n  ${info.uids.reduce((s, v, i) => info.active == i ? s + '\n >' + v : s + '\n  ' + v, '')}`,
-        ]
-    )
-}
+  } catch (err) {
+    e.reply(err?.message || String(err))
+    return
+  }
 
-
-// 查询面板
-async function panel(e, isUpdate) {
-    let qq = e.user_id
-    let info = await user.getUserInfo(qq)
-    let uid = info.uids[info.active]
-    // 获取游戏信息
-    let gameInfo = await user.getGameInfo(uid, isUpdate)
-    e.reply(JSON.stringify(gameInfo))
+  e.reply(formatAccountMessage(qq, info))
 }

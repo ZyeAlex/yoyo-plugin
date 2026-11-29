@@ -26,6 +26,9 @@ signWithdrawal: false # 签到撤回
 signInclude: [] # 签到包含群聊
 signExclude: [] # 签到排除群聊
 
+# 抽卡记录
+gachaDownloadUrl: "" # 抽卡记录导出工具下载地址（留空时提示“待补充”）
+
 # 群聊 Chat Brain（#安装悠悠 → server/）
 chatEnabled: false
 chatPort: 8787

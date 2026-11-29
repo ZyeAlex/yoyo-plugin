@@ -94,9 +94,12 @@ helpGroup:
   - title: "#UID"
     icon: "tex_icon_currency_gold.png"
     desc: "查看 / 切换 UID"
-  - title: "#面板"
+  - title: "#抽卡记录"
+    icon: "tex_icon_currency_gongdou_ticket_type_01.png"
+    desc: "角色抽卡记录分析"
+  - title: "#导入抽卡"
     icon: "tex_icon_currency_particle05.png"
-    desc: "查询角色面板"
+    desc: "回复 gacha.json 导入"
 
 - group: 插件管理
   auth: master
