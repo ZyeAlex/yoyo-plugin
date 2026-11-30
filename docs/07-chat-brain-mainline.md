@@ -32,7 +32,7 @@ QQ 群内像群友一样聊天：**同群一条主线**；插件只做 QQ 适配
 
 ## 3. 部署与指令
 
-- 后端仓：`https://gitee.com/yoyo-plugin/yoyo-sauce.git` → 本地 `plugins/yoyo-plugin/server/`
+- 后端仓：`https://gitee.com/yoyo-plugin/yoyo-sauce.git` → 本地 `plugins/yoyo-plugin/server/`（**独立 Git**；yoyo-plugin 仓库已 gitignore `server/`，勿把 sauce 源码提交进插件仓）
 - 指令：`#安装悠悠` / `#卸载悠悠` / `#启动悠悠` / `#停止悠悠` / `#重启悠悠`
 - 配置：`config/config.yaml`（默认见 `config/default.yaml`）；面板「群聊」分组 `utils/web-config-schema.js`
 - 进程：uvicorn `src.main:app`，端口 `chatPort`（默认 8787）

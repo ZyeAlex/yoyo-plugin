@@ -34,15 +34,7 @@ gate/.pack-stamp
 yoyo-gate.exe
 
 
-# Chat Brain 运行时（勿忽略整个 server/：源码与 prompts 需提交）
-server/.venv/
-server/.yoagent.pid
-server/*.log
-server/.pytest_cache/
-server/data/stickers/**
-!server/data/stickers/.gitkeep
-server/data/tts/**
-!server/data/tts/.gitkeep
+# Chat Brain（yoyo-sauce）：独立仓库，由 #安装悠悠 克隆到 server/，勿提交进本插件
+server/
 
 .yoagent.pid
-server/yoagent.pid

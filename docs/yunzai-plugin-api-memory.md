@@ -72,7 +72,7 @@
 - yoyo 后续建议：
   - 优先做“扫码登录（私聊优先）+ 轮询确认 + 最终落库”的稳定链路；
   - 密码登录仅作为可选高级能力，并且默认关闭。
-- **Chat Brain（群聊）**：自研 yoyo-sauce（`server/`），**不接 DSH/Mem0/SnowLuma**；同群一条主线；`#安装悠悠` 拉仓。详见 `07-chat-brain-mainline.md`。
+- **Chat Brain（群聊）**：独立仓 [yoyo-sauce](https://gitee.com/yoyo-plugin/yoyo-sauce)（本地目录 `server/`，**不进本插件 Git**）；`#安装悠悠` 拉仓；**不接 DSH/Mem0/SnowLuma**。详见 `07-chat-brain-mainline.md`。
 - **群聊记忆**：`server/src/chat/memory/`；落盘 `server/data/memory/`（按群隔离）；读同步注入、写异步抽取；默认 `chatMaxReplies: 1` 防刷屏。详见 `08-chat-brain-memory-layer.md`。
 - **群记录 + partner/observe / dwelling**：每条进 `transcript.jsonl`；闲置/观察攒批+快模型门闩；dwell 内快判 `reply` 即进人设。节奏 = glance 间隔 + 防抖 + 两次决定开口的 `chatSpeakMinGapSec` 左端（不够就等、不丢）；被 `@` 不再另加反应延迟。快判「克制」= 少抢话（有人等你答→reply），不是刚说过就 silent。详见 `09`、addressivity、time-glance 规格。
 - **能力自知**：`config/help.yaml` → system 注入（前缀 `rulePrefix[0]`，当前 `~`）+ 指令 skip。整页面板引导 `~`；闲聊专名走 lookup。表情货架按需。详见 `10`、`12`。

@@ -109,6 +109,12 @@
 
 ---
 
+## 群聊 Chat Brain（可选）
+
+群聊后端为独立仓库 [yoyo-sauce](https://gitee.com/yoyo-plugin/yoyo-sauce)，**不随本插件提交**。主人发送 `#安装悠悠` 会克隆到 `plugins/yoyo-plugin/server/` 并安装依赖；也可用 `#启动悠悠` / `#停止悠悠` / `#卸载悠悠`。详见 [docs/07-chat-brain-mainline.md](./docs/07-chat-brain-mainline.md)。
+
+---
+
 ## 插件配置
 
 推荐使用配置面板（Yunzai 启动后发送 `#悠悠登录` 获取地址）、[锅巴插件 (guoba-plugin)](https://gitee.com/guoba-yunzai/guoba-plugin)，或直接编辑 `config/config.yaml`。
