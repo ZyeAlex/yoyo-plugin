@@ -2,7 +2,7 @@ import render from '#render'
 import setting from '#setting'
 import plugin from '#plugin'
 import utils from '#utils'
-import { buildHelpView } from '../utils/help-view.js'
+import { buildHelpView } from '../utils/chat/help-view.js'
 export const Help = plugin({
   name: '[悠悠助手]帮助',
   event: 'message',

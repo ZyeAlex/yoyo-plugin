@@ -3,7 +3,7 @@
  * 挂载于 Bot.express → /yoyo/qq/*
  */
 import express from 'express'
-import cfg from '../../../lib/config/config.js'
+import cfg from '../../../../lib/config/config.js'
 
 const ROOT = '/yoyo/qq'
 const ROSTER_TTL_MS = 10 * 60 * 1000

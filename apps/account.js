@@ -1,6 +1,6 @@
 import plugin from '#plugin'
-import user from '#user'
-import { sendGachaHelp } from '../utils/gacha-tool.js'
+import user, { sendImportDataHelp } from '#user'
+import setting from '#setting'
 
 export const Account = plugin({
   name: '[悠悠助手]账号',
@@ -8,53 +8,46 @@ export const Account = plugin({
   priority: 100,
   rule: [
     {
-      reg: '^#((?:删除?)|(?:解?绑定?))账?号?[Uu]?[Ii]?[Dd]?[Ss]?[\\s+]*([0-9]{1,15})$',
-      fnc: bind,
-    },
-    {
       reg: '^#切?换?查?看?[Uu][Ii][Dd][Ss]?\\s*([0-9]{0,15})$',
       fnc: uid,
+    },
+    {
+      // #导入数据 / #导入帮助 / #抽卡帮助 等：下发采集器帮助（不再手动导入 JSON）
+      reg: '^#(导入数据(帮助)?|导入帮助|抽卡帮助|抽卡(教程|说明|指南))$',
+      fnc: showImportDataHelp,
+    },
+    {
+      reg: '^#(更新)?面板$',
+      fnc: showPanelTodo,
     },
   ],
 })
 
+function getDisplayPrefix() {
+  const list = setting.config?.rulePrefix
+  if (Array.isArray(list) && list.length > 0) {
+    return String(list[0]).replace(/[#?*^]/g, '') || '~'
+  }
+  return '~'
+}
+
 function formatAccountMessage(qq, info) {
   const uids = Array.isArray(info?.uids) ? info.uids : []
   if (!uids.length) {
-    return `QQ: ${qq}\n当前未绑定任何 UID。\n可发送 ~绑定UID <你的UID>，或发送 data.json 后回复 ~导入数据 自动绑定。`
+    return `QQ: ${qq}\n当前没有账号数据。\n发送 ~导入数据 获取采集工具`
   }
   const lines = uids.map((v, i) => `${info.active === i ? ' > ' : '   '}${i + 1}. ${v}`)
   return `QQ: ${qq}\n已绑定 UID：\n${lines.join('\n')}`
 }
 
-// 绑定 / 解绑账号
-async function bind(e, op, uidOrIndex) {
-  const qq = e.user_id
-  const group = e.group_id
-  let info
+async function showImportDataHelp(e) {
+  return sendImportDataHelp(e)
+}
 
-  if (op.includes('解') || op.includes('删')) {
-    try {
-      info = await user.unbindUids(group, qq, uidOrIndex)
-    } catch (err) {
-      e.reply(err?.message || String(err))
-      return
-    }
-  } else {
-    try {
-      info = await user.bindUids(group, qq, uidOrIndex)
-    } catch (err) {
-      e.reply(err?.message || String(err))
-      return
-    }
-    await e.reply(formatAccountMessage(qq, info))
-    await sendGachaHelp(e, {
-      preface: `UID 绑定成功！接下来按「导入数据帮助」采集账号数据~`,
-    })
-    return
-  }
-
-  e.reply(formatAccountMessage(qq, info))
+async function showPanelTodo(e) {
+  const rulePrefix = getDisplayPrefix()
+  await e.reply(`「${rulePrefix}面板」还在开发中，敬请期待~`)
+  return true
 }
 
 // 查看 / 切换已绑定 UID

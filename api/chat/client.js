@@ -1,5 +1,5 @@
 import { getChatBaseURL } from './schema.js'
-import { isChatServerRunning } from '../../utils/chat-server.js'
+import { isChatServerRunning } from '../../utils/chat/chat-server.js'
 
 export async function chat(payload, cfg = {}) {
   if (!isChatServerRunning(cfg)) {

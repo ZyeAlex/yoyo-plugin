@@ -1,5 +1,5 @@
 import os from 'os'
-import cfg from '../../../lib/config/config.js'
+import cfg from '../../../../lib/config/config.js'
 
 const REMOTE_IP_CACHE_KEY = 'yoyo:panel:remote-ips'
 const REMOTE_IP_TTL = 86400

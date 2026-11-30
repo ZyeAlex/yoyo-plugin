@@ -23,8 +23,8 @@ import { fetchSuitSets, enrichSuitSets, buildAccessoryAtlasContext } from '../ap
 import { fetchIconModule } from '../api/wiki/luaModule.js'
 import initUI from './UI.js'
 import { clearRenderCache } from './renderCache.js'
-import { ensureChatServerRunning } from './chat-server.js'
-import { resolveUvBin } from './uv.js'
+import { ensureChatServerRunning } from './chat/chat-server.js'
+import { resolveUvBin } from './chat/uv.js'
 
 const SPIRIT_HERO_SUFFIXES = ['专属灵子图鉴', '专武图鉴', '专属灵子', '专武']
 

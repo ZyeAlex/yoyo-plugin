@@ -45,7 +45,7 @@ test('upsertEnvLines updates SERVER/TOKEN and keeps other keys', () => {
 
 test('parseYoyoData + saveUidData works for collect payload shape', async () => {
   // 直接测 gacha 落盘（与 collect 相同路径）
-  const { parseYoyoData, saveUidData } = await import('../gacha.js')
+  const { parseYoyoData, saveUidData } = await import('../../utils/gacha/analyze.js')
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yoyo-gate-collect-'))
   try {
     const payload = {

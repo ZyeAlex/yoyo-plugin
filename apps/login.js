@@ -1,7 +1,7 @@
 import utils from '#utils'
 import plugin from '#plugin'
-import { issuePanelToken } from '../utils/panel-auth.js'
-import { buildPanelLoginUrlLines } from '../utils/panel-url.js'
+import { issuePanelToken } from '../utils/panel/panel-auth.js'
+import { buildPanelLoginUrlLines } from '../utils/panel/panel-url.js'
 
 export const Login = plugin({
   name: '[悠悠助手]面板登录',

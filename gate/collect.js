@@ -4,8 +4,8 @@
  */
 import crypto from 'node:crypto'
 import setting from '#setting'
-import { resolvePanelBaseUrls } from './panel-url.js'
-import { parseYoyoData, saveUidData } from './gacha.js'
+import { resolvePanelBaseUrls } from '../utils/panel/panel-url.js'
+import { parseYoyoData, saveUidData } from '../utils/gacha/analyze.js'
 
 export const GATE_COLLECT_PATH = '/yoyo/gate/collect'
 

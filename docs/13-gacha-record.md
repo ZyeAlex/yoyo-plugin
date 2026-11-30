@@ -1,4 +1,4 @@
-# 角色 / 灵子抽卡记录（`~导入数据帮助` / `~抽卡记录` / `~导入数据`）
+# 角色 / 灵子抽卡记录（`~导入数据` / `~抽卡记录`）
 
 > 规格原文（早期）：[2026-11-30-gacha-record-design.md](./superpowers/specs/2026-11-30-gacha-record-design.md)  
 > Gate 打包说明：[../gate/README.md](../gate/README.md)
@@ -15,8 +15,7 @@
 | `2` | 限定灵子池 | 80 |
 | `10` | 常驻灵子池 | 80 |
 
-- **数据来源（主路径）**：`yoyo-gate.exe` 采集完成后自动 `POST /yoyo/gate/collect` 上传 `yoyo-data` 整包。
-- **兜底**：用户发 JSON，引用后 `~导入数据`。
+- **数据来源**：`yoyo-gate.exe` 采集完成后自动 `POST /yoyo/gate/collect` 上传 `yoyo-data` 整包。
 
 ## 2. 两级存储
 
@@ -26,17 +25,16 @@
 | `UID → 整包` | `data/yoyo-plugin/data/uid/<uid>/data.json` | `account` + `characters` + `items` + `gacha` |
 
 - 去重主键：`${record_id}_${reward_index ?? 0}`
-- 导入 / 自动上传时用 `account.player_id` 绑定并切换活跃 UID
+- 自动上传时用 `account.player_id` 绑定并切换活跃 UID
 
 ## 3. 指令
 
 | 指令 | 行为 |
 |---|---|
-| `~导入数据帮助` / `~导入帮助` / `~抽卡记录帮助` | 下发 exe + 两步：采集 → `~抽卡记录` |
+| `~导入数据` / `~导入数据帮助` / `~导入帮助` / `~抽卡帮助` | 下发采集器 + 两步：采集 → `~更新面板` / `~抽卡记录` |
 | `~面板` / `~更新面板` | 待开发占位 |
-| `~抽卡记录` | 渲染分析图；无 UID / 无数据时发帮助合集 |
-| `~导入数据` | 引用 `yoyo-data` JSON 手动导入 |
-| `~绑定UID` | 绑定成功后附带导入帮助 |
+| `~抽卡记录` | 渲染分析图；无 UID / 无数据时提示去「导入数据」 |
+| `~UID` | 查看 / 切换当前账号 |
 
 ## 4. Gate 打包与自动上传
 
@@ -56,7 +54,7 @@
 
 1. 读配置 `chatGateUploadToken`（空则自动生成写入 `config/config.yaml`）
 2. 解析上传 URL（`chatGateUploadUrl` 或面板公网/内网基址 + `/yoyo/gate/collect`）
-3. 调用纯 Node `packGateExe({ server, token })`（`utils/gate-pack.js`）拼 SFX
+3. 调用纯 Node `packGateExe({ server, token })`（`gate/pack.js`）拼 SFX
 
 只改产物内嵌的 `.env` 字节，**磁盘上的 `gate/build/.env` 保持可提交模板**；运行时不需要 Python / MinGW。
 
@@ -71,11 +69,11 @@ Content-Type: application/json
 ```
 
 - HTTP 2xx = 成功，落盘 `data/uid/<player_id>/data.json`
-- 挂载于 Yunzai HTTP `:2536` 的 `/yoyo` 面板路由（见 `utils/web-panel.js`）
+- 挂载于 Yunzai HTTP `:2536` 的 `/yoyo` 面板路由（见 `utils/panel/web-panel.js`）
 
 ### 4.4 帮助文案
 
-合集仅两步：附带 `yoyo-gate.exe` → `1. 采集` → `2. ~抽卡记录`。细节以工具窗口为准。
+合集标题「悠悠导入数据帮助」：附带 `yoyo-gate.exe` → `1. 管理员运行采集器` → `2. ~更新面板 / ~抽卡记录`。
 
 ## 5. 配置项
 
@@ -88,11 +86,11 @@ Content-Type: application/json
 
 ## 6. 关键代码与单测
 
-- `utils/gacha.js`：解析 / 落盘 / 角色+灵子分析
-- `utils/gacha-tool.js`：`ensurePackedGachaTool` / `sendGachaHelp`
-- `utils/gate-collect.js`：Token、URL、`handleGateCollect`
-- `utils/gate-pack.js`：纯 Node 注入打包（预编译 `launcher/yoyo_gate_launcher.exe`）
-- 单测：`node --test utils/__tests__/gacha.test.mjs utils/__tests__/gate-collect.test.mjs`
+- `utils/gacha/analyze.js`：解析 / 落盘 / 角色+灵子分析
+- `utils/user.js`：`ensurePackedGachaTool` / `sendImportDataHelp`
+- `gate/collect.js`：Token、URL、`handleGateCollect`
+- `gate/pack.js`：纯 Node 注入打包（预编译 `launcher/yoyo_gate_launcher.exe`）
+- 单测：`node --test utils/gacha/__tests__/analyze.test.mjs gate/__tests__/collect.test.mjs`
 
 ## 7. 抽卡记录 UI（星轨观测手札）
 

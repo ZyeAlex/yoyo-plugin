@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const UI_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'resources', 'UI')
+const UI_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'resources', 'UI')
 
 function uiFileExists(name) {
   if (!name) return false
@@ -694,17 +694,16 @@ export function buildUnboundTip({
     : ['直链暂不可用（服务器上未找到 yoyo-gate.exe，或端口不可达）']
   if (!hasUid) {
     return [
-      '你尚未绑定 UID 或账号数据哦~',
-      `1. 发送「${rulePrefix}导入数据帮助」获取采集工具（推荐）`,
+      '你尚未有账号数据哦~',
+      `1. 发送「${rulePrefix}导入数据」获取采集工具`,
       ...linkLines,
-      `2. 或导出 yoyo-data JSON 后回复「${rulePrefix}导入数据」`,
-      `也可以先「${rulePrefix}绑定UID 你的UID」再导入。`,
+      `2. 采集完成后发送「${rulePrefix}抽卡记录」`,
     ].join('\n')
   }
   return [
-    `当前已绑定 UID：${uid}，但还没有检测到对应的抽卡记录哦~`,
-    `1. 发送「${rulePrefix}导入数据帮助」获取采集工具`,
+    `当前 UID：${uid}，但还没有检测到对应的抽卡记录哦~`,
+    `1. 发送「${rulePrefix}导入数据」获取采集工具并重新采集`,
     ...linkLines,
-    `2. 或导出 JSON 后回复「${rulePrefix}导入数据」，再发「${rulePrefix}抽卡记录」`,
+    `2. 采集完成后发送「${rulePrefix}抽卡记录」`,
   ].join('\n')
 }

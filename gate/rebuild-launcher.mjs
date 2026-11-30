@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 一次性重建 launcher stub（嵌入图标）。
- * 仅改 yoyo_gate_launcher.c 或图标时需要；日常打包不跑这个。
+ * 一次性重建 launcher stub（嵌入图标 + requireAdministrator）。
+ * 仅改 yoyo_gate_launcher.c / 图标 / 清单时需要；日常打包不跑这个。
  * 依赖：x86_64-w64-mingw32-gcc / windres
  */
 import fs from 'node:fs'
@@ -13,6 +13,7 @@ const GATE = path.dirname(fileURLToPath(import.meta.url))
 const LAUNCHER = path.join(GATE, 'launcher')
 const PNG = path.join(GATE, '..', 'resources', 'common', 'theme', 'logo_c.png')
 const ICO = path.join(LAUNCHER, 'yoyo-gate.ico')
+const MANIFEST = path.join(LAUNCHER, 'yoyo_gate_launcher.manifest')
 const RC = path.join(LAUNCHER, 'yoyo_gate_launcher.rc')
 const RES = path.join(LAUNCHER, 'yoyo_gate_launcher_res.o')
 const SRC = path.join(LAUNCHER, 'yoyo_gate_launcher.c')
@@ -49,10 +50,19 @@ function pngToIco(pngPath, icoPath) {
 
 if (!fs.existsSync(PNG)) throw new Error(`missing ${PNG}`)
 if (!fs.existsSync(SRC)) throw new Error(`missing ${SRC}`)
+if (!fs.existsSync(MANIFEST)) throw new Error(`missing ${MANIFEST}`)
 
 fs.mkdirSync(LAUNCHER, { recursive: true })
 pngToIco(PNG, ICO)
-fs.writeFileSync(RC, 'IDI_ICON1 ICON "yoyo-gate.ico"\n', 'utf8')
+fs.writeFileSync(
+  RC,
+  [
+    'IDI_ICON1 ICON "yoyo-gate.ico"',
+    '1 24 "yoyo_gate_launcher.manifest"',
+    '',
+  ].join('\n'),
+  'utf8',
+)
 
 execFileSync(WINDRES, ['-i', RC, '-o', RES, '--output-format=coff'], {
   cwd: LAUNCHER,
@@ -64,4 +74,4 @@ execFileSync(
   { cwd: LAUNCHER, stdio: 'inherit' },
 )
 
-console.log('built', OUT, `(${fs.statSync(OUT).size} bytes)`)
+console.log('built', OUT, `(${fs.statSync(OUT).size} bytes, requireAdministrator)`)

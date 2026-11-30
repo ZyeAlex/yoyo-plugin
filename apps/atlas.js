@@ -147,7 +147,7 @@ async function spiritHeroAtlas(e, heroPart, suffix) {
 }
 
 async function heroList(e) {
-    const { resolveHeroHeadIcon } = await import('../utils/gacha.js')
+    const { resolveHeroHeadIcon } = await import('../utils/gacha/analyze.js')
     let heroList = Object.values(game.heros)
     heroList.sort((a, b) => Number(a.id) - Number(b.id))
     heroList.sort((a, b) => (b.rarityStars || 0) - (a.rarityStars || 0))

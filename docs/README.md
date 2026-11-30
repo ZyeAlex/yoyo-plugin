@@ -21,7 +21,7 @@
 | 群记录 / 温度 / 快模型接话门闩 / 主动插嘴 | [09-group-heat-transcript.md](./09-group-heat-transcript.md) · [规格](./superpowers/specs/2026-10-27-addressivity-observe-design.md) |
 | help 能力自知 / 表情货架 / 面板 HUD | [10-capabilities-and-stickers.md](./10-capabilities-and-stickers.md) |
 | 群聊游戏知识 L0/L1（图鉴 lookup） | [12-game-knowledge.md](./12-game-knowledge.md) · [规格 2026-10-28](./superpowers/specs/2026-10-28-game-knowledge-injection-design.md) |
-| 账号导入 / 抽卡记录（`~导入数据帮助`、Gate 自动上传） | [13-gacha-record.md](./13-gacha-record.md) · [gate/README.md](../gate/README.md) · [规格 2026-11-30](./superpowers/specs/2026-11-30-gacha-record-design.md) |
+| 账号导入 / 抽卡记录（`~导入数据`、Gate 自动上传） | [13-gacha-record.md](./13-gacha-record.md) · [gate/README.md](../gate/README.md) · [规格 2026-11-30](./superpowers/specs/2026-11-30-gacha-record-design.md) |
 | 表情发送频率（别家调研 + 提示词试验） | [规格 2026-10-28](./superpowers/specs/2026-10-28-sticker-frequency-design.md) · 摘要在 [10](./10-capabilities-and-stickers.md) §2.1 |
 | 开发追踪日志（调试完按清单删除） | [11-debug-trace-remove.md](./11-debug-trace-remove.md) |
 | Chat Brain 正式规格（全文） | [superpowers/specs/2026-10-26-qq-group-chat-brain-design.md](./superpowers/specs/2026-10-26-qq-group-chat-brain-design.md) |
@@ -51,7 +51,7 @@
 | 10 | [10-capabilities-and-stickers.md](./10-capabilities-and-stickers.md) | help.yaml 能力注入、指令派生、表情货架 B、发送频率试验、纯媒体走热度、配置 HUD |
 | 11 | [11-debug-trace-remove.md](./11-debug-trace-remove.md) | 临时 `trace.jsonl`。调试结束按该文删除，不留开关 |
 | 12 | [12-game-knowledge.md](./12-game-knowledge.md) | 游戏知识 L0 常驻 + L1 lookup/expand 两段式；配置键；L2/L3 非目标 |
-| 13 | [13-gacha-record.md](./13-gacha-record.md) | 角色/灵子抽卡：`UID/data.json`、Gate 打包注入上传、`POST /yoyo/gate/collect`、手动导入兜底 |
+| 13 | [13-gacha-record.md](./13-gacha-record.md) | 角色/灵子抽卡：`UID/data.json`、Gate 打包注入上传、`POST /yoyo/gate/collect` |
 
 ---
 

@@ -7,13 +7,13 @@ import fs from 'fs'
 import path from 'path'
 import plugin from '#plugin'
 import { getChatPort } from '../api/chat/schema.js'
-import { ensureUv, resolveUvBin } from '../utils/uv.js'
+import { ensureUv, resolveUvBin } from '../utils/chat/uv.js'
 import {
   isChatServerRunning,
   restartChatServer,
   stopChatServer,
   startChatServer,
-} from '../utils/chat-server.js'
+} from '../utils/chat/chat-server.js'
 
 let packageJson = JSON.parse(fs.readFileSync(setting.path + '/package.json', 'utf8'))
 const name = packageJson.name || 'yoyo-plugin'

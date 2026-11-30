@@ -1,7 +1,7 @@
 import { sessionId, snapshotRecent } from './buffer.js'
 import { buildHints } from './trigger.js'
 import { botNicknameFromCfg, normalizeSender } from './normalizeSender.js'
-import { groupNameOf } from '../../utils/xingyuan-group.js'
+import { groupNameOf } from '../../utils/chat/xingyuan-group.js'
 import { randomUUID } from 'node:crypto'
 
 export function buildChatPayload(e, cfg = {}) {

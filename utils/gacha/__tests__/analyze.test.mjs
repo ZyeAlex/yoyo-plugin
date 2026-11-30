@@ -11,7 +11,7 @@ import {
   saveUidData,
   analyzeCharacterGacha,
   buildUnboundTip,
-} from '../gacha.js'
+} from '../analyze.js'
 
 const GACHA_SAMPLE = [
   {
@@ -310,10 +310,9 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
 
 test('buildUnboundTip includes binding instructions and tool download hints', () => {
   const noUid = buildUnboundTip({ hasUid: false, downloadUrls: [], rulePrefix: '~' })
-  assert.match(noUid, /未绑定/)
-  assert.match(noUid, /~绑定UID/)
+  assert.match(noUid, /账号数据/)
   assert.match(noUid, /~导入数据/)
-  assert.match(noUid, /~导入数据帮助/)
+  assert.doesNotMatch(noUid, /绑定UID/)
 
   const withUrl = buildUnboundTip({
     hasUid: true,
@@ -323,4 +322,5 @@ test('buildUnboundTip includes binding instructions and tool download hints', ()
   })
   assert.match(withUrl, /1481802317/)
   assert.match(withUrl, /yoyo-gate\.exe/)
+  assert.match(withUrl, /~抽卡记录/)
 })

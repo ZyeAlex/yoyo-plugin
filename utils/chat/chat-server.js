@@ -3,7 +3,7 @@ import fs from 'fs'
 import http from 'http'
 import net from 'net'
 import path from 'path'
-import { getChatPort } from '../api/chat/schema.js'
+import { getChatPort } from '../../api/chat/schema.js'
 import { resolveUvBin } from './uv.js'
 
 function serverDir(pluginPath) {

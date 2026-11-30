@@ -2,7 +2,7 @@
  * yoyo-plugin 配置 Web 面板 — 挂载于 Yunzai HTTP :2536/yoyo
  *
  * 面板 schema / 静态页按文件 mtime 热加载，改 resources/web 与
- * utils/web-config-schema.js 后刷新浏览器即可，无需重启 Yunzai。
+ * utils/panel/web-config-schema.js 后刷新浏览器即可，无需重启 Yunzai。
  * （本文件自身改路由逻辑仍需重载插件一次。）
  */
 import express from 'express'
@@ -11,11 +11,11 @@ import fs from 'fs'
 import { pathToFileURL } from 'url'
 import { getYoyoPanelUrl } from './panel-url.js'
 import { extractPanelToken, verifyPanelToken } from './panel-auth.js'
-import setting from './setting.js'
+import setting from '../setting.js'
 
 const WEB_ROOT = '/yoyo'
 const STATIC_DIR = path.join(setting.path, 'resources/web')
-const SCHEMA_FILE = path.join(setting.path, 'utils/web-config-schema.js')
+const SCHEMA_FILE = path.join(setting.path, 'utils/panel/web-config-schema.js')
 
 /** @type {{ mtime: number, mod: any } | null} */
 let schemaCache = null
@@ -108,7 +108,7 @@ export function registerWebPanel() {
   }
 
   // 确保 Gate 上传 Token 已落盘（供 /yoyo/gate/collect 与打包 .env）
-  import('./gate-collect.js')
+  import('../../gate/collect.js')
     .then(({ ensureGateUploadToken }) => {
       try {
         ensureGateUploadToken()
@@ -138,7 +138,7 @@ export function registerWebPanel() {
     express.json({ limit: '20mb' }),
     async (req, res) => {
       try {
-        const { handleGateCollect } = await import('./gate-collect.js')
+        const { handleGateCollect } = await import('../../gate/collect.js')
         handleGateCollect(req, res)
       } catch (err) {
         logger.error(`[yoyo-plugin] /gate/collect 失败: ${err.message}`)
@@ -259,7 +259,7 @@ export function registerWebPanel() {
   // 抽卡导出工具：始终提供打包后的单文件（缺则现场 pack）
   router.get('/download/yoyo-gate.exe', async (req, res) => {
     try {
-      const { ensurePackedGachaTool } = await import('./gacha-tool.js')
+      const { ensurePackedGachaTool } = await import('../user.js')
       const target = await ensurePackedGachaTool()
       if (!target) {
         return res.status(404).type('text').send('yoyo-gate.exe pack failed')

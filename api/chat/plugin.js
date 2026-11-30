@@ -8,7 +8,7 @@ import { buildChatPayload } from '../api/chat/buildPayload.js'
 import { expandForwardInPlace } from '../api/chat/expandForward.js'
 import { isActiveInitiate } from '../api/chat/trigger.js'
 import { sendReplies } from '../api/chat/reply.js'
-import { isChatServerRunning } from '../utils/chat-server.js'
+import { isChatServerRunning } from '../utils/chat/chat-server.js'
 
 /** 同群串行；记录最新 turn_gen 以丢弃过期气泡 */
 const sessionQueues = new Map()

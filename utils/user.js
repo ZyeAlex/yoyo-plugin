@@ -1,13 +1,20 @@
 /**
- * 用户配置
+ * 用户配置 + 导入数据帮助（采集器打包下发）
  */
+import fs from 'node:fs'
+import path from 'node:path'
 import setting from '#setting'
+import utils from '#utils'
+import { resolveGatePackInject } from '../gate/collect.js'
+import { getGatePackPaths, packGateExe } from '../gate/pack.js'
 
 /** 账号目录 data/user/76239010/info.yaml
  *
  * uids: ['1481802317']
  * active: 0
  */
+
+const TOOL_NAME = 'yoyo-gate.exe'
 
 function normalizeInfo(info) {
   const safe = info && typeof info === 'object' ? { ...info } : {}
@@ -34,6 +41,149 @@ function resolveUidIndex(uids, uidOrIndex) {
   }
   return -1
 }
+
+function getDisplayPrefix() {
+  const list = setting.config?.rulePrefix
+  if (Array.isArray(list) && list.length > 0) {
+    return String(list[0]).replace(/[#?*^]/g, '') || '~'
+  }
+  return '~'
+}
+
+function gateDir() {
+  return path.join(setting.path, 'gate')
+}
+
+function packStampPath() {
+  return path.join(gateDir(), '.pack-stamp')
+}
+
+function packedCandidates() {
+  return [
+    path.join(setting.path, TOOL_NAME),
+    path.join(gateDir(), TOOL_NAME),
+  ]
+}
+
+function mtimeMs(p) {
+  try {
+    return fs.statSync(p).mtimeMs
+  } catch {
+    return 0
+  }
+}
+
+function readPackStamp() {
+  try {
+    return JSON.parse(fs.readFileSync(packStampPath(), 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+function writePackStamp(inject) {
+  fs.writeFileSync(
+    packStampPath(),
+    `${JSON.stringify({ serverUrl: inject.serverUrl, token: inject.token })}\n`,
+    'utf8',
+  )
+}
+
+function needsRepack(packedPath, inject) {
+  if (!packedPath || !fs.existsSync(packedPath)) return true
+  const stamp = readPackStamp()
+  if (!stamp || stamp.serverUrl !== inject.serverUrl || stamp.token !== inject.token) {
+    return true
+  }
+  const { stub, env, inner } = getGatePackPaths()
+  if (!fs.existsSync(stub) || !fs.existsSync(env) || !fs.existsSync(inner)) {
+    return true
+  }
+  const packedMt = mtimeMs(packedPath)
+  return mtimeMs(stub) > packedMt || mtimeMs(inner) > packedMt || mtimeMs(env) > packedMt
+}
+
+/**
+ * 解析上传地址/Token，纯 Node 注入打包（不改模板 .env，不依赖 Python）
+ * @returns {Promise<string>} 绝对路径，失败 ''
+ */
+export async function ensurePackedGachaTool() {
+  const { stub, env, inner } = getGatePackPaths()
+  const existing = packedCandidates().find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
+
+  if (!fs.existsSync(stub) || !fs.existsSync(inner) || !fs.existsSync(env)) {
+    logger?.warn?.(
+      '[yoyo-plugin][gacha] 无法打包：缺少 gate/launcher/yoyo_gate_launcher.exe 或 gate/build/{yoyo-gate-inner.exe,.env}',
+    )
+    return existing
+  }
+
+  let inject
+  try {
+    inject = await resolveGatePackInject()
+  } catch (err) {
+    logger?.error?.(`[yoyo-plugin][gacha] 解析上传配置失败: ${err.message}`)
+    return existing
+  }
+
+  if (!needsRepack(existing, inject)) return existing
+
+  try {
+    logger?.info?.(`[yoyo-plugin][gacha] 正在打包 yoyo-gate.exe → ${inject.serverUrl}`)
+    packGateExe({ server: inject.serverUrl, token: inject.token })
+    writePackStamp(inject)
+  } catch (err) {
+    logger?.error?.(`[yoyo-plugin][gacha] 打包失败: ${err.message}`)
+    return existing
+  }
+
+  return packedCandidates().find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
+}
+
+/** @deprecated */
+export function getGachaToolPath() {
+  return packedCandidates().find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
+}
+
+export function getGachaToolFileName() {
+  return TOOL_NAME
+}
+
+/** 导入游戏数据帮助：采集工具 + 两步（账号整包，不单指抽卡） */
+export async function buildImportDataHelpMessages(rulePrefix = getDisplayPrefix()) {
+  const filePath = await ensurePackedGachaTool()
+  const fileNode = filePath
+    ? segment.file(filePath, TOOL_NAME)
+    : '（服务器打包失败：请确认 gate/build 下有 inner exe、.env，并有 launcher stub）'
+
+  return [
+    fileNode,
+    '1. 右键管理员运行悠悠采集器，等待数据采集完成',
+    `2. ${rulePrefix}更新面板 / ${rulePrefix}抽卡记录`,
+  ]
+}
+
+/**
+ * @param {*} e
+ * @param {{ preface?: string }} opts
+ */
+export async function sendImportDataHelp(e, opts = {}) {
+  const { preface = '' } = opts
+
+  if (preface) {
+    await e.reply(preface)
+  }
+
+  const messages = await buildImportDataHelpMessages(getDisplayPrefix())
+  const forward = await utils.makeForwardMsg(e, messages, '悠悠导入数据帮助')
+  await e.reply(forward)
+  return true
+}
+
+/** @deprecated 使用 sendImportDataHelp */
+export const sendGachaHelp = sendImportDataHelp
+/** @deprecated 使用 buildImportDataHelpMessages */
+export const buildGachaHelpMessages = buildImportDataHelpMessages
 
 class User {
   async getUserInfo(qq) {
@@ -100,7 +250,7 @@ class User {
     const fallback = { uid, heros: [], characters: [], items: [], account: null }
     // 优先读导入的 yoyo-data 整包
     try {
-      const { loadUidData } = await import('./gacha.js')
+      const { loadUidData } = await import('./gacha/analyze.js')
       const data = loadUidData(uid, setting.yunzaiPath)
       if (data) {
         return {
@@ -119,7 +269,7 @@ class User {
   }
 
   async updateGameInfo(uid) {
-    // 保留空壳写入兼容旧调用；真实账号数据由 ~导入抽卡 写入 data.json
+    // 保留空壳写入兼容旧调用；真实账号数据由 Gate 采集写入 data.json
     setting.setData('data/uid/' + uid + '/info', { uid, heros: [] }, 'yunzai')
   }
 }

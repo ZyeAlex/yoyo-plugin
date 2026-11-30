@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
 import game from './utils/game.js'
-import { registerWebPanel } from './utils/web-panel.js'
+import { registerWebPanel } from './utils/panel/web-panel.js'
 
 const pluginRoot = path.dirname(fileURLToPath(import.meta.url))
 
