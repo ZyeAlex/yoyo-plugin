@@ -93,3 +93,11 @@ Content-Type: application/json
 - `utils/gate-collect.js`：Token、URL、`handleGateCollect`
 - `utils/gate-pack.js`：纯 Node 注入打包（预编译 `launcher/yoyo_gate_launcher.exe`）
 - 单测：`node --test utils/__tests__/gacha.test.mjs utils/__tests__/gate-collect.test.mjs`
+
+## 7. 抽卡记录 UI（星轨观测手札）
+
+- 模板：`resources/gacha/index.html`；样式：`resources/gacha/index.css`，沿用 830px 画板与 `resources/common/layout.html`。
+- 使用浅蓝背景、星环总览、角色 / 灵子汇总与各池出金轨迹；装饰直接复用 `resources/gacha/ui/` 和 `resources/common/theme/` 中已有素材。
+- 保留 `analyzeCharacterGacha` 的角色 / 灵子分池字段与空状态。只调整展示，不改变导入、头像解析、统计和保底计算。
+- 角色头像优先使用 `tex_icon_hero_m_<itemId>.png`；加载失败依次尝试解析后的 `headIcon`、`tex_icon_hero_get_<itemId>.png` 和默认图。后端沿用上游的 Wiki 大头图及本地资源存在性检查。
+- 样式更新后重新发送抽卡记录指令即可生效。验收需覆盖无五星、角色 / 灵子满载、缺失头像以及长昵称 / 长角色名。
