@@ -34,11 +34,15 @@ gate/.pack-stamp
 yoyo-gate.exe
 
 
-# Chat Brain 运行时
+# Chat Brain 运行时（勿忽略整个 server/：源码与 prompts 需提交）
 server/.venv/
 server/.yoagent.pid
 server/*.log
 server/.pytest_cache/
+server/data/stickers/**
+!server/data/stickers/.gitkeep
+server/data/tts/**
+!server/data/tts/.gitkeep
 
 .yoagent.pid
 server/yoagent.pid
