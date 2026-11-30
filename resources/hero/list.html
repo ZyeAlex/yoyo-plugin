@@ -5,31 +5,208 @@
 {{/block}}
 
 {{block 'main'}}
-<div class="head">
-    <div class="title">角色图鉴 <span class="label">共{{heros.length}}个角色</span></div>
-</div>
-<div class="nav">
-    <div class="item">发送 <mark>{{rulePrefix}}寒悠悠图鉴</mark> 查看角色图鉴</div>
-    <div class="item">发送 <mark>{{rulePrefix}}寒悠悠图片列表</mark> 查看角色图片</div>
-</div>
-<div class="main">
-<div class="yo-catalog-grid">
-    {{each heros hero idx}}
-    <div class="yo-catalog-card yo-catalog-card--hero rarity-{{hero.rarityClass||3}}">
-        <div class="yo-catalog-media">
-            <img src="{{pluResPath}}/UI/{{hero.headIcon}}"
-                onerror="this.onerror=null;this.src='{{pluResPath}}/UI/{{hero.avatarIcon}}';this.onerror=function(){this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';this.style.width='85px';};">
+<%
+  const list = heros || [];
+  const fiveStarHeros = list.filter(h => (h.rarityStars || (h.rarityClass >= 4 ? 5 : 4)) >= 5);
+  const fourStarHeros = list.filter(h => (h.rarityStars || (h.rarityClass >= 4 ? 5 : 4)) < 5);
+%>
+<div class="ap-codex-page">
+  <!-- 背景天穹双偏心星环与罗盘暗纹 -->
+  <div class="ap-codex-sky" aria-hidden="true">
+    <img class="ap-codex-mandala" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+    <svg class="ap-codex-rings" viewBox="0 0 830 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="650" cy="120" rx="330" ry="145" transform="rotate(-12 650 120)" stroke="rgba(56, 189, 248, 0.4)" stroke-width="1.3" stroke-dasharray="6 6" />
+      <ellipse cx="650" cy="120" rx="280" ry="116" transform="rotate(-12 650 120)" stroke="rgba(251, 191, 36, 0.38)" stroke-width="1.1" />
+      <circle cx="115" cy="85" r="170" stroke="rgba(59, 130, 246, 0.2)" stroke-width="1" />
+    </svg>
+  </div>
+
+  <!-- 顶部：苍穹星盘 · 星临伙伴名册卷首横幅 -->
+  <header class="ap-codex-hero">
+    <img class="ap-hero-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+    <img class="ap-hero-runes" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_zuoxia_14.png" alt="" />
+    <img class="ap-hero-dust" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_light_lingzi_gold_05.png" alt="" />
+
+    <span class="ap-corner ap-corner-tl"></span>
+    <span class="ap-corner ap-corner-tr"></span>
+    <span class="ap-corner ap-corner-bl"></span>
+    <span class="ap-corner ap-corner-br"></span>
+
+    <div class="ap-hero-main-row">
+      <div class="ap-hero-title-block">
+        <div class="ap-brand-eyebrow">
+          <img class="ap-mini-logo" src="{{pluResPath}}/common/theme/logo_c.png" alt="蓝色星原：旅谣" />
+          <span class="ap-eyebrow-sep">|</span>
+          <span class="ap-eyebrow-text">STARBORNE COMPANION CODEX</span>
         </div>
-        {{if hero.professionData}}
-        <img class="yo-catalog-career" src="{{pluResPath}}/UI/{{hero.professionData.icon[0]}}"
-            style="background-color:{{hero.elementData?.elementColor}};">
-        {{/if}}
-        <div class="rarity">
-            <img src="{{pluResPath}}/common/rarity/rarity-{{hero.rarityClass||3}}.png">
+
+        <div class="ap-title-row">
+          <h1 class="ap-codex-title">角色图鉴</h1>
+          <span class="ap-total-pill">共收录 <b><%= list.length %></b> 位星临伙伴</span>
         </div>
-        <div class="yo-catalog-name text">{{hero.name}}</div>
+
+        <div class="ap-rarity-counters">
+          <span class="ap-rc-chip is-five"><i>✦</i> 五星角色 <b><%= fiveStarHeros.length %></b></span>
+          <span class="ap-rc-chip is-four"><i>✦</i> 四星角色 <b><%= fourStarHeros.length %></b></span>
+        </div>
+      </div>
+
+      <!-- 右侧轻量化指令速查卡 -->
+      <div class="ap-cmd-panel">
+        <div class="ap-cmd-head">✦ 星轨检索指令</div>
+        <div class="ap-cmd-row">
+          <span class="ap-cmd-desc">角色详情</span>
+          <code class="ap-cmd-code">{{rulePrefix}}寒悠悠图鉴</code>
+        </div>
+        <div class="ap-cmd-row">
+          <span class="ap-cmd-desc">立绘相册</span>
+          <code class="ap-cmd-code">{{rulePrefix}}寒悠悠图片列表</code>
+        </div>
+        <div class="ap-cmd-row">
+          <span class="ap-cmd-desc">专属灵子</span>
+          <code class="ap-cmd-code">{{rulePrefix}}寒悠悠专武</code>
+        </div>
+      </div>
     </div>
-    {{/each}}
-</div>
+  </header>
+
+  <!-- 第一卷：五星角色画廊 -->
+  <% if (fiveStarHeros.length) { %>
+  <section class="ap-tier-section is-five-tier">
+    <div class="ap-tier-header">
+      <div class="ap-tier-title-left">
+        <span class="ap-tier-pillar is-gold"></span>
+        <span class="ap-tier-title">璀璨星临 · 五星角色</span>
+        <img class="ap-tier-stars is-gold" src="{{pluResPath}}/common/rarity/rarity-4.png" alt="5★" />
+      </div>
+      <span class="ap-tier-count">收录 <b><%= fiveStarHeros.length %></b> 位</span>
+    </div>
+
+    <div class="ap-hero-grid">
+      <% for (let i = 0; i < fiveStarHeros.length; i++) { const hero = fiveStarHeros[i]; const shortGroup = (hero.group || '').replace(/^.*-/, '') || '星原旅人'; %>
+      <article class="ap-hero-card is-rarity-5">
+        <div class="ap-card-art">
+          <% if (hero.groupData && hero.groupData.icon && hero.groupData.icon[1]) { %>
+          <img class="ap-card-crest" src="{{pluResPath}}/UI/<%= hero.groupData.icon[1] %>" onerror="this.style.display='none';" alt="" />
+          <% } %>
+
+          <!-- 左上角：双元素晶石徽章 -->
+          <% if (hero.elements && hero.elements.length) { %>
+          <div class="ap-elem-stack">
+            <% for (let j = 0; j < hero.elements.length; j++) { const el = hero.elements[j]; if (el.petElem && el.name !== '无') { %>
+            <img class="ap-elem-gem" src="{{pluResPath}}/UI/<%= el.petElem %>" alt="<%= el.name %>" />
+            <% } } %>
+          </div>
+          <% } %>
+
+          <!-- 右上角：职业徽记 -->
+          <% if (hero.professionData && hero.professionData.icon && hero.professionData.icon[0]) { %>
+          <div class="ap-prof-badge" style="--prof-accent: <%= hero.elementData?.elementColor || '#3b82f6' %>;">
+            <img src="{{pluResPath}}/UI/<%= hero.professionData.icon[0] %>" alt="<%= hero.profession %>" />
+          </div>
+          <% } %>
+
+          <!-- 角色肖像（多级回退确保公测全点亮） -->
+          <img
+            class="ap-portrait-img"
+            src="{{pluResPath}}/UI/<%= hero.avatarIcon || ('tex_icon_hero_m_' + hero.id + '.png') %>"
+            onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/<%= hero.headIcon %>';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+            alt="<%= hero.name %>"
+          />
+        </div>
+
+        <div class="ap-card-stars">
+          <img src="{{pluResPath}}/common/rarity/rarity-4.png" alt="5★" />
+        </div>
+
+        <div class="ap-card-footer">
+          <div class="ap-card-name"><%= hero.name %></div>
+          <div class="ap-card-sub"><%= hero.profession || '旅人' %> · <%= shortGroup %></div>
+        </div>
+      </article>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- 第二卷：四星角色画廊 -->
+  <% if (fourStarHeros.length) { %>
+  <section class="ap-tier-section is-four-tier">
+    <div class="ap-tier-header">
+      <div class="ap-tier-title-left">
+        <span class="ap-tier-pillar is-purple"></span>
+        <span class="ap-tier-title">旅途结伴 · 四星角色</span>
+        <img class="ap-tier-stars is-purple" src="{{pluResPath}}/common/rarity/rarity-3.png" alt="4★" />
+      </div>
+      <span class="ap-tier-count">收录 <b><%= fourStarHeros.length %></b> 位</span>
+    </div>
+
+    <div class="ap-hero-grid">
+      <% for (let i = 0; i < fourStarHeros.length; i++) { const hero = fourStarHeros[i]; const shortGroup = (hero.group && hero.group !== '无阵营') ? hero.group.replace(/^.*-/, '') : '自由旅人'; %>
+      <article class="ap-hero-card is-rarity-4">
+        <div class="ap-card-art">
+          <% if (hero.groupData && hero.groupData.icon && hero.groupData.icon[1]) { %>
+          <img class="ap-card-crest" src="{{pluResPath}}/UI/<%= hero.groupData.icon[1] %>" onerror="this.style.display='none';" alt="" />
+          <% } %>
+
+          <% if (hero.elements && hero.elements.length) { %>
+          <div class="ap-elem-stack">
+            <% for (let j = 0; j < hero.elements.length; j++) { const el = hero.elements[j]; if (el.petElem && el.name !== '无') { %>
+            <img class="ap-elem-gem" src="{{pluResPath}}/UI/<%= el.petElem %>" alt="<%= el.name %>" />
+            <% } } %>
+          </div>
+          <% } %>
+
+          <% if (hero.professionData && hero.professionData.icon && hero.professionData.icon[0]) { %>
+          <div class="ap-prof-badge" style="--prof-accent: <%= hero.elementData?.elementColor || '#6366f1' %>;">
+            <img src="{{pluResPath}}/UI/<%= hero.professionData.icon[0] %>" alt="<%= hero.profession %>" />
+          </div>
+          <% } %>
+
+          <img
+            class="ap-portrait-img"
+            src="{{pluResPath}}/UI/<%= hero.avatarIcon || ('tex_icon_hero_m_' + hero.id + '.png') %>"
+            onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/<%= hero.headIcon %>';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+            alt="<%= hero.name %>"
+          />
+        </div>
+
+        <div class="ap-card-stars">
+          <img src="{{pluResPath}}/common/rarity/rarity-3.png" alt="4★" />
+        </div>
+
+        <div class="ap-card-footer">
+          <div class="ap-card-name"><%= hero.name %></div>
+          <div class="ap-card-sub"><%= hero.profession || '旅人' %> · <%= shortGroup %></div>
+        </div>
+      </article>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- 底部五大职业定位速查图例 -->
+  <footer class="ap-prof-legend">
+    <span class="ap-prof-item">
+      <i class="ap-prof-dot"><img src="{{pluResPath}}/UI/tex_common_icon_profession_s_01.png" alt="" /></i>
+      <b>猛攻</b> 持续输出
+    </span>
+    <span class="ap-prof-item">
+      <i class="ap-prof-dot"><img src="{{pluResPath}}/UI/tex_common_icon_profession_s_02.png" alt="" /></i>
+      <b>爆发</b> 瞬时高伤
+    </span>
+    <span class="ap-prof-item">
+      <i class="ap-prof-dot"><img src="{{pluResPath}}/UI/tex_common_icon_profession_s_03.png" alt="" /></i>
+      <b>破坏</b> 削韧破盾
+    </span>
+    <span class="ap-prof-item">
+      <i class="ap-prof-dot"><img src="{{pluResPath}}/UI/tex_common_icon_profession_s_04.png" alt="" /></i>
+      <b>增幅</b> 调谐易伤
+    </span>
+    <span class="ap-prof-item">
+      <i class="ap-prof-dot"><img src="{{pluResPath}}/UI/tex_common_icon_profession_s_05.png" alt="" /></i>
+      <b>赋予</b> 增益支援
+    </span>
+  </footer>
 </div>
 {{/block}}
