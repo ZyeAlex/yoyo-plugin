@@ -1,4 +1,5 @@
 import { resolveHeroHeadIcon } from '../gacha/analyze.js'
+import { enrichSpirit } from './character-gear.js'
 
 const RARITY_MIN = 0
 const RARITY_MAX = 4
@@ -45,22 +46,20 @@ function rarityIndex(stars) {
   return Math.min(RARITY_MAX, Math.max(RARITY_MIN, Math.round(n) - 1))
 }
 
-function resolveWeapon(character) {
-  const item = character?.item
-  if (!item || typeof item !== 'object') return null
-  const name = String(item.name || '').trim()
-  if (!name) return null
+function resolveWeapon(character, spiritMap) {
+  const spirit = enrichSpirit(character?.item ?? null, spiritMap || {})
+  if (spirit.empty || !spirit.name) return null
   return {
-    name,
-    stars: Number(item.stars) || 0,
+    name: spirit.name,
+    stars: spirit.stars,
   }
 }
 
-function buildCharacter(character, heroMap) {
+function buildCharacter(character, heroMap, spiritMap) {
   const hero = heroOf(character?.id, heroMap)
   const stars = Number(character?.stars ?? hero?.rarityStars ?? 0) || 0
   const elementData = hero?.elementData && typeof hero.elementData === 'object' ? hero.elementData : null
-  const weapon = resolveWeapon(character)
+  const weapon = resolveWeapon(character, spiritMap)
   const element = String(elementData?.name || hero?.element || '').trim()
   const profession = String(hero?.profession || '').trim()
   const level = Number(character?.level) || 0
@@ -102,10 +101,11 @@ function joinParts(parts) {
  */
 export function buildUidPanel(uidData, options = {}) {
   const heroMap = options.heroMap || null
+  const spiritMap = options.spirits || {}
   const account = uidData?.account && typeof uidData.account === 'object' ? uidData.account : {}
 
   const characters = (Array.isArray(uidData?.characters) ? uidData.characters : [])
-    .map((character) => buildCharacter(character, heroMap))
+    .map((character) => buildCharacter(character, heroMap, spiritMap))
     .sort((a, b) => b.stars - a.stars || b.level - a.level || String(a.name).localeCompare(String(b.name), 'zh'))
 
   const featured = pickFeatured(characters)

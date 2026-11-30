@@ -58,7 +58,7 @@ export function enrichEquipment(raw, accessoryList = []) {
     level: Number(raw.level) || 0,
     icon,
     typeName: String(wiki?.typeName || '').trim(),
-    setId: asId(raw.set_id ?? wiki?.suitId ?? ''),
+    setId: asId(raw.set_id ?? ''),
   }
 }
 

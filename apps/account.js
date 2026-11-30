@@ -5,7 +5,7 @@ import game from '#game'
 import render, { buildPanelKey, clearPanelCache } from '#render'
 import { loadUidData } from '../utils/gacha/analyze.js'
 import { buildUidList, buildUidPanel } from '../utils/panel/uid-panel.js'
-import { buildCharacterPanel } from '../utils/panel/character-panel.js'
+import { buildCharacterPanel, normalizePanelHeroQuery } from '../utils/panel/character-panel.js'
 
 export const Account = plugin({
   name: '[悠悠助手]账号',
@@ -43,7 +43,7 @@ function getDisplayPrefix() {
 function summarizeUid(uid) {
   const data = loadUidData(uid, setting.yunzaiPath)
   if (!data) return { hasData: false }
-  const view = buildUidPanel(data, { heroMap: game.heros })
+  const view = buildUidPanel(data, { heroMap: game.heros, spirits: game.spirits })
   return {
     hasData: true,
     nickname: view.nickname,
@@ -111,7 +111,7 @@ async function showPanel(e) {
 
   if (/更新面板/.test(String(e.msg || ''))) clearPanelCache(uid)
 
-  const view = buildUidPanel(uidData, { heroMap: game.heros })
+  const view = buildUidPanel(uidData, { heroMap: game.heros, spirits: game.spirits })
   return await render(e, 'panel/index', view, {
     cache: 'panel',
     cacheKey: buildPanelKey(uid, 'panel/index'),
@@ -120,8 +120,11 @@ async function showPanel(e) {
 
 async function showCharacterPanel(e, nameRaw) {
   const rulePrefix = getDisplayPrefix()
-  const name = String(nameRaw || '').trim()
+  const name = normalizePanelHeroQuery(nameRaw)
   if (!name) return false
+
+  const heroId = game.getHeroId(name)
+  if (!heroId) return false
 
   const qq = resolveTargetQq(e)
   const isOther = qq && qq !== String(e.user_id)
@@ -143,12 +146,6 @@ async function showCharacterPanel(e, nameRaw) {
         ? `对方 UID ${uid} 还没有游戏数据。`
         : `当前 UID ${uid} 还没有游戏数据。请发「${rulePrefix}导入数据」采集后再试。`,
     )
-    return true
-  }
-
-  const heroId = game.getHeroId(name)
-  if (!heroId) {
-    await e.reply(`没有找到角色「${name}」`)
     return true
   }
 

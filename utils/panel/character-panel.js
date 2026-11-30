@@ -3,6 +3,24 @@ import { resolveHeroHeadIcon } from '../gacha/analyze.js'
 import { formatPanelTime } from './uid-panel.js'
 import { buildCharacterGear } from './character-gear.js'
 
+/** Strip rule-prefix residue from「#刻晴面板」captures before hero lookup. */
+export function normalizePanelHeroQuery(nameRaw) {
+  let name = String(nameRaw || '').trim()
+  if (!name) return ''
+  const first = name[0]
+  if (first === '#' || first === '~' || first === '～') {
+    name = name.slice(1).trim()
+  }
+  return name
+}
+
+export function shouldHandleCharacterPanel(nameRaw, getHeroId) {
+  const name = normalizePanelHeroQuery(nameRaw)
+  if (!name) return null
+  const heroId = getHeroId(name)
+  return heroId || null
+}
+
 function heroOf(id, heroMap) {
   if (!heroMap || id == null) return null
   return heroMap[String(id)] || heroMap[id] || null

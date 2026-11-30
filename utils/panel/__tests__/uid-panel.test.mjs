@@ -92,6 +92,24 @@ test('buildUidPanel reads spirit from character.item only', () => {
   assert.equal(view.featured.weaponStars, 3)
 })
 
+test('buildUidPanel enriches weapon name from spirits when item has only item_id', () => {
+  const spirits = {
+    10122: { id: 10122, name: 'wiki灵子名', rarityStars: 5 },
+  }
+  const view = buildUidPanel({
+    account: { uid: '1', nickname: '旅者', level: 10 },
+    characters: [{
+      id: 199008,
+      level: 20,
+      stars: 4,
+      item: { item_id: 10122 },
+    }],
+  }, { heroMap, spirits })
+
+  assert.equal(view.featured.weapon, 'wiki灵子名')
+  assert.equal(view.featured.weaponStars, 5)
+})
+
 test('buildUidList marks the active account and keeps missing data visible', () => {
   const view = buildUidList({
     qq: '10001',
