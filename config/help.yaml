@@ -3,6 +3,9 @@
 helpGroup:
 - group: 账号
   list:
+  - title: "#导入数据"
+    icon: "tex_icon_currency_particle05.png"
+    desc: "采集工具 / 手动导入"
   - title: "#导入数据帮助"
     icon: "tex_icon_currency_particle05.png"
     desc: "同 #导入帮助 / #抽卡帮助"
