@@ -107,6 +107,17 @@ export function registerWebPanel() {
     return
   }
 
+  // 确保 Gate 上传 Token 已落盘（供 /yoyo/gate/collect 与打包 .env）
+  import('./gate-collect.js')
+    .then(({ ensureGateUploadToken }) => {
+      try {
+        ensureGateUploadToken()
+      } catch (err) {
+        logger.warn?.(`[yoyo-plugin] Gate Token 初始化失败: ${err.message}`)
+      }
+    })
+    .catch(() => {})
+
   Bot.express.quiet.push(WEB_ROOT)
   if (Array.isArray(Bot.express.skip_auth)) {
     Bot.express.skip_auth.push(WEB_ROOT)
@@ -120,6 +131,21 @@ export function registerWebPanel() {
   })
 
   const router = express.Router()
+
+  // yoyo-gate 自动上传（不走面板登录；Bearer = chatGateUploadToken）
+  router.post(
+    '/gate/collect',
+    express.json({ limit: '20mb' }),
+    async (req, res) => {
+      try {
+        const { handleGateCollect } = await import('./gate-collect.js')
+        handleGateCollect(req, res)
+      } catch (err) {
+        logger.error(`[yoyo-plugin] /gate/collect 失败: ${err.message}`)
+        res.status(500).type('json').send({ ok: false, message: err.message || 'collect failed' })
+      }
+    },
+  )
 
   router.use('/api', async (req, res, next) => {
     try {
@@ -230,20 +256,24 @@ export function registerWebPanel() {
     }
   })
 
-  // 抽卡导出工具直链（无面板登录；能否下取决于 2536 是否对访问方可达）
-  router.get('/download/yoyo-gate.exe', (req, res) => {
-    const filePath = path.join(setting.path, 'yoyo-gate.exe')
-    const alt = path.join(setting.path, 'resources', 'download', 'yoyo-gate.exe')
-    const target = fs.existsSync(filePath) ? filePath : fs.existsSync(alt) ? alt : ''
-    if (!target) {
-      return res.status(404).type('text').send('yoyo-gate.exe not found on server')
-    }
-    res.download(target, 'yoyo-gate.exe', err => {
-      if (err && !res.headersSent) {
-        logger?.warn?.(`[yoyo-plugin] 导出工具下载失败: ${err.message}`)
-        res.status(500).type('text').send('download failed')
+  // 抽卡导出工具：始终提供打包后的单文件（缺则现场 pack）
+  router.get('/download/yoyo-gate.exe', async (req, res) => {
+    try {
+      const { ensurePackedGachaTool } = await import('./gacha-tool.js')
+      const target = await ensurePackedGachaTool()
+      if (!target) {
+        return res.status(404).type('text').send('yoyo-gate.exe pack failed')
       }
-    })
+      res.download(target, 'yoyo-gate.exe', err => {
+        if (err && !res.headersSent) {
+          logger?.warn?.(`[yoyo-plugin] 导出工具下载失败: ${err.message}`)
+          res.status(500).type('text').send('download failed')
+        }
+      })
+    } catch (err) {
+      logger?.error?.(`[yoyo-plugin] 导出工具准备失败: ${err.message}`)
+      res.status(500).type('text').send('pack failed')
+    }
   })
 
   router.use(express.static(STATIC_DIR, { index: false, maxAge: 0, etag: true }))

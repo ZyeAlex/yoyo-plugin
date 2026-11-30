@@ -5,12 +5,16 @@
 import path from 'path'
 import fs from 'fs'
 import YAML from 'yaml'
+import { fileURLToPath } from 'url'
+
+// 插件实际位置是 <yunzai>/plugins/yoyo-plugin。不能用 process.cwd() 再拼一层 plugins：
+// 在插件目录里跑测试或脚本时 cwd 就是插件自身，会把目录建到 yoyo-plugin/plugins/ 下面。
+const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
 class Setting {
   constructor() {
-    // 云崽地址
-    this.yunzaiPath = process.cwd().replace(/\\/g, '/')
-    // 本插件地址
-    this.path = this.yunzaiPath + '/plugins/yoyo-plugin'
+    this.path = pluginRoot.replace(/\\/g, '/')
+    this.yunzaiPath = path.resolve(pluginRoot, '../..').replace(/\\/g, '/')
 
     fs.mkdirSync(path.join(this.path, 'resources/UI'), { recursive: true })
 

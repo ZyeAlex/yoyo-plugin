@@ -1,7 +1,8 @@
 # 《蓝色星原：旅谣》角色抽卡记录功能设计（yoyo-plugin）
 
 > 日期：2026-11-30  
-> 目标：为 `yoyo-plugin` 实现 `~抽卡记录` 角色抽卡分析页面、QQ→UID 绑定精简改造，以及 UID 整包 `yoyo-data`（account/characters/items/gacha）存储与 QQ 文件导入能力。
+> 目标：为 `yoyo-plugin` 实现 `~抽卡记录` 角色抽卡分析页面、QQ→UID 绑定精简改造，以及 UID 整包 `yoyo-data`（account/characters/items/gacha）存储与 QQ 文件导入能力。  
+> **现状补充（同日后续迭代）**：已扩展灵子池展示；导出工具改为本机 `gate/` 打包下发，采集后自动 `POST /yoyo/gate/collect`；`gate/build/.env` 仅作可提交模板，SERVER/TOKEN 打包时注入产物。以 [13-gacha-record.md](../../13-gacha-record.md) 为准。
 
 ---
 

@@ -11,7 +11,7 @@ import {
   analyzeCharacterGacha,
 } from '../utils/gacha.js'
 import {
-  getGachaToolPath,
+  ensurePackedGachaTool,
   getGachaToolFileName,
   sendGachaHelp,
 } from '../utils/gacha-tool.js'
@@ -315,21 +315,20 @@ async function importGachaRecord(e) {
 
 
 async function sendGachaTool(e) {
-  const filePath = getGachaToolPath()
+  await e.reply('正在准备导出工具（同步上传配置并打包）…')
+  const filePath = await ensurePackedGachaTool()
   if (!filePath) {
-    await e.reply('服务器上还没有 yoyo-gate.exe，请先把文件放到插件根目录后再试。')
+    await e.reply('打包失败：请确认 gate/ 下有 yoyo-gate-inner.exe、.env，且已安装 mingw。')
     return true
   }
 
   const name = getGachaToolFileName()
   try {
     if (e.isGroup && e.group?.sendFile) {
-      await e.reply(`正在发送导出工具 ${name}，请稍等…`)
       await e.group.sendFile(filePath, name)
       return true
     }
     if (e.friend?.sendFile) {
-      await e.reply(`正在发送导出工具 ${name}，请稍等…`)
       await e.friend.sendFile(filePath, name)
       return true
     }

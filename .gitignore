@@ -25,6 +25,13 @@ pnpm-lock.yaml
 # 聊天插件入口（由 api/chat/plugin.js 同步）
 apps/chat.js
 
+# yoyo-gate：模板 build/.env + inner 可提交；产物勿提交
+gate/launcher/yoyo_gate_launcher.exe
+gate/yoyo-gate.exe
+gate/.pack-stamp
+yoyo-gate.exe
+
+
 # Chat Brain 运行时
 server/.venv/
 server/.yoagent.pid
