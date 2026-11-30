@@ -22,6 +22,7 @@
 | help 能力自知 / 表情货架 / 面板 HUD | [10-capabilities-and-stickers.md](./10-capabilities-and-stickers.md) |
 | 群聊游戏知识 L0/L1（图鉴 lookup） | [12-game-knowledge.md](./12-game-knowledge.md) · [规格 2026-10-28](./superpowers/specs/2026-10-28-game-knowledge-injection-design.md) |
 | 账号导入 / 抽卡记录（`~导入数据`、Gate 自动上传） | [13-gacha-record.md](./13-gacha-record.md) · [gate/README.md](../gate/README.md) · [规格 2026-11-30](./superpowers/specs/2026-11-30-gacha-record-design.md) |
+| 单角色面板（`~角色名面板`、灵子+六槽装备、CN3 强化公式） | [14-character-panel.md](./14-character-panel.md) · [规格 v2](./superpowers/specs/2026-11-30-character-panel-design.md) |
 | 表情发送频率（别家调研 + 提示词试验） | [规格 2026-10-28](./superpowers/specs/2026-10-28-sticker-frequency-design.md) · 摘要在 [10](./10-capabilities-and-stickers.md) §2.1 |
 | 开发追踪日志（调试完按清单删除） | [11-debug-trace-remove.md](./11-debug-trace-remove.md) |
 | Chat Brain 正式规格（全文） | [superpowers/specs/2026-10-26-qq-group-chat-brain-design.md](./superpowers/specs/2026-10-26-qq-group-chat-brain-design.md) |
@@ -52,12 +53,13 @@
 | 11 | [11-debug-trace-remove.md](./11-debug-trace-remove.md) | 临时 `trace.jsonl`。调试结束按该文删除，不留开关 |
 | 12 | [12-game-knowledge.md](./12-game-knowledge.md) | 游戏知识 L0 常驻 + L1 lookup/expand 两段式；配置键；L2/L3 非目标 |
 | 13 | [13-gacha-record.md](./13-gacha-record.md) | 角色/灵子抽卡：`UID/data.json`、Gate 打包注入上传、`POST /yoyo/gate/collect` |
+| 14 | [14-character-panel.md](./14-character-panel.md) | 单角色面板 v2：官方立绘、10 属性、灵子宽卡、6 槽装备矩阵、Wiki CN3 公式 |
 
 ---
 
 ## 文档分工
 
-- **`docs/`**（本目录）：插件架构、数据流、设计决策（给 AI / 深度开发）；含专题 `01`–`13` 与 `superpowers/`
+- **`docs/`**（本目录）：插件架构、数据流、设计决策（给 AI / 深度开发）；含专题 `01`–`14` 与 `superpowers/`
 - **`server/data/memory/`**：Chat Brain **运行时**群记忆落盘（gitignore，勿提交；≠ 本开发文档库）
 - **`插件开发API说明.md`**：`#setting` / `#game` 等模块 API 表（给日常查参）
 - **`docs/superpowers/specs/`**：Chat Brain 正式规格；专题 07/08/09/10 是 agent 速查版

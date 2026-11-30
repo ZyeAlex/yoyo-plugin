@@ -1,5 +1,10 @@
 # 单角色面板（第一版）Implementation Plan
 
+> **状态（2026-11-30）：** v1 计划已执行完毕；**v2 UI / 6 槽 / CN3 公式 / 双读护栏** 以 as-built 为准，后续优化请读：  
+> - 专题速查 [`docs/14-character-panel.md`](../../14-character-panel.md)  
+> - 规格 [`docs/superpowers/specs/2026-11-30-character-panel-design.md`](../specs/2026-11-30-character-panel-design.md)  
+> 下文保留作 v1 任务考古；其中「禁止读 equipped」「属性显示 —」「仅 5 槽」等约束 **已被 v2 覆盖**。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 新增 `~角色名面板`（可 `@` 只读），用新 gate 结构 `item` + `equipment` 渲染单角色信息卡。

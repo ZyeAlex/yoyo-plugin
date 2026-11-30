@@ -2,7 +2,8 @@
 
 > 专题 05：角色图鉴、奇波图鉴、签到页 HTML/CSS 布局约定与维护禁忌。  
 > 上级索引：[docs/README.md](./README.md)  
-> 数据与缓存：[04-wiki-data-and-cache.md](./04-wiki-data-and-cache.md)
+> 数据与缓存：[04-wiki-data-and-cache.md](./04-wiki-data-and-cache.md)  
+> 单角色面板 v2（星临 `ap-*` 长竖卡，勿与图鉴头部样式混改）：[14-character-panel.md](./14-character-panel.md)
 
 **状态**：2025-06 样式迭代已完成；改样式前必读本文，避免 HTML/CSS 不同步或被误覆盖。
 

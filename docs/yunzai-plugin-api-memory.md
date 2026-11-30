@@ -80,6 +80,7 @@
 - **游戏知识（MVP）**：L0 + L1 同步两段式；**不做**错 kind 跨类型兜底；靠 persona/system 教模型声明正确 lookup。persona.md mtime 热加载；改 mainline 仍须重启唯一 uvicorn。详见 `12-game-knowledge.md`。
 - **联网搜索**：`web_search` / `web_fetch`，无 API Key。仅 Bing；搜完自动抓 Top1 正文。开关 `chatWebSearchEnabled`。详见 `07` §7.1。
 - **角色/灵子抽卡记录**：`apps/gacha.js` + `utils/gacha/analyze.js`（角色池 `1/9/8` + 灵子池 `2/10`）；整包 `yoyo-data` 存 `data/uid/<uid>/data.json`。主路径：纯 Node `gate/pack.js` 注入产物（不改可提交的 `gate/build/.env`，不需 Python）→ 用户跑 `yoyo-gate.exe` → `POST /yoyo/gate/collect`；`~导入数据` / `~抽卡帮助` 下发采集器（`utils/user.js`）。详见 `13-gacha-record.md`、`gate/README.md`。
+- **单角色面板 v2**：`~角色名面板`（`apps/account.js` + `utils/panel/character-{panel,gear}.js` + `resources/panel/character.*`）。官方立绘、10 属性、灵子宽卡、6 槽 3×2、Wiki CN3 强化公式；路由须 `getHeroId` 命中。详见 `14-character-panel.md`。
 
 ---
 
