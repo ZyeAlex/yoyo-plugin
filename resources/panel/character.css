@@ -1,0 +1,293 @@
+/* 单角色信息卡：复用抽卡/名册画板，补装备与属性区 */
+
+.ap-char-panel-page .ap-doc-sub {
+  letter-spacing: 0.02em;
+}
+
+.ap-char-shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.ap-char-panel {
+  padding: 18px 20px 20px;
+  border-radius: 22px;
+  background: var(--ap-card-glass);
+  border: 1.5px solid var(--ap-card-border);
+  box-shadow: var(--ap-shadow-soft);
+  backdrop-filter: blur(10px);
+}
+
+.ap-char-panel .ap-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ap-navy-mid);
+}
+
+.ap-char-panel .ap-section-label .ap-label-gem {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0.85;
+}
+
+.ap-char-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed rgba(96, 145, 218, 0.35);
+}
+
+.ap-char-hero-portrait {
+  position: relative;
+  flex: 0 0 108px;
+  width: 108px;
+  height: 108px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid rgba(96, 145, 218, 0.45);
+  box-shadow: 0 8px 18px rgba(20, 52, 102, 0.1);
+  background: radial-gradient(circle at 50% 34%, #ffffff 0%, #f3efff 62%, #ddd6fe 100%);
+}
+
+.ap-char-hero-portrait.is-five {
+  border-color: rgba(229, 162, 41, 0.65);
+  background: radial-gradient(circle at 50% 34%, #ffffff 0%, #fff6db 62%, #fde49e 100%);
+}
+
+.ap-char-hero-icon {
+  width: 112%;
+  height: 112%;
+  margin-left: -6%;
+  margin-top: -4%;
+  object-fit: cover;
+  object-position: center 14%;
+  display: block;
+}
+
+.ap-char-hero-elem {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(15, 37, 71, 0.45));
+}
+
+.ap-char-hero-meta h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ap-navy-deep);
+}
+
+.ap-char-hero-meta .ap-char-subline {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ap-ink-secondary);
+}
+
+.ap-char-hero-meta .ap-char-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ap-gold-deep);
+  background: linear-gradient(90deg, rgba(255, 243, 196, 0.65), rgba(255, 255, 255, 0.35));
+  border: 1px solid rgba(229, 162, 41, 0.35);
+}
+
+.ap-char-hero-meta .ap-char-stars:not(.is-five) {
+  color: var(--ap-azur-primary);
+  background: linear-gradient(90deg, rgba(219, 234, 254, 0.75), rgba(255, 255, 255, 0.35));
+  border-color: rgba(37, 104, 216, 0.28);
+}
+
+.ap-char-spirit {
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(96, 145, 218, 0.22);
+}
+
+.ap-char-spirit.is-empty {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.ap-char-spirit-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ap-char-spirit-icon {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 40%, #fff 0%, #eef5ff 70%);
+  border: 1px solid rgba(96, 145, 218, 0.25);
+  padding: 4px;
+}
+
+.ap-char-spirit-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ap-ink);
+  line-height: 1.35;
+}
+
+.ap-char-spirit-text .ap-gear-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ap-ink-muted);
+}
+
+.ap-char-empty-hint {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ap-ink-muted);
+}
+
+.ap-char-equip .ap-equip-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ap-char-equip .ap-equip-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 108px;
+  padding: 10px 6px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(96, 145, 218, 0.22);
+  text-align: center;
+}
+
+.ap-char-equip .ap-equip-slot.is-empty {
+  justify-content: center;
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.ap-char-equip .ap-equip-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 40%, #fff 0%, #f5f8ff 72%);
+  border: 1px solid rgba(96, 145, 218, 0.2);
+  padding: 3px;
+}
+
+.ap-char-equip .ap-equip-name {
+  width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ap-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ap-char-equip .ap-equip-stars {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ap-gold-deep);
+}
+
+.ap-char-equip .ap-equip-type {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ap-ink-muted);
+}
+
+.ap-char-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.ap-char-stats .ap-stat-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1.5px solid rgba(96, 145, 218, 0.22);
+}
+
+.ap-char-stats .ap-stat-row span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ap-ink-muted);
+}
+
+.ap-char-stats .ap-stat-row b {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ap-navy-deep);
+}
+
+.ap-char-stats .ap-stat-row:nth-child(2) b {
+  color: var(--ap-azur-primary);
+}
+
+.ap-char-stats .ap-stat-row:nth-child(3) b {
+  color: var(--ap-gold-deep);
+}
+
+.ap-char-title-band {
+  padding: 16px 18px 12px;
+  border-radius: 20px;
+  background: var(--ap-card-glass);
+  border: 1.5px solid var(--ap-card-border);
+  box-shadow: var(--ap-shadow-soft);
+}
+
+.ap-char-title-band .ap-eyebrow {
+  margin-bottom: 6px;
+}
+
+.ap-char-title-band .ap-luck-title {
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+
+.ap-char-title-band .ap-luck-sub {
+  margin: 0;
+}

@@ -41,7 +41,7 @@ export default async function render(e, p, renderData = {}, cfg = {}) {
   })
 
   let bgImg
-  if (p === 'sign/index' || p === 'help/index' || p === 'gacha/index' || p === 'panel/index' || p === 'panel/list') {
+  if (p === 'sign/index' || p === 'help/index' || p === 'gacha/index' || p === 'panel/index' || p === 'panel/list' || p === 'panel/character') {
     // 签到 / 帮助 / 抽卡记录 / UID 面板：页面自管背景，避免随机奇波底图干扰主题
     bgImg = ''
   } else if (cacheScope) {
