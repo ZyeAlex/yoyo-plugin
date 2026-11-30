@@ -1,88 +1,204 @@
-// utils/panel/character-panel.js
-import { resolveHeroHeadIcon } from '../gacha/analyze.js'
-import { formatPanelTime } from './uid-panel.js'
 import { buildCharacterGear } from './character-gear.js'
+import { formatPanelTime } from './uid-panel.js'
 
-/** Strip rule-prefix residue from「#刻晴面板」captures before hero lookup. */
-export function normalizePanelHeroQuery(nameRaw) {
-  let name = String(nameRaw || '').trim()
-  if (!name) return ''
-  const first = name[0]
-  if (first === '#' || first === '~' || first === '～') {
-    name = name.slice(1).trim()
-  }
-  return name
+const SKILL_KIND_SHORT = ['普攻', '星鸣', '星决', '星携', '星赐']
+
+export function normalizePanelHeroQuery(raw) {
+  const s = String(raw ?? '').trim()
+  if (!s) return ''
+  return s.replace(/^[#~～*？?]+/, '').trim()
 }
 
-export function shouldHandleCharacterPanel(nameRaw, getHeroId) {
-  const name = normalizePanelHeroQuery(nameRaw)
-  if (!name) return null
-  const heroId = getHeroId(name)
-  return heroId || null
-}
-
-function heroOf(id, heroMap) {
-  if (!heroMap || id == null) return null
-  return heroMap[String(id)] || heroMap[id] || null
+export function shouldHandleCharacterPanel(raw, getHeroId) {
+  const name = normalizePanelHeroQuery(raw)
+  if (!name || typeof getHeroId !== 'function') return null
+  return getHeroId(name) || null
 }
 
 export function findOwnedCharacter(uidData, heroId) {
-  const want = String(heroId ?? '').trim()
-  if (!want) return null
-  const list = Array.isArray(uidData?.characters) ? uidData.characters : []
-  return list.find((row) => String(row?.id) === want) || null
+  const wantId = String(heroId)
+  const chars = Array.isArray(uidData?.characters) ? uidData.characters : []
+  return chars.find((c) => String(c?.id) === wantId) || null
+}
+
+function normalizeElements(wiki = {}) {
+  const list = Array.isArray(wiki.elementsData) && wiki.elementsData.length
+    ? wiki.elementsData
+    : wiki.elementData
+      ? [wiki.elementData]
+      : []
+
+  return list
+    .filter(Boolean)
+    .map((e) => ({
+      name: e.name || '',
+      color: e.elementColor || '#38bdf8',
+      icon: e.petElem || e.icon?.[0] || '',
+    }))
+}
+
+function buildSkillBadges(wiki = {}, character = {}) {
+  const wikiSkills = Array.isArray(wiki.skills) ? wiki.skills : []
+  const rawSlots = Array.isArray(character.slots) ? character.slots : []
+  const rawSkills = Array.isArray(character.skills) ? character.skills : []
+
+  return wikiSkills.slice(0, 5).map((s, idx) => {
+    const lvFromSkill = Number(rawSkills[idx]?.level ?? rawSkills[idx]?.lv)
+    const lvFromSlot = Number(rawSlots[idx])
+    const lv = Number.isFinite(lvFromSkill) && lvFromSkill > 0
+      ? lvFromSkill
+      : Number.isFinite(lvFromSlot) && lvFromSlot > 0
+        ? lvFromSlot
+        : 1
+
+    return {
+      name: s.name || SKILL_KIND_SHORT[idx] || `技能${idx + 1}`,
+      shortKind: SKILL_KIND_SHORT[idx] || '技能',
+      icon: s.icon || '',
+      level: lv,
+    }
+  })
+}
+
+function formatStatNum(val, fallback = '0', suffix = '') {
+  if (val === undefined || val === null || val === '') return fallback
+  const n = Number(val)
+  if (!Number.isFinite(n)) return String(val)
+  if (suffix === '%') return `${n.toFixed(1)}%`
+  return String(Math.round(n))
+}
+
+function isPositiveStat(val) {
+  if (val === undefined || val === null || val === '') return false
+  const n = Number(String(val).replace(/%/g, ''))
+  return Number.isFinite(n) && n > 0
 }
 
 /**
- * @returns {object|null}
+ * 参考 biligame wiki 角色属性表（如洛卿）精选 10 项核心战斗属性，
+ * 筛除「受治疗加成/伤害减免/双防固定穿透/超限会心」等次要项；暂无抓包数值统一填 0 / 0.0%
  */
-export function buildCharacterPanel(uidData, heroId, options = {}) {
-  const character = findOwnedCharacter(uidData, heroId)
-  if (!character) return null
+function buildCombatStats(character = {}) {
+  const s = character.stats && typeof character.stats === 'object' ? character.stats : {}
+  const hpRaw = character.hp ?? s.hp
+  const atkRaw = character.atk ?? character.attack ?? s.atk
+  const defRaw = character.def ?? character.defense ?? s.def
+  const dmgRaw = character.dmg_bonus ?? s.dmg_bonus
+  const crRaw = character.crit_rate ?? s.crit_rate
+  const cdRaw = character.crit_dmg ?? s.crit_dmg
+  const brkIntRaw = character.overlimit ?? s.overlimit
+  const toughRaw = character.break_val ?? s.break_val
+  const erRaw = character.energy_regen ?? s.energy_regen
+  const healRaw = character.heal_bonus ?? s.heal_bonus
 
-  const heroMap = options.heroMap || null
-  const wiki = heroOf(character.id, heroMap)
-  const stars = Number(character.stars ?? wiki?.rarityStars ?? 0) || 0
-  const elementData = wiki?.elementData && typeof wiki.elementData === 'object' ? wiki.elementData : null
-  const gear = buildCharacterGear(character, {
-    spirits: options.spirits || {},
-    accessories: options.accessories || [],
+  return [
+    { key: 'hp', label: '生命', icon: 'tex_icon_status_hp.png', value: formatStatNum(hpRaw, '0'), active: isPositiveStat(hpRaw) },
+    { key: 'atk', label: '攻击', icon: 'tex_icon_status_atk.png', value: formatStatNum(atkRaw, '0'), active: isPositiveStat(atkRaw) },
+    { key: 'def', label: '防御', icon: 'tex_icon_status_def.png', value: formatStatNum(defRaw, '0'), active: isPositiveStat(defRaw) },
+    { key: 'dmg', label: '伤害增幅', icon: 'tex_icon_status_zf.png', value: formatStatNum(dmgRaw, '0.0%', '%'), active: isPositiveStat(dmgRaw) },
+    { key: 'crit', label: '暴击率', icon: 'tex_icon_status_bjl.png', value: formatStatNum(crRaw, '0.0%', '%'), active: isPositiveStat(crRaw) },
+    { key: 'cdmg', label: '暴击伤害', icon: 'tex_icon_status_bjsh.png', value: formatStatNum(cdRaw, '0.0%', '%'), active: isPositiveStat(cdRaw) },
+    { key: 'overlimit', label: '超限强度', icon: 'tex_icon_status_jstk.png', value: formatStatNum(brkIntRaw, '0'), active: isPositiveStat(brkIntRaw) },
+    { key: 'tough', label: '破韧值', icon: 'tex_icon_status_star2.png', value: formatStatNum(toughRaw, '0'), active: isPositiveStat(toughRaw) },
+    { key: 'er', label: '能量回复', icon: 'tex_icon_status_nlhfzf.png', value: formatStatNum(erRaw, '0.0%', '%'), active: isPositiveStat(erRaw) },
+    { key: 'heal', label: '治疗加成', icon: 'tex_icon_status_zhljc.png', value: formatStatNum(healRaw, '0.0%', '%'), active: isPositiveStat(healRaw) },
+  ]
+}
+
+/**
+ * 构建单角色详情面板渲染上下文（长竖卡：立绘+10项属性 → 灵子宽卡 → 6件装备 3×2 网格 → 套装激活）
+ * @param {object} uidData 归一化后的 UID 档案
+ * @param {string|number} heroId 目标角色 ID
+ * @param {{ heroMap?: object, heroes?: object, spirits?: object, accessories?: array|object }} [gameMaps]
+ */
+export function buildCharacterPanel(uidData, heroId, gameMaps = {}) {
+  const wantId = String(heroId)
+  const found = findOwnedCharacter(uidData, wantId)
+  if (!found) return null
+
+  const heroMap = gameMaps.heroMap || gameMaps.heroes || {}
+  const spiritMap = gameMaps.spirits || {}
+  const accessoryList = gameMaps.accessories || []
+  const wiki = heroMap[wantId] || heroMap[Number(wantId)] || {}
+
+  const itemsByIndex = new Map()
+  for (const it of Array.isArray(uidData?.items) ? uidData.items : []) {
+    if (it && it.index != null) itemsByIndex.set(Number(it.index), it)
+  }
+
+  const stars = Number(found.stars) || Number(wiki?.rarityStars) || 0
+  const rarityClass = Number(wiki?.rarityClass)
+  const rarityIndex = stars > 0
+    ? Math.min(4, Math.max(0, stars - 1))
+    : (Number.isFinite(rarityClass) ? rarityClass : 3)
+
+  // 强制使用官方透明通道立绘 tex_icon_hero_get_{id}.png，杜绝社区同人白底图破坏排版
+  const portraitIcon = wiki?.portraitIcon || `tex_icon_hero_get_${wantId}.png`
+  const headIcon = wiki?.headIcon || wiki?.cardIcon || `tex_icon_hero_l_${wantId}.png`
+
+  const elements = normalizeElements(wiki)
+  const primaryElement = elements[0] || {
+    name: wiki?.element || '',
+    color: wiki?.elementData?.elementColor || '#38bdf8',
+    icon: wiki?.elementData?.petElem || '',
+  }
+
+  const gear = buildCharacterGear(found, {
+    spirits: spiritMap,
+    accessories: accessoryList,
+    itemsByIndex,
+    allEquipment: Array.isArray(uidData?.equipment) ? uidData.equipment : [],
   })
 
-  const name = String(character.name || wiki?.name || character.id || '未知角色')
-  const level = Number(character.level) || 0
-  const account = uidData?.account && typeof uidData.account === 'object' ? uidData.account : {}
-  const nickname = String(account.nickname || '').trim()
-  const uid = String(account.uid || '').trim()
+  const account = uidData?.account || uidData?.player || {}
+  const uid = String(account.uid ?? uidData?.uid ?? '')
+  const nickname = String(account.nickname ?? account.name ?? '星临者').trim() || '星临者'
+  const playerLevel = Number(account.level) || 0
+  const updatedAt = formatPanelTime(uidData?.updated_at ?? uidData?.captured_at)
+  const statList = buildCombatStats(found)
+  const equippedCount = gear.equipment.filter((e) => !e.empty).length
 
   return {
-    nickname,
     uid,
-    level: Number(account.level) || 0,
-    updatedAt: formatPanelTime(uidData?.updated_at),
-    pageTitle: name,
-    pageSubtitle: [`Lv.${level}`, elementData?.name || wiki?.element || '', wiki?.profession || '']
-      .filter(Boolean)
-      .join(' · '),
+    nickname,
+    playerName: nickname,
+    level: playerLevel,
+    playerLevel,
+    updatedAt,
+    capturedAtText: updatedAt,
     hero: {
-      id: character.id,
-      name,
-      level,
+      id: wantId,
+      name: wiki?.name || found.name || wantId,
+      englishName: wiki?.englishName || '',
+      level: Number(found.level) || 1,
       stars,
-      isFive: stars >= 5,
-      hp: Number(character.hp) || 0,
-      element: String(elementData?.name || wiki?.element || '').trim(),
-      elementColor: elementData?.elementColor || '',
-      elementIcon: elementData?.petElem || '',
-      profession: String(wiki?.profession || '').trim(),
-      headIcon: resolveHeroHeadIcon(character.id, heroMap),
+      isFiveStar: stars >= 5 || rarityIndex >= 4,
+      rarityIndex,
+      rank: Number(found.rank ?? found.cons ?? 0) || 0,
+      element: primaryElement.name,
+      elementColor: primaryElement.color,
+      elementIcon: primaryElement.icon,
+      elements,
+      profession: wiki?.profession || '',
+      professionIcon: wiki?.professionData?.icon?.[0] || '',
+      weaponType: wiki?.weapon || '',
+      group: wiki?.group || '',
+      groupIcon: wiki?.groupData?.icon?.[2] || wiki?.groupData?.icon?.[0] || '',
+      race: wiki?.race || '',
+      portraitIcon,
+      headIcon,
+      skills: buildSkillBadges(wiki, found),
+      stats: statList,
+    },
+    statList,
+    stats: {
+      hp: Number(found.hp) || 0,
+      atk: Number(found.atk ?? found.attack) || 0,
+      def: Number(found.def ?? found.defense) || 0,
     },
     spirit: gear.spirit,
     equipment: gear.equipment,
-    stats: {
-      hp: Number(character.hp) || 0,
-      atk: '—',
-      def: '—',
-    },
+    suits: gear.suits,
+    equippedCount,
   }
 }

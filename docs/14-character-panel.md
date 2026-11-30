@@ -51,27 +51,26 @@
 画板 **830px**，主题复用抽卡页 `ap-*`（破晓冰晶蔚蓝 + 忆痕金），模板自管背景（`utils/render.js` 白名单含 `panel/character`）。
 
 ```
-┌─ ap-masthead（Logo + 角色面板 + 昵称/UID/Lv/时间）
-├─ Act1  ap-cp-hero-card
-│   ├ 左：官方透明立绘 tex_icon_hero_get_{id}.png + 5 技能圆章
-│   └ 右：英文名/官名/星级/Lv + 元素职业武器阵营芯片 + 10 项属性矩阵
-├─ Act2  ap-cp-spirit-card（灵子独立宽卡）
-├─ Act3  ap-cp-equip-section
-│   ├ 标题 + 已装备 N/6
-│   ├ 3×2 网格（武器/上装/下装/耳环/戒指·Ⅰ/戒指·Ⅱ）
-│   └ 套装共鸣条（2pc/4pc）
-└─ ap-footer
+{{extend layout}}（继承 common/layout.html，自动输出底部标准 .copyright）
+┌─ ap-masthead（common/theme/logo_c.png + 角色面板胶囊 + 昵称/UID/Lv/时间）
+└─ ap-overview-shell（与 ~面板 / ~抽卡记录 同源骨架）
+    ├─ Act1  ap-hero-viewport.ap-cp-viewport（深邃苍穹视窗）
+    │   ├ 左：官方竖版半身立绘 tex_icon_hero_l_{id}.png（518×615 无遮挡全高融底）
+    │   └ 右：英文名/官名/星级/Lv + 芯片条 + 5 技能胶囊条 + 10 项属性磨砂舱
+    └─ ap-overview-body.ap-cp-body（清透星晶画廊）
+        ├ Act2  ap-cp-spirit-bar（灵子独立单层宽卡）
+        └ Act3  ap-gallery-box（六槽装备 3×2 网格 + 套装共鸣条）
 ```
 
-### 3.1 立绘硬约束
+### 3.1 立绘与外框硬约束
 
-- **只用**官方透明通道 `wiki.portraitIcon` / `tex_icon_hero_get_{id}.png`
-- **禁止**再用 `resources/img/hero/` 社区同人图覆盖（白底 JPG 会破坏冰晶舞台）
-- 失败回退 `headIcon`（`tex_icon_hero_l_*`），不要回退同人库
+- **必须 `{{extend layout}}`**：顶栏使用 `common/theme/logo_c.png` + `.ap-masthead` 原生类名，页脚交给 `layout.html` 的 `{{@sys.copyright}}`（禁止手写野生 `<footer>` 或不存在的 `UI/tex_logo.png` / `tex_bag_rarity_tips_bg_*.png`）。
+- **立绘使用官方竖版半身像 `hero.headIcon`（`tex_icon_hero_l_{id}.png`，约 `518×615`）**：全角色 24/24 构图统一、头肩饱满居中，右侧与底侧用 `mask-image` 羽化融入深蓝星穹视窗；5 技能移至右侧身份下方，不遮挡左侧立绘主体。
+- **禁止**用 `resources/img/hero/` 社区同人图覆盖；也避免把 `2600×1900` 横屏抽卡图 `tex_icon_hero_get_*` 硬塞进左窄列（会导致特殊构图如洛卿只剩腿或裁头）。
 
 ### 3.2 基础属性取舍（对照 biligame「洛卿」等角色页）
 
-Wiki 角色属性表项很多；面板只留 **10 项核心**（5 行 × 2 列），官方图标 `resources/UI/tex_icon_status_*.png`：
+Wiki 角色属性表项很多；面板只留 **10 项核心**（5 行 × 2 列），官方图标入库跟踪于 `resources/panel/ui/tex_icon_status_*.png`：
 
 | 项 | 图标 | 无数值时 |
 |----|------|----------|

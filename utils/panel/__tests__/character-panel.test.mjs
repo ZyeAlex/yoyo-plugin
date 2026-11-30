@@ -1,4 +1,3 @@
-// utils/panel/__tests__/character-panel.test.mjs
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { buildCharacterPanel, findOwnedCharacter } from '../character-panel.js'
@@ -7,20 +6,32 @@ const heroMap = {
   101003: {
     id: 101003,
     name: '寒悠悠',
+    englishName: 'HAN YOUYOU',
     rarityStars: 5,
+    rarityClass: 4,
     profession: '辅助',
     element: '冰',
     elementData: { name: '冰', petElem: 'tex_icon_petelem_ice.png', elementColor: '#7dd3fc' },
     headIcon: 'tex_icon_hero_l_101003.png',
+    portraitIcon: 'tex_icon_hero_get_101003.png',
   },
 }
 
 const spirits = {
-  10122: { id: '10122', name: '花之舞', rarityStars: 5, image: 'tex_a.png' },
+  10122: { id: '10122', name: '花之舞', rarityStars: 5, rarityClass: 4, image: 'tex_a.png' },
 }
 
 const accessories = [
-  { id: '1210111', name: '测试下装', rarity: 4, typeName: '下装', image: 'tex_b.png' },
+  {
+    id: '1466011',
+    name: '朝露之嬉',
+    rarity: 5,
+    rarityClass: 4,
+    type: 3,
+    typeName: '下装',
+    image: 'tex_b.png',
+    mainAttrs: [{ name: '防御', base: '36', max: '148', raw0: 18, rawMax: 74 }],
+  },
 ]
 
 const uidData = {
@@ -32,8 +43,9 @@ const uidData = {
     level: 24,
     stars: 5,
     hp: 3235,
+    slots: [2, 3, 2, 1, 1],
     item: { item_id: 10122, name: '花之舞', stars: 5, level: 50 },
-    equipment: [{ item_id: 1210111, set_id: 1270111 }],
+    equipment: [{ item_id: 1466011, level: 15 }],
   }],
 }
 
@@ -42,20 +54,22 @@ test('findOwnedCharacter matches by id', () => {
   assert.equal(findOwnedCharacter(uidData, '999'), null)
 })
 
-test('buildCharacterPanel builds info-card view', () => {
+test('buildCharacterPanel builds official-portrait + 10-stat + spirit + 6-equipment view', () => {
   const view = buildCharacterPanel(uidData, 101003, { heroMap, spirits, accessories })
   assert.equal(view.nickname, '御坂')
   assert.equal(view.uid, '14923061903')
   assert.equal(view.hero.name, '寒悠悠')
-  assert.equal(view.hero.level, 24)
-  assert.equal(view.hero.element, '冰')
+  assert.equal(view.hero.portraitIcon, 'tex_icon_hero_get_101003.png')
+  assert.equal(view.statList.length, 10)
+  assert.equal(view.statList[0].value, '3235')
+  assert.equal(view.statList[1].value, '0')
+  assert.equal(view.statList[3].value, '0.0%')
   assert.equal(view.spirit.name, '花之舞')
-  assert.equal(view.equipment.length, 5)
-  assert.equal(view.equipment[0].name, '测试下装')
+  assert.equal(view.equipment.length, 6)
+  assert.equal(view.equipment[2].name, '朝露之嬉')
   assert.equal(view.stats.hp, 3235)
-  assert.equal(view.stats.atk, '—')
-  assert.equal(view.stats.def, '—')
-  assert.equal(view.pageTitle, '寒悠悠')
+  assert.equal(view.stats.atk, 0)
+  assert.equal(view.stats.def, 0)
 })
 
 test('buildCharacterPanel returns null when not owned', () => {

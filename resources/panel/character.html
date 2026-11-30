@@ -2,26 +2,25 @@
 
 {{block 'css'}}
 <link rel="stylesheet" type="text/css" href="{{pluResPath}}/gacha/index.css" />
-<link rel="stylesheet" type="text/css" href="{{pluResPath}}/panel/index.css" />
 <link rel="stylesheet" type="text/css" href="{{pluResPath}}/panel/character.css" />
 {{/block}}
 
 {{block 'main'}}
-<div class="ap-gacha-page ap-uid-page ap-char-panel-page">
+<div class="ap-gacha-page ap-char-page" style="--hero-elem: {{hero.elementColor || '#38bdf8'}};">
+  <!-- 天穹背景双偏心星环与官方星盘纹装饰 -->
   <div class="ap-sky-decor" aria-hidden="true">
     <img class="ap-mandala-watermark" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
     <svg class="ap-celestial-rings" viewBox="0 0 830 560" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="640" cy="140" rx="340" ry="155" transform="rotate(-14 640 140)" stroke="url(#apRingBlueChar)" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.55" />
-      <ellipse cx="640" cy="140" rx="292" ry="126" transform="rotate(-14 640 140)" stroke="url(#apRingGoldChar)" stroke-width="1.2" opacity="0.5" />
-      <circle cx="135" cy="95" r="190" stroke="url(#apRingBlueChar)" stroke-width="1" opacity="0.28" />
-      <path d="M48 410 Q 415 345 782 420" stroke="url(#apRingGoldChar)" stroke-width="1" stroke-dasharray="3 7" opacity="0.35" />
+      <ellipse cx="640" cy="140" rx="340" ry="155" transform="rotate(-14 640 140)" stroke="url(#apRingBlue)" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.55" />
+      <ellipse cx="640" cy="140" rx="292" ry="126" transform="rotate(-14 640 140)" stroke="url(#apRingGold)" stroke-width="1.2" opacity="0.5" />
+      <circle cx="135" cy="95" r="190" stroke="url(#apRingBlue)" stroke-width="1" opacity="0.28" />
       <defs>
-        <linearGradient id="apRingBlueChar" x1="0" y1="0" x2="830" y2="320" gradientUnits="userSpaceOnUse">
+        <linearGradient id="apRingBlue" x1="0" y1="0" x2="830" y2="320" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.05" />
           <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.65" />
           <stop offset="100%" stop-color="#6366F1" stop-opacity="0.1" />
         </linearGradient>
-        <linearGradient id="apRingGoldChar" x1="260" y1="0" x2="800" y2="300" gradientUnits="userSpaceOnUse">
+        <linearGradient id="apRingGold" x1="260" y1="0" x2="800" y2="300" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.08" />
           <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.65" />
           <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15" />
@@ -30,6 +29,7 @@
     </svg>
   </div>
 
+  <!-- 顶栏：官方彩标 + 星临者身份铭牌（与 ~面板 / ~抽卡记录 完全一致） -->
   <header class="ap-masthead">
     <div class="ap-brand-group">
       <img class="ap-game-logo" src="{{pluResPath}}/common/theme/logo_c.png" alt="蓝色星原：旅谣" />
@@ -37,7 +37,7 @@
       <div class="ap-brand-titles">
         <div class="ap-doc-badge">
           <span class="ap-four-star">✦</span>
-          <span>角色信息卡</span>
+          <span>角色面板</span>
         </div>
         <span class="ap-doc-sub">普罗米利亚 · 单角色档案</span>
       </div>
@@ -49,122 +49,297 @@
         <span class="ap-uid">UID {{uid}}</span>
       </div>
       <div class="ap-user-sub">
-        <span>冒险等级 Lv.{{level}}</span>
-        {{if updatedAt}}
-        <span class="ap-dot-sep">·</span>
-        <span class="ap-updated">{{updatedAt}}</span>
-        {{/if}}
+        {{if level}}<span>冒险等级 Lv.{{level}}</span>{{/if}}
+        {{if level && updatedAt}}<span class="ap-dot-sep">·</span>{{/if}}
+        {{if updatedAt}}<span class="ap-updated">{{updatedAt}}</span>{{/if}}
       </div>
     </div>
   </header>
 
-  <section class="ap-char-shell">
-    <div class="ap-char-title-band">
-      <div class="ap-eyebrow">
-        <span class="ap-eyebrow-diamond">❖</span>
-        <span>CHARACTER DOSSIER · 角色档案</span>
-      </div>
-      <h1 class="ap-luck-title">{{pageTitle}}</h1>
-      <p class="ap-luck-sub">{{pageSubtitle}}</p>
-    </div>
+  <!-- 核心双层星盘大卡 -->
+  <section class="ap-overview-shell">
+    <!-- 第一幕：深邃星穹全幅立绘舞台（对齐 miao-plugin Splash Art 居中展开 + 右侧磨砂属性舱） -->
+    <div class="ap-hero-viewport ap-cp-viewport">
+      <span class="ap-cp-elem-glow" aria-hidden="true"></span>
+      <img class="ap-viewport-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+      <img class="ap-viewport-runes" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_zuoxia_14.png" alt="" />
+      <img class="ap-viewport-dust" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_light_lingzi_gold_05.png" alt="" />
+      {{if hero.groupIcon}}
+      <img class="ap-cp-group-emblem" src="{{pluResPath}}/UI/{{hero.groupIcon}}" alt="" />
+      {{/if}}
+      <span class="ap-corner ap-corner-tl"></span>
+      <span class="ap-corner ap-corner-tr"></span>
+      <span class="ap-corner ap-corner-bl"></span>
+      <span class="ap-corner ap-corner-br"></span>
 
-    <div class="ap-char-panel">
-      <div class="ap-char-hero">
-        <div class="ap-char-hero-portrait {{if hero.isFive}}is-five{{/if}}">
-          {{if hero.elementIcon}}
+      <!-- 左翼：纯粹无遮挡的官方竖幅半身立绘舞台 -->
+      <div class="ap-cp-stage">
+        <div class="ap-cp-splash-anchor">
           <img
-            class="ap-char-hero-elem"
-            src="{{pluResPath}}/UI/{{hero.elementIcon}}"
-            onerror="this.onerror=null;this.style.display='none';"
-            alt="{{hero.element}}"
-          />
-          {{/if}}
-          <img
-            class="ap-char-hero-icon"
+            class="ap-cp-splash-img"
             src="{{pluResPath}}/UI/{{hero.headIcon}}"
-            onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';"
+            onerror="this.onerror=null;this.src='{{pluResPath}}/UI/{{hero.portraitIcon}}';"
             alt="{{hero.name}}"
           />
         </div>
-        <div class="ap-char-hero-meta">
-          <h1>{{hero.name}}</h1>
-          <p class="ap-char-subline">Lv.{{hero.level}} · {{hero.element}} · {{hero.profession}}</p>
-          {{if hero.stars}}
-          <span class="ap-char-stars {{if hero.isFive}}is-five{{/if}}">{{hero.stars}}★</span>
-          {{/if}}
-        </div>
       </div>
 
-      <div class="ap-char-spirit {{if spirit.empty}}is-empty{{/if}}">
-        <div class="ap-section-label">
-          <img class="ap-label-gem" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_role4.png" alt="" />
-          <span>灵子</span>
-        </div>
-        {{if !spirit.empty}}
-        <div class="ap-char-spirit-body">
-          {{if spirit.icon}}
-          <img
-            class="ap-char-spirit-icon"
-            src="{{pluResPath}}/UI/{{spirit.icon}}"
-            onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';"
-            alt="{{spirit.name}}"
-          />
-          {{else}}
-          <div class="ap-char-spirit-icon" aria-hidden="true"></div>
-          {{/if}}
-          <div class="ap-char-spirit-text">
-            <span>{{spirit.name}}</span>
-            <span class="ap-gear-meta">{{spirit.stars}}★{{if spirit.level}} · Lv.{{spirit.level}}{{/if}}</span>
+      <!-- 右翼：角色身份铭牌 + 5 技能等级条 + 10 项核心属性磨砂玻璃舱 -->
+      <div class="ap-cp-dossier">
+        <div class="ap-cp-header">
+          <div class="ap-cp-title-left">
+            <div class="ap-eyebrow ap-cp-eyebrow">
+              <span class="ap-eyebrow-diamond">❖</span>
+              <span>{{hero.englishName || 'PROMILIA RESONATOR'}}</span>
+            </div>
+            <div class="ap-cp-name-line">
+              <h1 class="ap-luck-title ap-cp-hero-name">{{hero.name}}</h1>
+              <div class="ap-cp-hero-star-badge {{hero.isFiveStar ? 'is-five' : 'is-four'}}">
+                <% for (let i = 0; i < (hero.stars || 4); i++) { %>✦<% } %>
+              </div>
+            </div>
+          </div>
+
+          <div class="ap-cp-lv-badge">
+            <span class="ap-cp-lv-tag">Lv.</span>
+            <span class="ap-cp-lv-val">{{hero.level}}</span>
           </div>
         </div>
-        {{else}}
-        <div class="ap-char-empty-hint">未装备</div>
-        {{/if}}
-      </div>
 
-      <div class="ap-char-equip">
-        <div class="ap-section-label">
-          <img class="ap-label-gem" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_role4.png" alt="" />
-          <span>装备</span>
+        <div class="ap-cp-chips">
+          {{each hero.elements el}}
+          <span class="ap-cp-chip">
+            {{if el.icon}}<img src="{{pluResPath}}/UI/{{el.icon}}" alt="{{el.name}}" />{{/if}}
+            <span>{{el.name}}</span>
+          </span>
+          {{/each}}
+
+          {{if hero.profession}}
+          <span class="ap-cp-chip">
+            {{if hero.professionIcon}}<img src="{{pluResPath}}/UI/{{hero.professionIcon}}" alt="{{hero.profession}}" />{{/if}}
+            <span>{{hero.profession}}</span>
+          </span>
+          {{/if}}
+
+          {{if hero.weaponType}}
+          <span class="ap-cp-chip">{{hero.weaponType}}</span>
+          {{/if}}
+
+          {{if hero.group}}
+          <span class="ap-cp-chip is-dim">{{hero.group}}</span>
+          {{/if}}
+
+          {{if hero.rank > 0}}
+          <span class="ap-cp-chip is-gold">✦ 星脉 {{hero.rank}}</span>
+          {{/if}}
         </div>
-        <div class="ap-equip-slots">
-          {{each equipment slot}}
-          <div class="ap-equip-slot {{if slot.empty}}is-empty{{/if}}">
-            {{if !slot.empty}}
-            {{if slot.icon}}
-            <img
-              class="ap-equip-icon"
-              src="{{pluResPath}}/UI/{{slot.icon}}"
-              onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';"
-              alt="{{slot.name}}"
-            />
-            {{else}}
-            <div class="ap-equip-icon" aria-hidden="true"></div>
-            {{/if}}
-            <span class="ap-equip-name">{{slot.name}}</span>
-            {{if slot.stars}}<span class="ap-equip-stars">{{slot.stars}}★</span>{{/if}}
-            {{if slot.typeName}}<span class="ap-equip-type">{{slot.typeName}}</span>{{/if}}
-            {{else}}
-            <span class="ap-char-empty-hint">空</span>
-            {{/if}}
+
+        {{if hero.skills && hero.skills.length}}
+        <div class="ap-cp-skills">
+          {{each hero.skills sk}}
+          <div class="ap-cp-skill-pill">
+            <div class="ap-cp-skill-disc">
+              {{if sk.icon}}
+              <img src="{{pluResPath}}/UI/{{sk.icon}}" alt="{{sk.shortKind}}" />
+              {{/if}}
+            </div>
+            <div class="ap-cp-skill-meta">
+              <span class="ap-cp-skill-name">{{sk.shortKind}}</span>
+              <span class="ap-cp-skill-lv-txt">Lv.{{sk.level}}</span>
+            </div>
+          </div>
+          {{/each}}
+        </div>
+        {{/if}}
+
+        <!-- 10 项核心战斗属性（5 行 × 2 列深空磨砂玻璃舱） -->
+        <div class="ap-cp-stats-glass">
+          {{each statList st}}
+          <div class="ap-cp-stat-item {{st.active ? 'is-active' : 'is-zero'}}">
+            <div class="ap-cp-stat-k">
+              <img class="ap-cp-stat-ico" src="{{pluResPath}}/panel/ui/{{st.icon}}" alt="" />
+              <span>{{st.label}}</span>
+            </div>
+            <span class="ap-cp-stat-v">{{st.value}}</span>
           </div>
           {{/each}}
         </div>
       </div>
+    </div>
 
-      <div class="ap-char-stats">
-        <div class="ap-stat-row">
-          <span>生命</span>
-          <b>{{stats.hp}}</b>
+    <!-- 下半部：清透星晶画廊（灵子独立横卡 + 六槽 3×2 武装矩阵） -->
+    <div class="ap-overview-body ap-cp-body">
+      <!-- 第二幕：灵子独立宽卡（单层清爽结构，对齐 miao 星铁光锥横卡） -->
+      <div class="ap-cp-spirit-bar {{spirit.empty ? 'is-empty' : ''}} tier-border-{{spirit.rarityClass}}">
+        {{if !spirit.empty}}
+        <div class="ap-cp-spirit-left">
+          <div class="ap-cp-item-box is-lg rarity-tier-{{spirit.rarityClass}}">
+            {{if spirit.icon}}
+            <img class="ap-cp-item-img" src="{{pluResPath}}/UI/{{spirit.icon}}" alt="{{spirit.name}}" />
+            {{/if}}
+          </div>
+          <div class="ap-cp-stars-pill tier-{{spirit.rarityClass}}">
+            <% for (let i = 0; i < (spirit.stars || 3); i++) { %>★<% } %>
+          </div>
         </div>
-        <div class="ap-stat-row">
-          <span>攻击</span>
-          <b>{{stats.atk}}</b>
+
+        <div class="ap-cp-spirit-right">
+          <div class="ap-cp-spirit-top">
+            <div class="ap-cp-spirit-titlebar">
+              <span class="ap-cp-kind-pill">灵子</span>
+              <span class="ap-cp-spirit-name">{{spirit.name}}</span>
+              {{if spirit.profession}}
+              <span class="ap-cp-prof-tag">适配 · {{spirit.profession}}</span>
+              {{/if}}
+            </div>
+            <div class="ap-cp-head-pills">
+              {{if spirit.affix}}<span class="ap-cp-pill is-gold">谐振 {{spirit.affix}}阶</span>{{/if}}
+              <span class="ap-cp-pill is-navy">{{if spirit.hasLevel}}Lv.{{spirit.level}}{{else}}Lv.1 ~ 100{{/if}}</span>
+            </div>
+          </div>
+
+          {{if spirit.mainAttrs && spirit.mainAttrs.length}}
+          <div class="ap-cp-spirit-stat-grid">
+            {{each spirit.mainAttrs ma}}
+            <div class="ap-cp-spirit-stat {{ma.isSpecial ? 'is-special' : ''}}">
+              <span class="ap-cp-s-label">{{ma.name}}</span>
+              <span class="ap-cp-s-val">{{ma.value}}</span>
+            </div>
+            {{/each}}
+          </div>
+          {{/if}}
+
+          {{if spirit.skillDesc}}
+          <div class="ap-cp-spirit-passive">
+            {{if spirit.skillName}}<b>【{{spirit.skillName}}】</b>{{/if}}{{spirit.skillDesc}}
+          </div>
+          {{/if}}
         </div>
-        <div class="ap-stat-row">
-          <span>防御</span>
-          <b>{{stats.def}}</b>
+        {{else}}
+        <div class="ap-cp-spirit-empty-row">
+          <span class="ap-icon-badge is-spirit">
+            <img class="ap-section-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_lingzi4.png" alt="" />
+          </span>
+          <div class="ap-cp-spirit-empty-txt">
+            <b>灵子槽位 · 未装备</b>
+            <span>在游戏内装配灵子后发送「{{rulePrefix || '~'}}更新面板」即可同步属性与被动效果</span>
+          </div>
         </div>
+        {{/if}}
+      </div>
+
+      <!-- 第三幕：星轨武装 · 六槽装备（3 列 × 2 行） -->
+      <div class="ap-gallery-box ap-cp-equip-box">
+        <div class="ap-gallery-head">
+          <div class="ap-gallery-title-wrap">
+            <span class="ap-icon-badge">
+              <img class="ap-section-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_gem4.png" alt="" />
+            </span>
+            <span class="ap-gallery-title">六槽装备</span>
+          </div>
+          <span class="ap-gallery-count">
+            已装备 <b class="is-azur">{{equippedCount}}</b> / 6
+          </span>
+        </div>
+
+        <div class="ap-cp-equip-grid">
+          {{each equipment eq}}
+          <div class="ap-cp-eq-card {{eq.empty ? 'is-empty' : 'is-filled'}} tier-card-{{eq.rarityClass}}">
+            {{if !eq.empty}}
+            <div class="ap-cp-eq-head">
+              <div class="ap-cp-item-box is-md rarity-tier-{{eq.rarityClass}}">
+                {{if eq.icon}}
+                <img class="ap-cp-item-img" src="{{pluResPath}}/UI/{{eq.icon}}" alt="{{eq.name}}" />
+                {{else}}
+                <span class="ap-cp-item-fallback">{{eq.slotLabel.slice(0, 1)}}</span>
+                {{/if}}
+                <span class="ap-cp-eq-lv">{{if eq.hasLevel}}+{{eq.level}}{{else}}+0~{{eq.maxLevel}}{{/if}}</span>
+              </div>
+
+              <div class="ap-cp-eq-info">
+                <div class="ap-cp-eq-badges">
+                  <span class="ap-cp-slot-chip">{{eq.slotLabel}}</span>
+                  {{if eq.suitName}}
+                  <span class="ap-cp-suit-chip">{{eq.suitName}}</span>
+                  {{/if}}
+                </div>
+                <div class="ap-cp-eq-name">{{eq.name}}</div>
+                <div class="ap-cp-eq-stars tier-txt-{{eq.rarityClass}}">
+                  <% for (let i = 0; i < (eq.stars || 3); i++) { %>★<% } %>
+                </div>
+              </div>
+            </div>
+
+            <div class="ap-cp-eq-mains">
+              {{if eq.mainAttrs && eq.mainAttrs.length}}
+              {{each eq.mainAttrs ma}}
+              <div class="ap-cp-eq-main-line">
+                <span class="ap-cp-m-k">{{ma.name}}</span>
+                <span class="ap-cp-m-v">{{ma.value}}</span>
+              </div>
+              {{/each}}
+              {{else}}
+              <div class="ap-cp-eq-main-line is-muted">
+                <span class="ap-cp-m-k">主属性</span>
+                <span class="ap-cp-m-v">待收录</span>
+              </div>
+              {{/if}}
+            </div>
+
+            <div class="ap-cp-eq-subs">
+              {{if eq.subAttrs && eq.subAttrs.length}}
+              {{each eq.subAttrs sa}}
+              <div class="ap-cp-eq-sub-line">
+                <span class="ap-cp-sub-k">{{sa.name}}</span>
+                <span class="ap-cp-sub-v">{{sa.value}}</span>
+              </div>
+              {{/each}}
+              {{else}}
+              <div class="ap-cp-eq-sub-hint">◇ 强化 +0 → +{{eq.maxLevel}} 线性成长</div>
+              {{/if}}
+            </div>
+            {{else}}
+            <div class="ap-cp-eq-empty">
+              <div class="ap-cp-eq-empty-head">
+                <span class="ap-cp-slot-chip is-ghost">{{eq.slotLabel}}</span>
+                <span class="ap-cp-slot-en">{{eq.slotEn}}</span>
+              </div>
+              <div class="ap-cp-eq-empty-body">
+                <span class="ap-cp-empty-prism">✧</span>
+                <span class="ap-cp-empty-txt">空槽</span>
+              </div>
+            </div>
+            {{/if}}
+          </div>
+          {{/each}}
+        </div>
+
+        {{if suits && suits.length}}
+        <div class="ap-cp-suit-list">
+          {{each suits s}}
+          <div class="ap-cp-suit-item {{s.active2 ? 'is-active' : ''}}">
+            <div class="ap-cp-suit-head">
+              <span class="ap-cp-suit-name">{{s.name}}</span>
+              <span class="ap-cp-suit-count {{s.active4 ? 'is-4pc' : (s.active2 ? 'is-2pc' : '')}}">{{s.count}} 件</span>
+            </div>
+            <div class="ap-cp-suit-effects">
+              {{if s.effect2}}
+              <div class="ap-cp-suit-eff {{s.active2 ? 'is-on' : 'is-off'}}">
+                <span class="ap-cp-pc">2件</span>
+                <span>{{s.effect2}}</span>
+              </div>
+              {{/if}}
+              {{if s.effect4}}
+              <div class="ap-cp-suit-eff {{s.active4 ? 'is-on' : 'is-off'}}">
+                <span class="ap-cp-pc">4件</span>
+                <span>{{s.effect4}}</span>
+              </div>
+              {{/if}}
+            </div>
+          </div>
+          {{/each}}
+        </div>
+        {{/if}}
       </div>
     </div>
   </section>
