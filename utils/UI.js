@@ -67,6 +67,7 @@ export default function () {
             heroPortraits,
             heroHeads,
             pets: this.pets,
+            kiboBattleTags: Array.from({ length: 5 }, (_, i) => `tex_battle_tag_kibo_${i + 1}.png`),
             spirits: this.spirits,
             items: this.items,
             accessories: this.accessories,

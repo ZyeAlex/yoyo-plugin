@@ -5,75 +5,187 @@
 {{/block}}
 
 {{block 'main'}}
+<%
+  const primaryColor = elements?.[0]?.elementColor || '#2568d8';
+  const resolveTagIcon = (t, fb) => {
+    const map = {
+      '输出': 'tex_battle_tag_kibo_1.png',
+      '独猎': 'tex_battle_tag_kibo_1.png',
+      '击破': 'tex_battle_tag_kibo_2.png',
+      '侵扰': 'tex_battle_tag_kibo_2.png',
+      '守护': 'tex_battle_tag_kibo_3.png',
+      '恢复': 'tex_battle_tag_kibo_4.png',
+      '辅助': 'tex_battle_tag_kibo_5.png',
+    };
+    return map[t] || fb || 'tex_battle_tag_kibo_1.png';
+  };
+  const battleIcon = resolveTagIcon(tag || tagData?.title, tagData?.battle);
+  const jobList = ('' + (homeJobs || '')).split(/[,、/]/).map(s => s.trim()).filter(s => s);
+  const dropList = ('' + (drops || '')).split(/[,、/]/).map(s => s.trim()).filter(s => s);
+%>
+<div class="ap-pet-atlas" style="--pet-theme: <%= primaryColor %>;">
+  <!-- 顶部：星结奇波立体生态观测舱 -->
+  <section class="ap-pet-showcase">
+    <img class="ap-ps-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+    <div class="ap-ps-glow"></div>
 
-<div class="pet-atlas">
-    <div class="pet-img">
-        {{if kiboBoxCardIcon}}
-        <% include(pluginPath+'/resources/pet/pet-illustration.html',{illustrationHeight: Math.min((heightCm || 0) + 300, 600), pluginPath, pluResPath, elements, kiboBoxCardIcon}) %>
+    <!-- 左侧：3D 奇波生态集换卡 / 立绘舞台 -->
+    <div class="ap-pet-stage">
+      {{if kiboBoxCardIcon?.[4]}}
+      <% include(pluginPath+'/resources/pet/pet-illustration.html',{illustrationHeight: Math.min((heightCm || 0) + 300, 560), pluginPath, pluResPath, elements, petIcon, kiboBoxCardIcon}) %>
+      {{else}}
+      <div class="ap-pet-orb-fallback">
+        <img class="ap-pet-main-img" src="{{pluResPath}}/UI/{{petIcon}}" alt="{{name}}"
+          onerror="this.onerror=null; this.src='{{pluResPath}}/common/hero/icon.png';" />
+      </div>
+      {{/if}}
+    </div>
+
+    <!-- 右侧：奇波身份与生态档案 -->
+    <div class="ap-pet-dossier">
+      <div class="ap-pet-eyebrow">
+        <span class="ap-pet-no">No.{{id}}</span>
+        <span class="ap-pet-series">{{evolutionName || stage || '星结奇波'}}</span>
+      </div>
+
+      <div class="ap-pet-title-row">
+        <h1 class="ap-pet-title">{{name}}</h1>
+        <div class="ap-pet-badges">
+          {{each elements item}}
+          {{if item.petElem && item.name !== '无'}}
+          <img class="ap-pet-elem" src="{{pluResPath}}/UI/{{item.petElem}}" alt="{{item.name}}" />
+          {{/if}}
+          {{/each}}
+          {{if tagData || tag}}
+          <span class="ap-pet-tag-pill">
+            <img src="{{pluResPath}}/UI/<%= battleIcon %>" alt="" onerror="this.style.display='none';" />
+            <span>{{tagData?.title || tag}}</span>
+          </span>
+          {{/if}}
+        </div>
+      </div>
+
+      <!-- 三维生态指标格 -->
+      <div class="ap-pet-metrics">
+        <div class="ap-pm-item">
+          <span class="ap-pm-label">生态种族</span>
+          <span class="ap-pm-val">{{race?.length ? race.join(' · ') : '未知种族'}}</span>
+        </div>
+        <div class="ap-pm-sep"></div>
+        <div class="ap-pm-item">
+          <span class="ap-pm-label">成长阶段</span>
+          <span class="ap-pm-val is-accent">{{stage || '常规'}}</span>
+        </div>
+        <div class="ap-pm-sep"></div>
+        <div class="ap-pm-item">
+          <span class="ap-pm-label">身高体型</span>
+          <span class="ap-pm-val">{{height || '—'}} {{if sizeType}}<i class="ap-size-chip">{{sizeType}}</i>{{/if}}</span>
+        </div>
+      </div>
+
+      <!-- 新增：家园工种与野外掉落速查 -->
+      <% if (jobList.length || dropList.length) { %>
+      <div class="ap-pet-utility">
+        <% if (jobList.length) { %>
+        <div class="ap-util-row">
+          <span class="ap-util-label is-job">✦ 家园工种</span>
+          <div class="ap-util-tags">
+            <% for (let i = 0; i < jobList.length; i++) { %>
+            <span class="ap-util-chip is-job"><%= jobList[i] %></span>
+            <% } %>
+          </div>
+        </div>
+        <% } %>
+        <% if (dropList.length) { %>
+        <div class="ap-util-row">
+          <span class="ap-util-label is-drop">✦ 掉落素材</span>
+          <div class="ap-util-tags">
+            <% for (let i = 0; i < dropList.length; i++) { %>
+            <span class="ap-util-chip is-drop"><%= dropList[i] %></span>
+            <% } %>
+          </div>
+        </div>
+        <% } %>
+      </div>
+      <% } %>
+
+      {{if desc}}
+      <div class="ap-pet-lore">
+        <p>{{desc}}</p>
+      </div>
+      {{/if}}
+    </div>
+  </section>
+
+  <!-- 奇波特性完整效果解析（补全原本丢失的 trait.desc） -->
+  {{if traits && traits.length}}
+  <section class="ap-pet-panel ap-traits-panel">
+    <div class="ap-panel-head">
+      <span class="ap-panel-pillar"></span>
+      <span class="ap-panel-title">生态特性</span>
+      <span class="ap-panel-sub">PASSIVE TRAITS</span>
+    </div>
+    <div class="ap-traits-list">
+      {{each traits trait}}
+      <div class="ap-trait-card">
+        <span class="ap-trait-badge">✦ {{trait.name}}</span>
+        {{if trait.desc}}
+        <span class="ap-trait-desc">{{trait.desc}}</span>
         {{else}}
-        <img class="pet-main-img" src="{{pluResPath}}/UI/{{petIcon}}" alt="{{name}}"
-            onerror="this.onerror=null; this.src='{{pluResPath}}/common/pet/icon.png'">
+        <span class="ap-trait-desc is-muted">该特性暂无额外数值说明</span>
         {{/if}}
+      </div>
+      {{/each}}
     </div>
-    <div class="pet-info">
-        <div class="pet-name">{{name}}</div>
-        <div class="pet-base">
-            <span style="padding-right:12px;color:#555;font-family:number01"><i>No.{{id}}</i></span>
-            {{each elements item}}
-            <img height="46" src="{{pluResPath}}/UI/{{item.petElem}}">
-            {{/each}}
-            {{if tagData}}
-            <div class="pet-battle-tag">
-                <img height="28" src="{{pluResPath}}/UI/{{tagData.battle}}" alt="">{{tagData.title}}
-            </div>
-            {{/if}}
-        </div>
-        <div class="pet-base-skills">
-            <div class="pet-base-skills-title">特性</div>
-            <div class="pet-base-skills-list">
-                {{each traits trait}}
-                <div class="pet-base-skill">{{trait.name}}</div>
-                {{/each}}
-            </div>
-        </div>
-        <div class="pet-box">
-            <div class="pet-tab">
-                <div>{{race.join('·')}}</div>
-                <div class="line"></div>
-                <div>{{stage}}</div>
-                <div class="line"></div>
-                <div>{{height}} <span class="pet-size">{{sizeType}}</span></div>
-            </div>
-            <div class="pet-desc">{{desc}}</div>
-        </div>
+  </section>
+  {{/if}}
+
+  <!-- 奇波战技与星结合击矩阵 -->
+  <section class="ap-pet-skills-wrap">
+    {{if fixedSkill}}
+    <% include(pluginPath+'/resources/pet/pet-skill.html',{pluResPath, skill: fixedSkill, eleColor: primaryColor, skillKind: '固有特技', isBreak: false}) %>
+    {{/if}}
+
+    {{each skills skill}}
+    <% include(pluginPath+'/resources/pet/pet-skill.html',{pluResPath, skill, eleColor: primaryColor, skillKind: '主动战技', isBreak: false}) %>
+    {{/each}}
+
+    {{if breakSkill}}
+    <% include(pluginPath+'/resources/pet/pet-skill.html',{pluResPath, skill: breakSkill, eleColor: primaryColor, skillKind: '星结合击', isBreak: true}) %>
+    {{/if}}
+  </section>
+
+  <!-- 星脉进化谱系（居中紧凑星轨 + 高亮当前形态） -->
+  {{if evolution && evolution.length > 1}}
+  <section class="ap-pet-panel ap-evo-panel">
+    <div class="ap-panel-head">
+      <span class="ap-panel-pillar is-gold"></span>
+      <span class="ap-panel-title">{{evolutionName || '星脉进化'}}谱系</span>
+      <span class="ap-panel-sub">EVOLUTION LINEAGE</span>
     </div>
+
+    <div class="ap-evo-track">
+      <% for (let i = 0; i < evolution.length; i++) { const evo = evolution[i]; const isCurrent = ('' + evo.id) === ('' + id); %>
+      <div class="ap-evo-node <%= isCurrent ? 'is-current' : '' %>">
+        <div class="ap-evo-avatar">
+          <% if (isCurrent) { %><span class="ap-evo-now">当前</span><% } %>
+          <img src="{{pluResPath}}/UI/<%= evo.petIcon %>" alt="<%= evo.name %>" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" />
+        </div>
+        <span class="ap-evo-stage"><%= evo.stage || '形态' %></span>
+        <span class="ap-evo-name"><%= evo.name %></span>
+      </div>
+
+      <% if (i < evolution.length - 1) { %>
+      <div class="ap-evo-connector">
+        <% if (evo.evolutionNextLevel) { %>
+        <span class="ap-evo-req">Lv.<%= evo.evolutionNextLevel %></span>
+        <% } %>
+        <div class="ap-evo-line"><span>✦</span></div>
+      </div>
+      <% } %>
+      <% } %>
+    </div>
+  </section>
+  {{/if}}
 </div>
-
-{{if fixedSkill}}
-<% include(pluginPath+'/resources/pet/pet-skill.html',{pluResPath,skill:fixedSkill,eleColor:elements[0].elementColor}) %>
-{{/if}}
-
-{{each skills skill}}
-<% include(pluginPath+'/resources/pet/pet-skill.html',{pluResPath,skill,eleColor:elements[0].elementColor}) %>
-{{/each}}
-
-{{if breakSkill}}
-<% include(pluginPath+'/resources/pet/pet-skill.html',{pluResPath,skill:breakSkill,eleColor:elements[0].elementColor}) %>
-{{/if}}
-
-{{if evolution?.length > 1}}
-<div class="main">
-    <div class="evolution-title">{{evolutionName||'成长'}}</div>
-    <div class="evolution">
-        {{each evolution pet}}
-        <div class="evolution-item">
-            <img height="120" class="evolution-pet-img" src="{{pluResPath}}/UI/{{pet.petIcon}}" alt="">
-            <div class="evolution-pet-stage">{{pet.stage}}</div>
-            <div class="evolution-pet-name">{{pet.name}}</div>
-        </div>
-        <div class="evolution-arrow">→</div>
-        {{/each}}
-    </div>
-</div>
-{{/if}}
 {{/block}}

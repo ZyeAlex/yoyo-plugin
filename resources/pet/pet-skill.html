@@ -1,68 +1,17 @@
-<style>
-    .pet-skill {
-        margin-bottom: 12px;
-        font-size: 26px;
-        display: flex;
-        align-items: flex-start;
-    }
-
-    .pet-skill>:last-child {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .pet-skill .pet-skill-img {
-        width: 84px;
-        height: 84px;
-        border-radius: 50%;
-        margin-right: 16px;
-        flex-shrink: 0;
-    }
-
-    .pet-skill .pet-skill-title {
-        display: flex;
-        width: 100%;
-        align-items: flex-end;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding-top: 8px;
-        padding-right: 12px;
-    }
-
-    .pet-skill .pet-skill-name {
-        font-size: 34px;
-        font-weight: 800;
-        padding-right: 8px;
-        line-height: 1.15;
-        color: var(--yo-text);
-    }
-
-    .pet-skill .pet-skill-level {
-        font-size: 22px;
-        font-weight: 700;
-        color: var(--yo-text-muted);
-        margin-left: auto;
-    }
-
-    .pet-skill .pet-skill-desc {
-        margin-top: 10px;
-        margin-bottom: 6px;
-        font-size: 26px;
-        color: var(--yo-text-secondary);
-        line-height: 1.5;
-    }
-</style>
-
-<div class="pet-skill main">
-    <div>
-        <img class="pet-skill-img" src="{{pluResPath}}/UI/{{skill.icon}}" style="background-color:{{eleColor}};
-        box-shadow: 0 0 5px 3px {{eleColor}}">
+<article class="ap-pskill-card {{if isBreak}}is-break-skill{{/if}}">
+  <div class="ap-pskill-orb" style="--skill-color: {{eleColor}};">
+    <img src="{{pluResPath}}/UI/{{skill.icon}}" alt="{{skill.name}}" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" />
+  </div>
+  <div class="ap-pskill-body">
+    <div class="ap-pskill-head">
+      <div class="ap-pskill-title-group">
+        <span class="ap-pskill-name">{{skill.name}}</span>
+        {{if skillKind}}
+        <span class="ap-pskill-kind {{if isBreak}}is-break{{/if}}">{{skillKind}}</span>
+        {{/if}}
+      </div>
+      <span class="ap-pskill-lv">Lv.{{skill.level || 5}}</span>
     </div>
-    <div>
-        <div class="pet-skill-title">
-            <div class="pet-skill-name">{{skill.name}}</div>
-            <div class="pet-skill-level">lv.{{skill.level || 5}}</div>
-        </div>
-        <div class="pet-skill-desc">{{@skill.descHtml || skill.desc.replace(/\n/g, '<br/>')}}</div>
-    </div>
-</div>
+    <div class="ap-pskill-desc">{{@skill.descHtml || (skill.desc || '').replace(/\n/g, '<br/>')}}</div>
+  </div>
+</article>

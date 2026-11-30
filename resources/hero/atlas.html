@@ -5,127 +5,196 @@
 {{/block}}
 
 {{block 'main'}}
-<div class="hero-atlas">
-    <div class="yo-atlas-head hero-head">
-        <div class="yo-atlas-portrait hero-portrait">
-            <div class="hero-portrait-inner">
-                <img class="hero-portrait-img" src="{{pluResPath}}/UI/{{portraitIcon}}"
-                    onerror="this.onerror=null; this.src='{{pluResPath}}/UI/{{headIcon}}';">
-            </div>
-        </div>
-        <div class="hero-base">
-            <div class="hero-identity">
-                <div class="hero-name-stack">
-                    {{if groupData}}
-                    <img class="hero-group-img" src="{{pluResPath}}/UI/{{groupData.icon[2]}}" alt="{{groupData.name}}">
-                    {{/if}}
-                    <div class="hero-name-block">
-                        {{if englishName}}
-                        <div class="hero-english-name">{{englishName}}</div>
-                        {{/if}}
-                        <div class="hero-name">{{name}}</div>
-                    </div>
-                </div>
-            </div>
-            <div class="hero-badges">
-                {{if elementData?.petElem}}
-                <img class="hero-element-img" src="{{pluResPath}}/UI/{{elementData.petElem}}" alt="{{element}}">
-                {{/if}}
-                <img class="hero-rarity-img" src="{{pluResPath}}/common/rarity/rarity-{{rarityClass||3}}.png" alt="{{rarity}}">
-                {{if professionData}}
-                <img class="hero-profession-img" src="{{pluResPath}}/UI/{{professionData.icon[0]}}"
-                    style="background-color:{{elementData?.elementColor}};" alt="{{profession}}">
-                {{/if}}
-            </div>
-            <table class="hero-meta">
-                <tr>
-                    {{if element}}<th>元素</th><td>{{element}}</td>{{/if}}
-                    {{if profession}}<th>职业</th><td>{{profession}}</td>{{/if}}
-                </tr>
-                <tr>
-                    {{if group}}<th>阵营</th><td>{{group}}</td>{{/if}}
-                    {{if race}}<th>种族</th><td>{{race}}</td>{{/if}}
-                </tr>
-                <tr>
-                    {{if birthday}}<th>生日</th><td>{{birthday}}</td>{{/if}}
-                    {{if weapon}}<th>武器</th><td>{{weapon}}</td>{{/if}}
-                </tr>
-            </table>
-            {{if desc}}
-            <div class="hero-desc">{{desc}}</div>
-            {{/if}}
-        </div>
-    </div>
-    {{if intro && showIntro}}
-    <div class="hero-profile main">
-        <div class="hero-profile-text">{{intro}}</div>
-    </div>
-    {{/if}}
-    {{each type type}}
+<%
+  const themeColor = elementData?.elementColor || '#2568d8';
+  const isFiveStar = (rarityStars || (rarityClass >= 4 ? 5 : 4)) >= 5;
+  const rawGroup = '' + (group || '');
+  const formattedGroup = (!rawGroup || rawGroup === '无阵营') ? '自由旅人' : rawGroup.replace(/-/g, ' · ');
+  const toRoman = (n) => {
+    let r = '';
+    const m = [['M',1000],['CM',900],['D',500],['CD',400],['C',100],['XC',90],['L',50],['XL',40],['X',10],['IX',9],['V',5],['IV',4],['I',1]];
+    for (const [c, v] of m) { while (n >= v) { r += c; n -= v; } }
+    return r;
+  };
+%>
+<div class="ap-hero-atlas <%= isFiveStar ? 'is-five-star' : 'is-four-star' %>" style="--hero-theme: <%= themeColor %>;">
+  <!-- 顶部：星临角色共鸣立绘档案舱 -->
+  <section class="ap-hero-dossier">
+    <img class="ap-hd-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+    <div class="ap-hd-glow"></div>
 
-    {{ if type=='nickname' }}
-    <div class="hero-nickname main">
-        {{ if nicknames?.length }}
-            {{ nicknames.join('、') }}
-        {{else}}
-            <div>当前角色没有别名，请<mark>{{rulePrefix}}设置{{name}}别名</mark></div>
+    <!-- 左侧：天体星环大立绘舞台 -->
+    <div class="ap-hd-portrait-col">
+      <svg class="ap-hd-rings" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="170" cy="185" r="145" stroke="rgba(59, 130, 246, 0.24)" stroke-width="1.2" stroke-dasharray="5 6" />
+        <circle cx="170" cy="185" r="120" stroke="rgba(234, 179, 8, 0.32)" stroke-width="1.4" />
+        <ellipse cx="170" cy="185" rx="162" ry="64" transform="rotate(-20 170 185)" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.2" />
+      </svg>
+
+      <div class="ap-hd-portrait-inner">
+        <img
+          class="ap-hd-portrait-img"
+          src="{{pluResPath}}/UI/{{portraitIcon}}"
+          onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/tex_icon_hero_m_{{id}}.png';}else if(!this.dataset.fb2){this.dataset.fb2=1;this.src='{{pluResPath}}/UI/{{headIcon}}';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+          alt="{{name}}"
+        />
+      </div>
+    </div>
+
+    <!-- 右侧：角色身份与六维档案 -->
+    <div class="ap-hd-info-col">
+      {{if groupData && groupData.icon && groupData.icon[2]}}
+      <img class="ap-hd-faction-watermark" src="{{pluResPath}}/UI/{{groupData.icon[2]}}" onerror="this.style.display='none';" alt="" />
+      {{/if}}
+
+      <div class="ap-hd-identity">
+        {{if englishName}}
+        <div class="ap-hd-en">✦ {{englishName}}</div>
         {{/if}}
-    </div>
-    {{/if}}
-
-    {{ if type=='voice' && voices?.length }}
-    <div class="hero-words main">
-        {{each voices item index}}
-        <div class="hero-word">
-            <div>【{{item.name}}】</div>
-            <div>{{item.text}}</div>
+        <div class="ap-hd-name-row">
+          <h1 class="ap-hd-name">{{name}}</h1>
+          <img class="ap-hd-rarity" src="{{pluResPath}}/common/rarity/rarity-{{rarityClass || 3}}.png" alt="{{rarity}}" />
         </div>
-        {{/each}}
-    </div>
-    {{/if}}
 
-    {{ if type=='skill' && skills?.length }}
-    <div class="hero-skills main">
-        {{each skills.slice(0,1) skill}}
-        <% include(pluginPath+'/resources/hero/hero-skill.html',{pluResPath,skill,elemColor:elementData.elementColor}) %>
-        {{/each}}
-    </div>
-    <div class="hero-skills main">
-        {{each skills.slice(1,2) skill}}
-        <% include(pluginPath+'/resources/hero/hero-skill.html',{pluResPath,skill,elemColor:elementData.elementColor}) %>
-        {{/each}}
-    </div>
-    <div class="hero-skills main">
-        {{each skills.slice(2,3) skill}}
-        <% include(pluginPath+'/resources/hero/hero-skill.html',{pluResPath,skill,elemColor:elementData.elementColor}) %>
-        {{/each}}
-    </div>
-    <div class="hero-skills main">
-        {{each skills.slice(3,4) skill}}
-        <% include(pluginPath+'/resources/hero/hero-skill.html',{pluResPath,skill,elemColor:elementData.elementColor}) %>
-        {{/each}}
-    </div>
-    <div class="hero-skills main">
-        {{each skills.slice(4) skill}}
-        <% include(pluginPath+'/resources/hero/hero-skill.html',{pluResPath,skill,elemColor:elementData.elementColor}) %>
-        {{/each}}
-    </div>
-    {{/if}}
-
-    {{ if type=='talent' && talents?.length }}
-    <div class="hero-talents main">
-        {{each talents talentLevel}}
-        <div class="hero-talent-level">{{ (n=>{let
-            r='',m=[["M",1e3],["CM",900],["D",500],["CD",400],["C",100],["XC",90],["L",50],["XL",40],["X",10],["IX",9],["V",5],["IV",4],["I",1]];for(let[c,v]of
-            m)while(n>=v)r+=c,n-=v;return r})(talentLevel.level) }}</div>
-        <div class="hero-talent-item">
-            {{each talentLevel.items talentItem}}
-            <% include(pluginPath+'/resources/hero/hero-talent.html',{pluResPath,...talentItem}) %>
+        <!-- 完整双元素徽章 + 职业定位胶囊（兼容无属性星临者） -->
+        <div class="ap-hd-badges">
+          {{if elements && elements.length}}
+            {{each elements el}}
+              {{if el.petElem && el.name !== '无'}}
+              <span class="ap-hd-elem-pill">
+                <img src="{{pluResPath}}/UI/{{el.petElem}}" alt="{{el.name}}" />
+                <span>{{el.name}}</span>
+              </span>
+              {{else if el.name === '无'}}
+              <span class="ap-hd-elem-pill is-neutral">
+                <i class="ap-neutral-star">✦</i>
+                <span>无属性</span>
+              </span>
+              {{/if}}
             {{/each}}
+          {{else if elementData?.petElem && element !== '无'}}
+            <span class="ap-hd-elem-pill">
+              <img src="{{pluResPath}}/UI/{{elementData.petElem}}" alt="{{element}}" />
+              <span>{{element}}</span>
+            </span>
+          {{/if}}
+
+          {{if professionData}}
+          <span class="ap-hd-prof-pill">
+            <i class="ap-hd-prof-icon"><img src="{{pluResPath}}/UI/{{professionData.icon[0]}}" alt="" /></i>
+            <span>{{profession}}</span>
+          </span>
+          {{/if}}
+        </div>
+      </div>
+
+      <!-- 六维档案星晶网格（防孤字换行） -->
+      <div class="ap-hd-meta-grid">
+        {{if element}}
+        <div class="ap-meta-cell"><span class="ap-mk">元素</span><span class="ap-mv">{{element}}</span></div>
+        {{/if}}
+        {{if profession}}
+        <div class="ap-meta-cell"><span class="ap-mk">职业</span><span class="ap-mv">{{profession}}</span></div>
+        {{/if}}
+        {{if group}}
+        <div class="ap-meta-cell"><span class="ap-mk">阵营</span><span class="ap-mv"><%= formattedGroup %></span></div>
+        {{/if}}
+        {{if race}}
+        <div class="ap-meta-cell"><span class="ap-mk">种族</span><span class="ap-mv">{{race}}</span></div>
+        {{/if}}
+        {{if birthday}}
+        <div class="ap-meta-cell"><span class="ap-mk">生日</span><span class="ap-mv">{{birthday}}</span></div>
+        {{/if}}
+        {{if weapon}}
+        <div class="ap-meta-cell"><span class="ap-mk">武器</span><span class="ap-mv">{{weapon}}</span></div>
+        {{/if}}
+      </div>
+
+      {{if desc}}
+      <div class="ap-hd-quote">
+        <span class="ap-quote-mark">“</span>
+        <span class="ap-quote-text">{{desc}}</span>
+      </div>
+      {{/if}}
+    </div>
+  </section>
+
+  <!-- 角色背景小传 -->
+  {{if intro && showIntro}}
+  <section class="ap-hero-panel ap-intro-panel">
+    <div class="ap-hpanel-head">
+      <span class="ap-hpanel-pillar"></span>
+      <span class="ap-hpanel-title">星临者小传</span>
+      <span class="ap-hpanel-sub">CHARACTER PROFILE</span>
+    </div>
+    <p class="ap-intro-text">{{intro}}</p>
+  </section>
+  {{/if}}
+
+  {{each type t}}
+    {{if t == 'nickname'}}
+    <section class="ap-hero-panel">
+      <div class="ap-hpanel-head">
+        <span class="ap-hpanel-pillar"></span>
+        <span class="ap-hpanel-title">角色昵称别名</span>
+      </div>
+      <div class="ap-nickname-body">
+        {{if nicknames?.length}}
+          {{nicknames.join(' 、 ')}}
+        {{else}}
+          当前角色暂无自定义别名，可发送 <mark>{{rulePrefix}}设置{{name}}别名</mark> 添加
+        {{/if}}
+      </div>
+    </section>
+    {{/if}}
+
+    {{if t == 'voice' && voices?.length}}
+    <section class="ap-hero-panel">
+      <div class="ap-hpanel-head">
+        <span class="ap-hpanel-pillar"></span>
+        <span class="ap-hpanel-title">角色语音档案</span>
+        <span class="ap-hpanel-sub">VOICE RECORDS</span>
+      </div>
+      <div class="ap-voice-list">
+        {{each voices item}}
+        <div class="ap-voice-item">
+          <div class="ap-voice-title">✦ {{item.name}}</div>
+          <div class="ap-voice-text">{{item.text}}</div>
         </div>
         {{/each}}
-    </div>
+      </div>
+    </section>
     {{/if}}
-    {{/each}}
+
+    {{if t == 'skill' && skills?.length}}
+    <section class="ap-skills-section">
+      <% for (let i = 0; i < skills.length; i++) { const skill = skills[i]; %>
+        <% include(pluginPath+'/resources/hero/hero-skill.html', { pluResPath, skill, elemColor: themeColor, skillIdx: i }) %>
+      <% } %>
+    </section>
+    {{/if}}
+
+    {{if t == 'talent' && talents?.length}}
+    <section class="ap-hero-panel">
+      <div class="ap-hpanel-head">
+        <span class="ap-hpanel-pillar is-gold"></span>
+        <span class="ap-hpanel-title">星赐共鸣</span>
+        <span class="ap-hpanel-sub">ASTRAL BESTOWAL</span>
+      </div>
+      <div class="ap-talents-wrap">
+        <% for (let i = 0; i < talents.length; i++) { const tl = talents[i]; %>
+        <div class="ap-talent-tier">
+          <div class="ap-talent-roman">星赐 <%= toRoman(tl.level) %></div>
+          <div class="ap-talent-grid">
+            <% for (let j = 0; j < tl.items.length; j++) { const ti = tl.items[j]; %>
+              <% include(pluginPath+'/resources/hero/hero-talent.html', { pluResPath, ...ti }) %>
+            <% } %>
+          </div>
+        </div>
+        <% } %>
+      </div>
+    </section>
+    {{/if}}
+  {{/each}}
 </div>
 {{/block}}
