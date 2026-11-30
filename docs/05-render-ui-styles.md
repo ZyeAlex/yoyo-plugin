@@ -90,6 +90,16 @@ git show 4a8c624:resources/hero/atlas.html > resources/hero/atlas.html
 
 ---
 
+### 2.5 全部角色列表（星临伙伴名册）
+
+- `resources/hero/list.html` 与 `list.css` 使用 830px 画板、六列角色卡片，将传入的全部角色按五星 / 四星分组展示，并给出各组与总收录数量。
+- 卡片展示半身肖像、双元素徽章、职业徽记与阵营名称；头像按 `avatarIcon`（或公测默认命名）→ `headIcon` → 默认图回退，阵营装饰缺失时隐藏。
+- 沿用 `apps/atlas.js` 传入的 `heros` 与已有排序，不读取账号持有角色数据，也不修改单角色详情页。
+- 图鉴列表缓存路径为 `data/cache/render/atlas/hero/list.jpg`；部署后刷新角色图鉴数据或清理该列表缓存再重新查看。
+- 验收覆盖全量角色、仅五星、仅四星、空列表、旧星级字段、缺失头像 / 元数据及长名称。
+
+---
+
 ## 3. 奇波图鉴 [`pet/atlas.html` + `atlas.css`]
 
 ### 3.1 特性条 `.pet-base-skills`
