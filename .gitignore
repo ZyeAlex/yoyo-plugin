@@ -25,8 +25,10 @@ pnpm-lock.yaml
 # 聊天插件入口（由 api/chat/plugin.js 同步）
 apps/chat.js
 
-# yoyo-gate：模板 build/.env + inner 可提交；产物勿提交
-gate/launcher/yoyo_gate_launcher.exe
+# yoyo-gate：stub/inner/模板可提交；注入后的产物与重建中间文件勿提交
+gate/launcher/yoyo-gate.ico
+gate/launcher/yoyo_gate_launcher.rc
+gate/launcher/yoyo_gate_launcher_res.o
 gate/yoyo-gate.exe
 gate/.pack-stamp
 yoyo-gate.exe

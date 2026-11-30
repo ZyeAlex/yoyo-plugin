@@ -21,7 +21,7 @@ export const Account = plugin({
 function formatAccountMessage(qq, info) {
   const uids = Array.isArray(info?.uids) ? info.uids : []
   if (!uids.length) {
-    return `QQ: ${qq}\n当前未绑定任何 UID。\n可发送 ~绑定UID <你的UID>，或发送 gacha.json 后回复 ~导入抽卡 自动绑定。`
+    return `QQ: ${qq}\n当前未绑定任何 UID。\n可发送 ~绑定UID <你的UID>，或发送 data.json 后回复 ~导入数据 自动绑定。`
   }
   const lines = uids.map((v, i) => `${info.active === i ? ' > ' : '   '}${i + 1}. ${v}`)
   return `QQ: ${qq}\n已绑定 UID：\n${lines.join('\n')}`
@@ -49,7 +49,7 @@ async function bind(e, op, uidOrIndex) {
     }
     await e.reply(formatAccountMessage(qq, info))
     await sendGachaHelp(e, {
-      preface: `UID 绑定成功！接下来按教程导出并导入抽卡记录~`,
+      preface: `UID 绑定成功！接下来按「导入数据帮助」采集账号数据~`,
     })
     return
   }

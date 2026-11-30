@@ -24,19 +24,23 @@ export const Gacha = plugin({
   priority: 100,
   rule: [
     {
+      reg: '^#((导入数据|导入)帮助|抽卡记录帮助|抽卡帮助|抽卡(教程|说明|指南))$',
+      fnc: showGachaHelp,
+    },
+    {
+      reg: '^#(更新)?面板$',
+      fnc: showPanelTodo,
+    },
+    {
       reg: '^#(角色)?抽卡(记录|分析|统计)$',
       fnc: showGachaRecord,
     },
     {
-      reg: '^#抽卡(帮助|教程|说明|指南)$',
-      fnc: showGachaHelp,
-    },
-    {
-      reg: '^#(导入|绑定|更新|上传)抽卡(记录|数据)?$',
+      reg: '^#(导入|绑定|更新|上传)(数据|抽卡)(记录)?$',
       fnc: importGachaRecord,
     },
     {
-      reg: '^#(下载|获取)(抽卡|导出)?(工具|程序|软件|exe)?$',
+      reg: '^#(下载|获取)(抽卡|导出|数据)?(工具|程序|软件|exe)?$',
       fnc: sendGachaTool,
     },
     {
@@ -218,20 +222,26 @@ async function showGachaHelp(e) {
   return sendGachaHelp(e)
 }
 
+async function showPanelTodo(e) {
+  const rulePrefix = getDisplayPrefix()
+  await e.reply(`「${rulePrefix}面板」还在开发中，敬请期待~`)
+  return true
+}
+
 async function showGachaRecord(e) {
   const rulePrefix = getDisplayPrefix()
   const uid = await user.getActiveUid(e.user_id)
 
   if (!uid) {
     return sendGachaHelp(e, {
-      preface: `你还没有绑定 UID 哦~ 先看导入教程，也可发送「${rulePrefix}绑定UID 你的UID」。`,
+      preface: `你还没有绑定 UID 哦~ 先看「${rulePrefix}导入数据帮助」，也可发送「${rulePrefix}绑定UID 你的UID」。`,
     })
   }
 
   const uidData = loadUidData(uid, setting.yunzaiPath)
   if (!uidData || !uidData.gacha?.length) {
     return sendGachaHelp(e, {
-      preface: `当前 UID ${uid} 还没有抽卡数据，按教程导出并「${rulePrefix}导入抽卡」即可。`,
+      preface: `当前 UID ${uid} 还没有数据，按「${rulePrefix}导入数据帮助」采集，或「${rulePrefix}导入数据」手动导入。`,
     })
   }
 
@@ -273,8 +283,8 @@ async function importGachaRecord(e) {
   if (!rawText) {
     await e.reply([
       '未检测到账号数据文件哦~',
-      `请先将导出的 yoyo-data JSON 发送到群里或私聊，再回复该文件发送「${rulePrefix}导入抽卡」。`,
-      `没有工具可先发「${rulePrefix}下载抽卡工具」。`,
+      `请先将导出的 yoyo-data JSON 发送到群里或私聊，再回复该文件发送「${rulePrefix}导入数据」。`,
+      `也可先发「${rulePrefix}导入数据帮助」获取采集工具。`,
     ].join('\n'))
     return true
   }
@@ -318,7 +328,7 @@ async function sendGachaTool(e) {
   await e.reply('正在准备导出工具（同步上传配置并打包）…')
   const filePath = await ensurePackedGachaTool()
   if (!filePath) {
-    await e.reply('打包失败：请确认 gate/ 下有 yoyo-gate-inner.exe、.env，且已安装 mingw。')
+    await e.reply('打包失败：请确认 gate/build 有 inner exe 与 .env，且 gate/launcher 有 yoyo_gate_launcher.exe。')
     return true
   }
 

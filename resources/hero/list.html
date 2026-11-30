@@ -18,7 +18,7 @@
     <div class="yo-catalog-card yo-catalog-card--hero rarity-{{hero.rarityClass||3}}">
         <div class="yo-catalog-media">
             <img src="{{pluResPath}}/UI/{{hero.headIcon}}"
-                onerror="this.onerror=null; this.src='{{pluResPath}}/common/hero/icon.png';this.style.width='85px';">
+                onerror="this.onerror=null;this.src='{{pluResPath}}/UI/{{hero.avatarIcon}}';this.onerror=function(){this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';this.style.width='85px';};">
         </div>
         {{if hero.professionData}}
         <img class="yo-catalog-career" src="{{pluResPath}}/UI/{{hero.professionData.icon[0]}}"

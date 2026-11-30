@@ -87,7 +87,8 @@ export function normalizeHero(params, smwMeta = {}) {
     birthday: params['生日'] || '',
     desc: stripHtml(params['描述'] || ''),
     intro: stripHtml(params['介绍'] || smwMeta.meta?.['介绍'] || ''),
-    headIcon: `tex_hero_head_big_${id}.png`,
+    // 与 BWIKI 首页角色导航一致：大头用 tex_icon_hero_l_*（tex_hero_head_big_* 在 Wiki 上基本不存在）
+    headIcon: `tex_icon_hero_l_${id}.png`,
     avatarIcon: `tex_icon_hero_m_${id}.png`,
     portraitIcon: `tex_icon_hero_get_${id}.png`,
     skills: parseSkills(params),

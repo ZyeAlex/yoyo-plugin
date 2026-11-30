@@ -1,5 +1,17 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const UI_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'resources', 'UI')
+
+function uiFileExists(name) {
+  if (!name) return false
+  try {
+    return fs.existsSync(path.join(UI_DIR, name))
+  } catch {
+    return false
+  }
+}
 
 /**
  * 角色 / 灵子卡池定义
@@ -324,12 +336,26 @@ function getPityTier(pity, poolMeta) {
   return 'bad'
 }
 
-function resolveHeroHeadIcon(itemId, heroMap) {
+/**
+ * 列表/抽卡缩略图：与 Wiki 首页一致，优先 tex_icon_hero_l_*。
+ * 回退 m / get；旧的 tex_hero_head_big_* 在 BWIKI 上基本不可用。
+ */
+export function resolveHeroHeadIcon(itemId, heroMap) {
   const idStr = String(itemId)
-  if (heroMap && heroMap[idStr]?.headIcon) {
-    return heroMap[idStr].headIcon
+  const hero = heroMap?.[idStr]
+  const candidates = [
+    hero?.headIcon,
+    `tex_icon_hero_l_${idStr}.png`,
+    hero?.avatarIcon,
+    `tex_icon_hero_m_${idStr}.png`,
+    hero?.portraitIcon,
+    `tex_icon_hero_get_${idStr}.png`,
+    `tex_hero_head_big_${idStr}.png`,
+  ]
+  for (const name of candidates) {
+    if (uiFileExists(name)) return name
   }
-  return `tex_hero_head_big_${idStr}.png`
+  return hero?.headIcon || `tex_icon_hero_l_${idStr}.png`
 }
 
 function resolveSpiritHeadIcon(itemId, spiritMap) {
@@ -669,16 +695,16 @@ export function buildUnboundTip({
   if (!hasUid) {
     return [
       '你尚未绑定 UID 或账号数据哦~',
-      `1. 发送「${rulePrefix}下载抽卡工具」让机器人发导出程序（推荐）`,
+      `1. 发送「${rulePrefix}导入数据帮助」获取采集工具（推荐）`,
       ...linkLines,
-      `2. 用工具导出 yoyo-data JSON，发到群/私聊后回复「${rulePrefix}导入抽卡」`,
+      `2. 或导出 yoyo-data JSON 后回复「${rulePrefix}导入数据」`,
       `也可以先「${rulePrefix}绑定UID 你的UID」再导入。`,
     ].join('\n')
   }
   return [
     `当前已绑定 UID：${uid}，但还没有检测到对应的抽卡记录哦~`,
-    `1. 发送「${rulePrefix}下载抽卡工具」获取导出程序`,
+    `1. 发送「${rulePrefix}导入数据帮助」获取采集工具`,
     ...linkLines,
-    `2. 导出 JSON 后回复「${rulePrefix}导入抽卡」即可查看分析图！`,
+    `2. 或导出 JSON 后回复「${rulePrefix}导入数据」，再发「${rulePrefix}抽卡记录」`,
   ].join('\n')
 }

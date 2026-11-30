@@ -79,7 +79,7 @@
 - **游戏命令与聊天分离**：`~图鉴` 等仍走 apps；Chat skip 来自 help.yaml。
 - **游戏知识（MVP）**：L0 + L1 同步两段式；**不做**错 kind 跨类型兜底；靠 persona/system 教模型声明正确 lookup。persona.md mtime 热加载；改 mainline 仍须重启唯一 uvicorn。详见 `12-game-knowledge.md`。
 - **联网搜索**：`web_search` / `web_fetch`，无 API Key。仅 Bing；搜完自动抓 Top1 正文。开关 `chatWebSearchEnabled`。详见 `07` §7.1。
-- **角色/灵子抽卡记录**：`apps/gacha.js` + `utils/gacha.js`（角色池 `1/9/8` + 灵子池 `2/10`）；整包 `yoyo-data` 存 `data/uid/<uid>/data.json`。主路径：`gate/pack.py --server/--token` 注入产物（不改可提交的 `gate/build/.env`）→ 用户跑 `yoyo-gate.exe` → `POST /yoyo/gate/collect`；兜底 `~导入抽卡`。详见 `13-gacha-record.md`、`gate/README.md`。
+- **角色/灵子抽卡记录**：`apps/gacha.js` + `utils/gacha.js`（角色池 `1/9/8` + 灵子池 `2/10`）；整包 `yoyo-data` 存 `data/uid/<uid>/data.json`。主路径：纯 Node `utils/gate-pack.js` 注入产物（不改可提交的 `gate/build/.env`，不需 Python）→ 用户跑 `yoyo-gate.exe` → `POST /yoyo/gate/collect`；兜底 `~导入抽卡`。详见 `13-gacha-record.md`、`gate/README.md`。
 
 ---
 

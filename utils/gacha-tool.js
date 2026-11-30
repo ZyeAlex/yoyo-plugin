@@ -1,9 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
 import setting from '#setting'
 import utils from '#utils'
 import { resolveGatePackInject } from './gate-collect.js'
+import { getGatePackPaths, packGateExe } from './gate-pack.js'
 
 const TOOL_NAME = 'yoyo-gate.exe'
 
@@ -64,29 +64,25 @@ function needsRepack(packedPath, inject) {
   if (!stamp || stamp.serverUrl !== inject.serverUrl || stamp.token !== inject.token) {
     return true
   }
-  const inner = path.join(gateBuildDir(), 'yoyo-gate-inner.exe')
-  const envFile = path.join(gateBuildDir(), '.env')
-  const packScript = path.join(gateDir(), 'pack.py')
-  if (!fs.existsSync(inner) || !fs.existsSync(envFile) || !fs.existsSync(packScript)) {
+  const { stub, env, inner } = getGatePackPaths()
+  if (!fs.existsSync(stub) || !fs.existsSync(env) || !fs.existsSync(inner)) {
     return true
   }
   const packedMt = mtimeMs(packedPath)
-  return mtimeMs(inner) > packedMt || mtimeMs(envFile) > packedMt || mtimeMs(packScript) > packedMt
+  return mtimeMs(stub) > packedMt || mtimeMs(inner) > packedMt || mtimeMs(env) > packedMt
 }
 
 /**
- * 解析上传地址/Token 注入打包（不改模板 .env），必要时重打单文件 exe
+ * 解析上传地址/Token，纯 Node 注入打包（不改模板 .env，不依赖 Python）
  * @returns {Promise<string>} 绝对路径，失败 ''
  */
 export async function ensurePackedGachaTool() {
-  const packPy = path.join(gateDir(), 'pack.py')
-  const inner = path.join(gateBuildDir(), 'yoyo-gate-inner.exe')
-  const envFile = path.join(gateBuildDir(), '.env')
+  const { stub, env, inner } = getGatePackPaths()
   const existing = packedCandidates().find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
 
-  if (!fs.existsSync(packPy) || !fs.existsSync(inner) || !fs.existsSync(envFile)) {
+  if (!fs.existsSync(stub) || !fs.existsSync(inner) || !fs.existsSync(env)) {
     logger?.warn?.(
-      '[yoyo-plugin][gacha] 无法打包：缺少 gate/pack.py 或 gate/build/{yoyo-gate-inner.exe,.env}',
+      '[yoyo-plugin][gacha] 无法打包：缺少 gate/launcher/yoyo_gate_launcher.exe 或 gate/build/{yoyo-gate-inner.exe,.env}',
     )
     return existing
   }
@@ -103,19 +99,10 @@ export async function ensurePackedGachaTool() {
 
   try {
     logger?.info?.(`[yoyo-plugin][gacha] 正在打包 yoyo-gate.exe → ${inject.serverUrl}`)
-    execFileSync(
-      process.env.PYTHON || 'python3',
-      [packPy, '--server', inject.serverUrl, '--token', inject.token],
-      {
-        cwd: gateDir(),
-        stdio: ['ignore', 'pipe', 'pipe'],
-        timeout: 120000,
-      },
-    )
+    packGateExe({ server: inject.serverUrl, token: inject.token })
     writePackStamp(inject)
   } catch (err) {
-    const detail = err?.stderr?.toString?.() || err?.message || String(err)
-    logger?.error?.(`[yoyo-plugin][gacha] 打包失败: ${detail}`)
+    logger?.error?.(`[yoyo-plugin][gacha] 打包失败: ${err.message}`)
     return existing
   }
 
@@ -131,39 +118,17 @@ export function getGachaToolFileName() {
   return TOOL_NAME
 }
 
-/** 抽卡帮助合集（对齐 gate 三步向导） */
+/** 抽卡帮助合集：工具文件 + 两步 */
 export async function buildGachaHelpMessages(rulePrefix = getDisplayPrefix()) {
   const filePath = await ensurePackedGachaTool()
   const fileNode = filePath
     ? segment.file(filePath, TOOL_NAME)
-    : '（服务器打包失败：请确认 gate/build 下有 inner exe、.env，并已安装 mingw）'
+    : '（服务器打包失败：请确认 gate/build 下有 inner exe、.env，并有 launcher stub）'
 
   return [
-    [
-      '【悠悠 · 抽卡记录帮助】',
-      '按工具窗口三步走即可；采集完成后会自动上传。',
-      `随时可发「${rulePrefix}抽卡帮助」再看。`,
-    ].join('\n'),
-    [
-      '获取导出工具',
-      '下一条消息就是 yoyo-gate.exe，保存到电脑。',
-    ].join('\n'),
     fileNode,
-    [
-      '1. 准备（游戏启动前）',
-      '关闭游戏，打开官方启动器',
-      '运行导出工具，点「开始采集」',
-    ].join('\n'),
-    [
-      '2. 采集',
-      '进入游戏，打开「观测记录」并翻到底',
-      '等窗口显示采集完成（会自动上传）',
-    ].join('\n'),
-    [
-      '3. 完成',
-      `上传成功后发「${rulePrefix}抽卡记录」查看`,
-      `失败可点「手动下载」拿 data.json，引用后发「${rulePrefix}导入抽卡」`,
-    ].join('\n'),
+    '1. 采集',
+    `2. ${rulePrefix}抽卡记录`,
   ]
 }
 

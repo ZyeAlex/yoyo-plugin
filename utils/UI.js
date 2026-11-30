@@ -52,8 +52,11 @@ export default function () {
 
     const collectSources = () => {
         const heroPortraits = {}
+        const heroHeads = {}
         Object.entries(this.heros || {}).forEach(([id, hero]) => {
             heroPortraits[id] = hero.portraitIcon || `tex_icon_hero_get_${id}.png`
+            // 与首页角色导航一致的大头
+            heroHeads[id] = hero.headIcon || `tex_icon_hero_l_${id}.png`
         })
         return {
             helpGroup,
@@ -62,6 +65,7 @@ export default function () {
             profession: this.profession,
             heros: this.heros,
             heroPortraits,
+            heroHeads,
             pets: this.pets,
             spirits: this.spirits,
             items: this.items,

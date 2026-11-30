@@ -49,7 +49,7 @@
 | mask | 右侧 **10%** 透明渐变 `linear-gradient(to right, #000 90%, transparent)` |
 | `.hero-portrait-img` | `height: 100%`，`width: auto`，`object-position: right bottom` |
 
-图片：`portraitIcon`（`tex_icon_hero_get_{id}.png`），失败回退 `headIcon`（**不用**小 `avatarIcon`）。
+图片：详情用 `portraitIcon`（`tex_icon_hero_get_{id}.png`）；列表/抽卡大头用 `headIcon`（`tex_icon_hero_l_{id}.png`，与 BWIKI 首页一致）。失败可回退 `avatarIcon`（`tex_icon_hero_m_*`）。
 
 ### 2.3 文件与校验
 

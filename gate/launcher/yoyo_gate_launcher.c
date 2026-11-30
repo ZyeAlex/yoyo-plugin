@@ -1,20 +1,46 @@
 /*
  * yoyo-gate SFX launcher (Windows)
- * Layout of final yoyo-gate.exe:
- *   [launcher PE][MAGIC 16B][u32 env_len LE][env bytes][u32 exe_len LE][exe bytes]
+ *
+ * Layout:
+ *   [launcher PE][u32 env_len LE][env][u32 exe_len LE][exe][MAGIC 16B][u32 pe_size LE]
+ *
+ * pe_size = launcher PE 大小。从文件末尾读 footer，不在镜像内搜索 MAGIC。
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define MAGIC "YOYOGATEPACK001"
 #define MAGIC_LEN 16
+#define FOOTER_LEN (MAGIC_LEN + 4)
 
-static int die(const char *msg) {
-  MessageBoxA(NULL, msg, "yoyo-gate", MB_OK | MB_ICONERROR);
+static int die(const wchar_t *msg) {
+  MessageBoxW(NULL, msg, L"yoyo-gate", MB_OK | MB_ICONERROR);
   return 1;
+}
+
+static void fill_magic(BYTE out[MAGIC_LEN]) {
+  /* 16 字节标记；逐字节写入，避免编译进可被误匹配的长字面量（与 pack.py 一致） */
+  out[0] = 'Y';
+  out[1] = 'O';
+  out[2] = 'Y';
+  out[3] = 'O';
+  out[4] = 'G';
+  out[5] = 'A';
+  out[6] = 'T';
+  out[7] = 'E';
+  out[8] = 'P';
+  out[9] = 'A';
+  out[10] = 'C';
+  out[11] = 'K';
+  out[12] = '0';
+  out[13] = '0';
+  out[14] = '1';
+  out[15] = 0x01;
+}
+
+static DWORD read_u32_le(const BYTE *p) {
+  return (DWORD)p[0] | ((DWORD)p[1] << 8) | ((DWORD)p[2] << 16) | ((DWORD)p[3] << 24);
 }
 
 static int read_self(BYTE **out, DWORD *out_len) {
@@ -23,22 +49,25 @@ static int read_self(BYTE **out, DWORD *out_len) {
   HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
   if (h == INVALID_HANDLE_VALUE) return 0;
   DWORD size = GetFileSize(h, NULL);
-  if (size == INVALID_FILE_SIZE || size < 64) { CloseHandle(h); return 0; }
-  BYTE *buf = (BYTE *)malloc(size);
-  if (!buf) { CloseHandle(h); return 0; }
-  DWORD read = 0;
-  if (!ReadFile(h, buf, size, &read, NULL) || read != size) { free(buf); CloseHandle(h); return 0; }
-  CloseHandle(h);
-  *out = buf; *out_len = size; return 1;
-}
-
-static int find_magic(const BYTE *buf, DWORD len, DWORD *pos) {
-  if (len < MAGIC_LEN + 8) return 0;
-  for (DWORD i = len - MAGIC_LEN;; i--) {
-    if (memcmp(buf + i, MAGIC, MAGIC_LEN) == 0) { *pos = i; return 1; }
-    if (i == 0) break;
+  if (size == INVALID_FILE_SIZE || size < 64) {
+    CloseHandle(h);
+    return 0;
   }
-  return 0;
+  BYTE *buf = (BYTE *)malloc(size);
+  if (!buf) {
+    CloseHandle(h);
+    return 0;
+  }
+  DWORD nread = 0;
+  if (!ReadFile(h, buf, size, &nread, NULL) || nread != size) {
+    free(buf);
+    CloseHandle(h);
+    return 0;
+  }
+  CloseHandle(h);
+  *out = buf;
+  *out_len = size;
+  return 1;
 }
 
 static int write_file(const wchar_t *path, const BYTE *data, DWORD len) {
@@ -56,45 +85,89 @@ static int ensure_dir(const wchar_t *dir) {
 }
 
 int WINAPI WinMain(HINSTANCE hi, HINSTANCE hp, LPSTR cmd, int show) {
-  (void)hi; (void)hp; (void)cmd; (void)show;
-  BYTE *self = NULL; DWORD self_len = 0;
-  if (!read_self(&self, &self_len)) return die("无法读取自身文件");
-  DWORD magic_pos = 0;
-  if (!find_magic(self, self_len, &magic_pos)) { free(self); return die("未找到内嵌 payload（请使用 pack 脚本生成的 yoyo-gate.exe）"); }
-  DWORD p = magic_pos + MAGIC_LEN;
-  if (p + 4 > self_len) { free(self); return die("payload 损坏：env 长度"); }
-  DWORD env_len = (DWORD)self[p] | ((DWORD)self[p + 1] << 8) | ((DWORD)self[p + 2] << 16) | ((DWORD)self[p + 3] << 24);
+  (void)hi;
+  (void)hp;
+  (void)cmd;
+  (void)show;
+
+  BYTE magic[MAGIC_LEN];
+  fill_magic(magic);
+
+  BYTE *self = NULL;
+  DWORD self_len = 0;
+  if (!read_self(&self, &self_len)) return die(L"无法读取自身文件");
+  if (self_len < FOOTER_LEN + 8) {
+    free(self);
+    return die(L"文件过小，不是打包后的 yoyo-gate.exe");
+  }
+
+  const BYTE *footer_magic = self + self_len - FOOTER_LEN;
+  DWORD pe_size = read_u32_le(self + self_len - 4);
+  if (memcmp(footer_magic, magic, MAGIC_LEN) != 0) {
+    free(self);
+    return die(L"未找到打包标记（请使用 pack.py 生成的 yoyo-gate.exe）");
+  }
+  if (pe_size < 64 || pe_size >= self_len - FOOTER_LEN) {
+    free(self);
+    return die(L"打包标记损坏：pe_size");
+  }
+
+  DWORD p = pe_size;
+  if (p + 4 > self_len - FOOTER_LEN) {
+    free(self);
+    return die(L"payload 损坏：env 长度");
+  }
+  DWORD env_len = read_u32_le(self + p);
   p += 4;
-  if (p + env_len + 4 > self_len) { free(self); return die("payload 损坏：env 数据"); }
-  const BYTE *env_data = self + p; p += env_len;
-  DWORD exe_len = (DWORD)self[p] | ((DWORD)self[p + 1] << 8) | ((DWORD)self[p + 2] << 16) | ((DWORD)self[p + 3] << 24);
+  if (env_len > self_len || p + env_len + 4 > self_len - FOOTER_LEN) {
+    free(self);
+    return die(L"payload 损坏：env 数据");
+  }
+  const BYTE *env_data = self + p;
+  p += env_len;
+  DWORD exe_len = read_u32_le(self + p);
   p += 4;
-  if (p + exe_len > self_len) { free(self); return die("payload 损坏：exe 数据"); }
+  if (exe_len > self_len || p + exe_len != self_len - FOOTER_LEN) {
+    free(self);
+    return die(L"payload 损坏：exe 数据");
+  }
   const BYTE *exe_data = self + p;
 
   wchar_t temp[MAX_PATH];
-  if (!GetTempPathW(MAX_PATH, temp)) { free(self); return die("无法获取临时目录"); }
+  if (!GetTempPathW(MAX_PATH, temp)) {
+    free(self);
+    return die(L"无法获取临时目录");
+  }
   wchar_t dir[MAX_PATH];
-  _snwprintf(dir, MAX_PATH, L"%syoyo-gate-run", temp);
-  if (!ensure_dir(dir)) { free(self); return die("无法创建运行目录"); }
+  wsprintfW(dir, L"%syoyo-gate-run", temp);
+  if (!ensure_dir(dir)) {
+    free(self);
+    return die(L"无法创建运行目录");
+  }
 
   wchar_t env_path[MAX_PATH], exe_path[MAX_PATH];
-  _snwprintf(env_path, MAX_PATH, L"%s\\.env", dir);
-  _snwprintf(exe_path, MAX_PATH, L"%s\\yoyo-gate-inner.exe", dir);
+  wsprintfW(env_path, L"%s\\.env", dir);
+  wsprintfW(exe_path, L"%s\\yoyo-gate-inner.exe", dir);
   if (!write_file(env_path, env_data, env_len) || !write_file(exe_path, exe_data, exe_len)) {
-    free(self); return die("写出内嵌文件失败");
+    free(self);
+    return die(L"写出内嵌文件失败");
   }
   free(self);
 
-  STARTUPINFOW si; PROCESS_INFORMATION pi;
-  ZeroMemory(&si, sizeof(si)); si.cb = sizeof(si); ZeroMemory(&pi, sizeof(pi));
+  STARTUPINFOW si;
+  PROCESS_INFORMATION pi;
+  ZeroMemory(&si, sizeof(si));
+  si.cb = sizeof(si);
+  ZeroMemory(&pi, sizeof(pi));
   wchar_t cmd_line[MAX_PATH + 32];
-  _snwprintf(cmd_line, MAX_PATH + 32, L"\"%s\"", exe_path);
+  wsprintfW(cmd_line, L"\"%s\"", exe_path);
   if (!CreateProcessW(exe_path, cmd_line, NULL, NULL, FALSE, 0, NULL, dir, &si, &pi)) {
-    return die("启动 yoyo-gate-inner.exe 失败");
+    return die(L"启动 yoyo-gate-inner.exe 失败");
   }
   WaitForSingleObject(pi.hProcess, INFINITE);
-  DWORD code = 0; GetExitCodeProcess(pi.hProcess, &code);
-  CloseHandle(pi.hProcess); CloseHandle(pi.hThread);
+  DWORD code = 0;
+  GetExitCodeProcess(pi.hProcess, &code);
+  CloseHandle(pi.hProcess);
+  CloseHandle(pi.hThread);
   return (int)code;
 }
