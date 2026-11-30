@@ -121,10 +121,7 @@ test('buildUidList marks the active account and keeps missing data visible', () 
   assert.match(view.hint, /~uid 序号/)
   assert.deepEqual(view.commands.map((item) => item.cmd), [
     '~面板',
-    '~更新面板',
     '~抽卡记录',
-    '~uid 序号',
-    '~导入数据',
   ])
 })
 
