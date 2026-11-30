@@ -6,6 +6,7 @@ import crypto from 'node:crypto'
 import setting from '#setting'
 import { resolvePanelBaseUrls } from '../utils/panel/panel-url.js'
 import { parseYoyoData, saveUidData } from '../utils/gacha/analyze.js'
+import { clearPanelCache } from '../utils/renderCache.js'
 
 export const GATE_COLLECT_PATH = '/yoyo/gate/collect'
 
@@ -101,6 +102,7 @@ export async function handleGateCollect(req, res) {
 
     const parsed = parseYoyoData(body)
     const saved = saveUidData(parsed.uid, parsed, setting.yunzaiPath)
+    clearPanelCache(String(parsed.uid))
     const qq = String(req.query?.qq || body?.qq || '').trim()
     let boundQq = ''
     if (/^\d{5,15}$/.test(qq)) {

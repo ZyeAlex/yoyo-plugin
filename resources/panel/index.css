@@ -1,0 +1,258 @@
+/* 星临者名册：沿用抽卡手札画板，只补角色档案自己的信息层 */
+
+.ap-uid-page .ap-telemetry-main {
+  gap: 4px;
+}
+
+.ap-uid-page .ap-stat-val {
+  font-size: 34px;
+}
+
+.ap-uid-page .ap-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px 10px;
+  width: 100%;
+  align-items: start;
+}
+
+.ap-uid-page .ap-char-card,
+.ap-uid-page .ap-char-frame {
+  width: 100%;
+}
+
+.ap-uid-page .ap-char-frame {
+  height: auto;
+  overflow: hidden;
+}
+
+/* 与角色图鉴同一张方头像。视窗少掉不显示的星级条（14px），人物缩放不变 */
+.ap-uid-page .ap-uid-art {
+  position: relative;
+  width: 100%;
+  height: calc(122px - 14px);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: 15px 15px 0 0;
+}
+
+.ap-uid-page .ap-char-card.is-limited .ap-uid-art {
+  background: radial-gradient(circle at 50% 34%, #ffffff 0%, #fff6db 62%, #fde49e 100%);
+}
+
+.ap-uid-page .ap-char-card:not(.is-limited) .ap-uid-art {
+  background: radial-gradient(circle at 50% 34%, #ffffff 0%, #f3efff 62%, #ddd6fe 100%);
+}
+
+.ap-uid-page .ap-uid-portrait {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 108%;
+  height: calc(122px * 1.08);
+  margin-top: calc(122px - 122px * 1.08);
+  object-fit: cover;
+  object-position: center 14%;
+  display: block;
+}
+
+.ap-uid-page .ap-char-namebar {
+  position: relative;
+}
+
+.ap-uid-elem {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(15, 37, 71, 0.45));
+}
+
+.ap-uid-lv::before {
+  content: "Lv";
+  margin-right: 1px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.ap-uid-weapon {
+  margin-top: 5px;
+  padding: 0 2px;
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ap-ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ap-uid-weapon.is-empty {
+  color: var(--ap-ink-muted);
+  font-weight: 500;
+}
+
+.ap-uid-page .ap-char-card.is-limited .ap-uid-weapon {
+  color: #9a6708;
+}
+
+.ap-uid-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ap-uid-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(96, 145, 218, 0.28);
+  box-shadow: 0 6px 14px rgba(20, 52, 102, 0.06);
+}
+
+.ap-uid-row.is-active {
+  border-color: rgba(229, 162, 41, 0.8);
+  background: linear-gradient(90deg, #fff8e6 0%, #ffffff 72%);
+}
+
+.ap-uid-index {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: number01, text01, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ap-navy-mid);
+  background: #e7f0ff;
+}
+
+.ap-uid-row.is-active .ap-uid-index {
+  color: #fff;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.ap-uid-avatar {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #dbeafe 72%, #bfdbfe 100%);
+  border: 1.5px solid rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
+  font-size: 20px;
+}
+
+.ap-uid-row.is-active .ap-uid-avatar {
+  border-color: rgba(229, 162, 41, 0.78);
+  background: radial-gradient(circle at 50% 28%, #ffffff 0%, #fef3c7 68%, #fde68a 100%);
+}
+
+.ap-uid-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+}
+
+.ap-uid-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ap-uid-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ap-ink);
+  line-height: 1.2;
+}
+
+.ap-uid-id {
+  margin-top: 2px;
+  font-family: number01, text01, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ap-azur-primary);
+}
+
+.ap-uid-meta {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ap-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ap-uid-tag {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #9a6708;
+  background: #fef3c7;
+  border: 1px solid rgba(229, 162, 41, 0.45);
+}
+
+.ap-uid-page .ap-cmd-panel {
+  flex-shrink: 0;
+  align-self: center;
+  background: rgba(9, 24, 50, 0.62);
+  border: 1px solid rgba(147, 197, 253, 0.3);
+  border-radius: 15px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 248px;
+}
+
+.ap-uid-page .ap-cmd-head {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #93c5fd;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.ap-uid-page .ap-cmd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.ap-uid-page .ap-cmd-desc {
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.ap-uid-page .ap-cmd-code {
+  font-family: text01, "Noto Sans CJK SC", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fef3c7;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  padding: 1.5px 8px;
+  border-radius: 6px;
+}

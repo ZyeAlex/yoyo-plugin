@@ -1,0 +1,127 @@
+{{extend layout}}
+
+{{block 'css'}}
+<link rel="stylesheet" type="text/css" href="{{pluResPath}}/gacha/index.css" />
+<link rel="stylesheet" type="text/css" href="{{pluResPath}}/panel/index.css" />
+{{/block}}
+
+{{block 'main'}}
+<div class="ap-gacha-page ap-uid-page">
+  <div class="ap-sky-decor" aria-hidden="true">
+    <img class="ap-mandala-watermark" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+    <svg class="ap-celestial-rings" viewBox="0 0 830 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="640" cy="140" rx="340" ry="155" transform="rotate(-14 640 140)" stroke="url(#apRingBlue)" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.55" />
+      <ellipse cx="640" cy="140" rx="292" ry="126" transform="rotate(-14 640 140)" stroke="url(#apRingGold)" stroke-width="1.2" opacity="0.5" />
+      <circle cx="135" cy="95" r="190" stroke="url(#apRingBlue)" stroke-width="1" opacity="0.28" />
+      <defs>
+        <linearGradient id="apRingBlue" x1="0" y1="0" x2="830" y2="320" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.05" />
+          <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#6366F1" stop-opacity="0.1" />
+        </linearGradient>
+        <linearGradient id="apRingGold" x1="260" y1="0" x2="800" y2="300" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.08" />
+          <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <header class="ap-masthead">
+    <div class="ap-brand-group">
+      <img class="ap-game-logo" src="{{pluResPath}}/common/theme/logo_c.png" alt="蓝色星原：旅谣" />
+      <div class="ap-brand-divider"></div>
+      <div class="ap-brand-titles">
+        <div class="ap-doc-badge">
+          <span class="ap-four-star">✦</span>
+          <span>绑定账号</span>
+        </div>
+        <span class="ap-doc-sub">普罗米利亚 · UID 名册</span>
+      </div>
+    </div>
+    <div class="ap-user-card">
+      <div class="ap-user-top">
+        <span class="ap-nickname">QQ {{qq}}</span>
+      </div>
+      <div class="ap-user-sub">
+        <span>已绑定 {{count}} 个 UID</span>
+        {{if current}}
+        <span class="ap-dot-sep">·</span>
+        <span class="ap-updated">当前序号 {{current.index}}</span>
+        {{/if}}
+      </div>
+    </div>
+  </header>
+
+  <section class="ap-overview-shell">
+    <div class="ap-hero-viewport">
+      <img class="ap-viewport-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+      <img class="ap-viewport-runes" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_zuoxia_14.png" alt="" />
+      <img class="ap-viewport-dust" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_light_lingzi_gold_05.png" alt="" />
+      <span class="ap-corner ap-corner-tl"></span>
+      <span class="ap-corner ap-corner-tr"></span>
+      <span class="ap-corner ap-corner-bl"></span>
+      <span class="ap-corner ap-corner-br"></span>
+
+      <div class="ap-hero-left">
+        <div class="ap-eyebrow">
+          <span class="ap-eyebrow-diamond">❖</span>
+          <span>CURRENT TRAVELER · 当前账号</span>
+        </div>
+        <h1 class="ap-luck-title">{{pageTitle}}</h1>
+        <p class="ap-luck-sub">{{pageSubtitle}}</p>
+        <div class="ap-highlight-prism">
+          <img class="ap-gem-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_role4.png" alt="" />
+          <span class="ap-highlight-text">{{highlightText}}</span>
+        </div>
+      </div>
+
+      <div class="ap-cmd-panel">
+        <div class="ap-cmd-head">✦ 当前账号指令</div>
+        {{each commands item}}
+        <div class="ap-cmd-row">
+          <span class="ap-cmd-desc">{{item.label}}</span>
+          <code class="ap-cmd-code">{{item.cmd}}</code>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="ap-overview-body">
+      <div class="ap-uid-list">
+        {{each accounts item}}
+        <article class="ap-uid-row {{if item.active}}is-active{{/if}}">
+          <div class="ap-uid-index">{{item.index}}</div>
+          <div class="ap-uid-avatar">
+            {{if item.headIcon}}
+            <img src="{{pluResPath}}/UI/{{item.headIcon}}" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" alt="" />
+            {{else}}
+            <span>✦</span>
+            {{/if}}
+          </div>
+          <div class="ap-uid-main">
+            <div class="ap-uid-name">{{item.nickname}}</div>
+            <div class="ap-uid-id">UID {{item.uid}}</div>
+            <div class="ap-uid-meta">
+              {{if item.hasData}}
+              Lv.{{item.level}} · {{item.characterCount}} 位角色 · 五星 {{item.fiveStarCount}}
+              {{if item.updatedAt}} · {{item.updatedAt}}{{/if}}
+              {{else}}
+              还没有游戏数据
+              {{/if}}
+            </div>
+          </div>
+          {{if item.active}}<span class="ap-uid-tag">当前</span>{{/if}}
+        </article>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+
+  <footer class="ap-legend-bar">
+    <span class="ap-legend-item"><i class="ap-legend-gem tier-good"></i>金框是当前 UID</span>
+    <span class="ap-legend-rule">· {{hint}}</span>
+  </footer>
+</div>
+{{/block}}

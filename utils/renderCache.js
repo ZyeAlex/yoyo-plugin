@@ -129,11 +129,10 @@ export function clearRenderCache(type) {
 }
 
 /**
- * 预留：用户更新角色面板时清除对应缓存（暂未接入业务）
+ * 清除角色面板渲染缓存。`~更新面板` 与采集上传都会按 uid 调用。
  * @param {string} [uid]
  */
 export function clearPanelCache(uid) {
-  // TODO: 角色面板实现后，在 #更新面板 时按 uid 清除 panel 缓存
   const panelDir = scopeDir(CACHE_SCOPE.PANEL)
   if (!uid) {
     if (fs.existsSync(panelDir)) fs.rmSync(panelDir, { recursive: true, force: true })

@@ -1,0 +1,208 @@
+{{extend layout}}
+
+{{block 'css'}}
+<link rel="stylesheet" type="text/css" href="{{pluResPath}}/gacha/index.css" />
+<link rel="stylesheet" type="text/css" href="{{pluResPath}}/panel/index.css" />
+{{/block}}
+
+{{block 'main'}}
+<div class="ap-gacha-page ap-uid-page">
+  <div class="ap-sky-decor" aria-hidden="true">
+    <img class="ap-mandala-watermark" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+    <svg class="ap-celestial-rings" viewBox="0 0 830 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="640" cy="140" rx="340" ry="155" transform="rotate(-14 640 140)" stroke="url(#apRingBlue)" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.55" />
+      <ellipse cx="640" cy="140" rx="292" ry="126" transform="rotate(-14 640 140)" stroke="url(#apRingGold)" stroke-width="1.2" opacity="0.5" />
+      <circle cx="135" cy="95" r="190" stroke="url(#apRingBlue)" stroke-width="1" opacity="0.28" />
+      <path d="M48 410 Q 415 345 782 420" stroke="url(#apRingGold)" stroke-width="1" stroke-dasharray="3 7" opacity="0.35" />
+      <defs>
+        <linearGradient id="apRingBlue" x1="0" y1="0" x2="830" y2="320" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.05" />
+          <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#6366F1" stop-opacity="0.1" />
+        </linearGradient>
+        <linearGradient id="apRingGold" x1="260" y1="0" x2="800" y2="300" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.08" />
+          <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.65" />
+          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <header class="ap-masthead">
+    <div class="ap-brand-group">
+      <img class="ap-game-logo" src="{{pluResPath}}/common/theme/logo_c.png" alt="蓝色星原：旅谣" />
+      <div class="ap-brand-divider"></div>
+      <div class="ap-brand-titles">
+        <div class="ap-doc-badge">
+          <span class="ap-four-star">✦</span>
+          <span>星临者名册</span>
+        </div>
+        <span class="ap-doc-sub">普罗米利亚 · 角色档案</span>
+      </div>
+    </div>
+
+    <div class="ap-user-card">
+      <div class="ap-user-top">
+        {{if nickname}}<span class="ap-nickname">{{nickname}}</span>{{/if}}
+        <span class="ap-uid">UID {{uid}}</span>
+      </div>
+      <div class="ap-user-sub">
+        <span>冒险等级 Lv.{{level}}</span>
+        {{if updatedAt}}
+        <span class="ap-dot-sep">·</span>
+        <span class="ap-updated">{{updatedAt}}</span>
+        {{/if}}
+      </div>
+    </div>
+  </header>
+
+  <section class="ap-overview-shell">
+    <div class="ap-hero-viewport">
+      <img class="ap-viewport-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+      <img class="ap-viewport-runes" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_zuoxia_14.png" alt="" />
+      <img class="ap-viewport-dust" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_light_lingzi_gold_05.png" alt="" />
+      <span class="ap-corner ap-corner-tl"></span>
+      <span class="ap-corner ap-corner-tr"></span>
+      <span class="ap-corner ap-corner-bl"></span>
+      <span class="ap-corner ap-corner-br"></span>
+
+      <div class="ap-hero-left">
+        <div class="ap-eyebrow">
+          <span class="ap-eyebrow-diamond">❖</span>
+          <span>PROMILIA TRAVELER DOSSIER · 星临者档案</span>
+        </div>
+        <h1 class="ap-luck-title">{{pageTitle}}</h1>
+        <p class="ap-luck-sub">{{pageSubtitle}}</p>
+        <div class="ap-highlight-prism">
+          <img class="ap-gem-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_role4.png" alt="" />
+          <span class="ap-highlight-text">{{highlightText}}</span>
+        </div>
+        {{if hasCharacters}}
+        <div class="ap-badges">
+          <span class="ap-badge ap-badge-gold"><i class="ap-badge-star">✦</i>五星 {{fiveStarCount}}</span>
+          <span class="ap-badge ap-badge-cyan"><i class="ap-badge-star">✦</i>角色 {{characterCount}}</span>
+        </div>
+        {{/if}}
+      </div>
+
+      <div class="ap-hero-stage">
+        <div class="ap-astrolabe-wrap {{if !featured}}is-empty{{/if}}">
+          <svg class="ap-astrolabe-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="92" stroke="rgba(186, 230, 253, 0.35)" stroke-width="1" stroke-dasharray="4 5" />
+            <circle cx="100" cy="100" r="82" stroke="url(#stageGold)" stroke-width="1.8" />
+            <ellipse cx="100" cy="100" rx="96" ry="38" transform="rotate(-24 100 100)" stroke="url(#stageCyan)" stroke-width="1.3" opacity="0.82" />
+            <path d="M100 2 L103 14 L100 20 L97 14 Z" fill="#FDE68A" />
+            <path d="M100 180 L103 186 L100 198 L97 186 Z" fill="#BAE6FD" />
+            <path d="M2 100 L14 97 L20 100 L14 103 Z" fill="#BAE6FD" />
+            <path d="M180 100 L186 97 L198 100 L186 103 Z" fill="#FDE68A" />
+            <defs>
+              <linearGradient id="stageGold" x1="20" y1="15" x2="180" y2="185" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFF7D6" />
+                <stop offset="50%" stop-color="#F5BD41" />
+                <stop offset="100%" stop-color="#7DD3FC" />
+              </linearGradient>
+              <linearGradient id="stageCyan" x1="0" y1="60" x2="200" y2="140" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.2" />
+                <stop offset="50%" stop-color="#E0F2FE" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.3" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ap-stage-disc">
+            {{if featured}}
+            <img
+              class="ap-stage-portrait"
+              src="{{pluResPath}}/UI/{{featured.headIcon}}"
+              onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';"
+              alt="{{featured.name}}"
+            />
+            {{else}}
+            <div class="ap-stage-empty-q">✦</div>
+            {{/if}}
+          </div>
+          {{if featured}}
+          <div class="ap-stage-stars">
+            <img src="{{pluResPath}}/common/rarity/rarity-{{featured.rarityIndex}}.png" alt="{{featured.stars}}星" />
+          </div>
+          {{/if}}
+        </div>
+        <div class="ap-latest-plaque">
+          {{if featured}}
+          <span class="ap-plaque-tag">当前培养</span>
+          <span class="ap-plaque-name">Lv.{{featured.level}}</span>
+          {{else}}
+          <span class="ap-plaque-tag">等待启程</span>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+
+    <div class="ap-overview-body">
+      <div class="ap-telemetry-main">
+        <div class="ap-stat-cell">
+          <div class="ap-stat-val">{{level}}<small>级</small></div>
+          <div class="ap-stat-label">冒险等级</div>
+        </div>
+        <div class="ap-stat-cell">
+          <div class="ap-stat-val is-azur">{{characterCount}}<small>位</small></div>
+          <div class="ap-stat-label">收录角色</div>
+        </div>
+        <div class="ap-stat-cell">
+          <div class="ap-stat-val is-gold">{{fiveStarCount}}<small>位</small></div>
+          <div class="ap-stat-label">五星角色</div>
+        </div>
+        <div class="ap-stat-cell">
+          <div class="ap-stat-val">{{avgLevel}}<small>级</small></div>
+          <div class="ap-stat-label">平均等级</div>
+        </div>
+      </div>
+
+      <div class="ap-gallery-box">
+        <div class="ap-gallery-head">
+          <div class="ap-gallery-title-wrap">
+            <span class="ap-icon-badge"><img class="ap-section-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_role4.png" alt="" /></span>
+            <span class="ap-gallery-title">角色名册</span>
+          </div>
+          <span class="ap-gallery-count">
+            五星 <b class="is-gold">{{fiveStarCount}}</b> · 四星 <b class="is-azur">{{fourStarCount}}</b>
+            {{if maxLevel}} · 最高 <b>{{maxLevel}}</b> 级{{/if}}
+          </span>
+        </div>
+
+        {{if hasCharacters}}
+        <div class="ap-roster-grid">
+          {{each characters hero}}
+          <div class="ap-char-card {{if hero.isFive}}is-limited{{/if}}">
+            <div class="ap-char-frame">
+              <div class="ap-uid-art">
+                <span class="ap-char-count ap-uid-lv">{{hero.level}}</span>
+                <img
+                  class="ap-uid-portrait"
+                  src="{{pluResPath}}/UI/{{hero.avatarIcon}}"
+                  onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/{{hero.headIcon}}';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+                  alt="{{hero.name}}"
+                />
+              </div>
+              <div class="ap-char-namebar">{{hero.name}}</div>
+            </div>
+          </div>
+          {{/each}}
+        </div>
+        {{else}}
+        <div class="ap-empty-state">
+          <img class="ap-empty-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_role4.png" alt="" />
+          <span>还没有角色数据。采集游戏数据后，再发「更新面板」。</span>
+        </div>
+        {{/if}}
+      </div>
+    </div>
+  </section>
+
+  <footer class="ap-legend-bar">
+    <span class="ap-legend-item"><i class="ap-legend-gem tier-good"></i>金框五星</span>
+    <span class="ap-legend-item"><i class="ap-legend-gem tier-mid"></i>蓝框四星</span>
+    <span class="ap-legend-rule">· 右上角为等级{{if lastLoginAt}} · 最近登录 {{lastLoginAt}}{{/if}}</span>
+  </footer>
+</div>
+{{/block}}

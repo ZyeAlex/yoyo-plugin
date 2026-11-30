@@ -1,6 +1,10 @@
 import plugin from '#plugin'
 import user, { sendImportDataHelp, resolveTargetQq } from '#user'
 import setting from '#setting'
+import game from '#game'
+import render, { buildPanelKey, clearPanelCache } from '#render'
+import { loadUidData } from '../utils/gacha/analyze.js'
+import { buildUidList, buildUidPanel } from '../utils/panel/uid-panel.js'
 
 export const Account = plugin({
   name: '[悠悠助手]账号',
@@ -18,7 +22,7 @@ export const Account = plugin({
     },
     {
       reg: '^#?(更新)?面板$',
-      fnc: showPanelTodo,
+      fnc: showPanel,
     },
   ],
 })
@@ -31,23 +35,82 @@ function getDisplayPrefix() {
   return '~'
 }
 
-function formatAccountMessage(qq, info) {
+function summarizeUid(uid) {
+  const data = loadUidData(uid, setting.yunzaiPath)
+  if (!data) return { hasData: false }
+  const view = buildUidPanel(data, { heroMap: game.heros })
+  return {
+    hasData: true,
+    nickname: view.nickname,
+    level: view.level,
+    characterCount: view.characterCount,
+    fiveStarCount: view.fiveStarCount,
+    updatedAt: view.updatedAt,
+    headIcon: view.featured?.headIcon || '',
+    featuredName: view.featured?.name || '',
+  }
+}
+
+async function replyUidList(e, qq, info, { readonly = false } = {}) {
+  const rulePrefix = getDisplayPrefix()
   const uids = Array.isArray(info?.uids) ? info.uids : []
   if (!uids.length) {
-    return `QQ: ${qq}\n当前没有账号数据。\n发送 ~导入数据 获取采集工具`
+    await e.reply(
+      readonly
+        ? '对方还没有账号数据哦~'
+        : `当前没有账号数据。\n发送 ${rulePrefix}导入数据 获取采集工具`,
+    )
+    return true
   }
-  const lines = uids.map((v, i) => `${info.active === i ? ' > ' : '   '}${i + 1}. ${v}`)
-  return `QQ: ${qq}\n已绑定 UID：\n${lines.join('\n')}`
+
+  const summaries = {}
+  for (const uid of uids) summaries[uid] = summarizeUid(uid)
+  const view = buildUidList({
+    qq,
+    uids,
+    active: info.active,
+    readonly,
+    rulePrefix,
+  }, summaries)
+  return await render(e, 'panel/list', view)
 }
 
 async function showImportDataHelp(e) {
   return sendImportDataHelp(e)
 }
 
-async function showPanelTodo(e) {
+async function showPanel(e) {
   const rulePrefix = getDisplayPrefix()
-  await e.reply(`「${rulePrefix}面板」还在开发中，敬请期待~`)
-  return true
+  const qq = resolveTargetQq(e)
+  const isOther = qq && qq !== String(e.user_id)
+  const uid = await user.getActiveUid(qq)
+
+  if (!uid) {
+    await e.reply(
+      isOther
+        ? '对方还没有账号数据哦~'
+        : `你还没有账号数据哦~ 请发「${rulePrefix}导入数据」采集后再试。`,
+    )
+    return true
+  }
+
+  const uidData = loadUidData(uid, setting.yunzaiPath)
+  if (!uidData) {
+    await e.reply(
+      isOther
+        ? `对方 UID ${uid} 还没有游戏数据。`
+        : `当前 UID ${uid} 还没有游戏数据。请发「${rulePrefix}导入数据」采集后再试「${rulePrefix}面板」。`,
+    )
+    return true
+  }
+
+  if (/更新面板/.test(String(e.msg || ''))) clearPanelCache(uid)
+
+  const view = buildUidPanel(uidData, { heroMap: game.heros })
+  return await render(e, 'panel/index', view, {
+    cache: 'panel',
+    cacheKey: buildPanelKey(uid, 'panel/index'),
+  })
 }
 
 // 查看 / 切换已绑定 UID；@他人时仅查看对方，不可改对方 active
@@ -66,5 +129,5 @@ async function uid(e, uidOrIndex) {
     return
   }
 
-  e.reply(formatAccountMessage(qq, info))
+  return replyUidList(e, qq, info, { readonly: isOther })
 }
