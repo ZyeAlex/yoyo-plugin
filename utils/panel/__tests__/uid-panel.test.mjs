@@ -44,8 +44,7 @@ test('buildUidPanel features the highest level and lists five stars first', () =
         level: 1,
         stars: 5,
         hp: 200,
-        equipped: [],
-        equip_slots: [],
+        item: null,
       },
       {
         id: 199008,
@@ -53,11 +52,9 @@ test('buildUidPanel features the highest level and lists five stars first', () =
         level: 27,
         stars: 4,
         hp: 1876,
-        equipped: [{ index: 190, name: '今日风平浪静', stars: 4 }],
-        equip_slots: [62],
+        item: { item_id: 190, name: '今日风平浪静', stars: 4 },
       },
     ],
-    items: [{ index: 62, name: '不该被用到的装备', stars: 3 }],
   }, { heroMap })
 
   assert.equal(view.nickname, '御坂1379号')
@@ -78,7 +75,7 @@ test('buildUidPanel features the highest level and lists five stars first', () =
   assert.match(view.updatedAt, /^2026-11-30 /)
 })
 
-test('buildUidPanel falls back to the first equipped slot', () => {
+test('buildUidPanel reads spirit from character.item only', () => {
   const view = buildUidPanel({
     account: { uid: '1', nickname: '旅者', level: 2 },
     characters: [{
@@ -86,14 +83,13 @@ test('buildUidPanel falls back to the first equipped slot', () => {
       name: '',
       level: 3,
       stars: 4,
-      equipped: [],
-      equip_slots: [0, 8],
+      item: { item_id: 8, name: '苍鹰图腾', stars: 3 },
     }],
-    items: [{ index: 8, name: '苍鹰图腾', stars: 3 }],
   }, { heroMap })
 
   assert.equal(view.featured.name, '枫糖')
   assert.equal(view.featured.weapon, '苍鹰图腾')
+  assert.equal(view.featured.weaponStars, 3)
 })
 
 test('buildUidList marks the active account and keeps missing data visible', () => {

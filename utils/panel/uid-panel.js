@@ -45,32 +45,22 @@ function rarityIndex(stars) {
   return Math.min(RARITY_MAX, Math.max(RARITY_MIN, Math.round(n) - 1))
 }
 
-function resolveWeapon(character, itemsByIndex) {
-  const equipped = Array.isArray(character?.equipped) ? character.equipped : []
-  const named = equipped.find((item) => item && String(item.name || '').trim())
-  if (named) {
-    return {
-      name: String(named.name).trim(),
-      stars: Number(named.stars) || 0,
-    }
+function resolveWeapon(character) {
+  const item = character?.item
+  if (!item || typeof item !== 'object') return null
+  const name = String(item.name || '').trim()
+  if (!name) return null
+  return {
+    name,
+    stars: Number(item.stars) || 0,
   }
-  const slots = Array.isArray(character?.equip_slots) ? character.equip_slots : []
-  for (const slot of slots) {
-    const index = Number(slot)
-    if (!index) continue
-    const item = itemsByIndex.get(index)
-    if (item?.name) {
-      return { name: String(item.name).trim(), stars: Number(item.stars) || 0 }
-    }
-  }
-  return null
 }
 
-function buildCharacter(character, heroMap, itemsByIndex) {
+function buildCharacter(character, heroMap) {
   const hero = heroOf(character?.id, heroMap)
   const stars = Number(character?.stars ?? hero?.rarityStars ?? 0) || 0
   const elementData = hero?.elementData && typeof hero.elementData === 'object' ? hero.elementData : null
-  const weapon = resolveWeapon(character, itemsByIndex)
+  const weapon = resolveWeapon(character)
   const element = String(elementData?.name || hero?.element || '').trim()
   const profession = String(hero?.profession || '').trim()
   const level = Number(character?.level) || 0
@@ -113,15 +103,9 @@ function joinParts(parts) {
 export function buildUidPanel(uidData, options = {}) {
   const heroMap = options.heroMap || null
   const account = uidData?.account && typeof uidData.account === 'object' ? uidData.account : {}
-  const items = Array.isArray(uidData?.items) ? uidData.items : []
-  const itemsByIndex = new Map()
-  for (const item of items) {
-    if (item?.index == null) continue
-    itemsByIndex.set(Number(item.index), item)
-  }
 
   const characters = (Array.isArray(uidData?.characters) ? uidData.characters : [])
-    .map((character) => buildCharacter(character, heroMap, itemsByIndex))
+    .map((character) => buildCharacter(character, heroMap))
     .sort((a, b) => b.stars - a.stars || b.level - a.level || String(a.name).localeCompare(String(b.name), 'zh'))
 
   const featured = pickFeatured(characters)
