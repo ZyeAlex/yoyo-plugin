@@ -312,8 +312,8 @@ test('buildUnboundTip includes binding instructions and tool download hints', ()
   const noUid = buildUnboundTip({ hasUid: false, downloadUrls: [], rulePrefix: '~' })
   assert.match(noUid, /未绑定/)
   assert.match(noUid, /~绑定UID/)
-  assert.match(noUid, /~导入抽卡/)
-  assert.match(noUid, /下载抽卡工具/)
+  assert.match(noUid, /~导入数据/)
+  assert.match(noUid, /~导入数据帮助/)
 
   const withUrl = buildUnboundTip({
     hasUid: true,
