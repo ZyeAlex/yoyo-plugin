@@ -30,7 +30,9 @@ gate/launcher/yoyo-gate.ico
 gate/launcher/yoyo_gate_launcher.rc
 gate/launcher/yoyo_gate_launcher_res.o
 gate/yoyo-gate.exe
+gate/packed/
 gate/.pack-stamp
+gate/.pack-stamp-*
 yoyo-gate.exe
 
 

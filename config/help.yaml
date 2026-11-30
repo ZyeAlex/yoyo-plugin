@@ -11,10 +11,10 @@ helpGroup:
     desc: "角色面板（待开发）"
   - title: "#抽卡记录"
     icon: "tex_icon_currency_gongdou_ticket_type_01.png"
-    desc: "角色/灵子抽卡分析"
+    desc: "抽卡分析（可@他人）"
   - title: "#UID"
     icon: "tex_icon_currency_gold.png"
-    desc: "查看 / 切换 UID"
+    desc: "查看（可@他人）/切换"
 
 - group: 星原图鉴
   list:

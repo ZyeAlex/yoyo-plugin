@@ -24,8 +24,8 @@
 | `QQ → UID` | `data/yoyo-plugin/data/user/<qq>/info.yaml` | `utils/user.js` |
 | `UID → 整包` | `data/yoyo-plugin/data/uid/<uid>/data.json` | `account` + `characters` + `items` + `gacha` |
 
-- 去重主键：`${record_id}_${reward_index ?? 0}`
-- 自动上传时用 `account.player_id` 绑定并切换活跃 UID
+- 自动上传时用 `account.uid` 绑定并切换活跃 UID；落盘保留采集器原始字段
+- 合并：`gacha` 按 `${record_id}_${reward_index ?? 0}` 增量去重；其余字段（`account` / `characters` / `items` 等）整包替换
 
 ## 3. 指令
 
@@ -45,8 +45,8 @@
 | `gate/build/.env` | ✅ 模板 | `YOYO_GATE_SERVER` / `TOKEN` 留空 |
 | `gate/build/yoyo-gate-inner.exe` | ✅ | 采集程序 |
 | `gate/launcher/*.c` + `yoyo_gate_launcher.exe` | ✅ | 启动器源码与预编译 stub（打包不需 Python/MinGW） |
-| `yoyo-gate.exe`、`gate/yoyo-gate.exe` | ❌ 产物 | SFX：`[PE][env][inner][MAGIC16][pe_size]`，打进 SERVER/TOKEN |
-| `gate/.pack-stamp` | ❌ | 上次注入的地址/Token，用于判断是否重打包 |
+| `gate/packed/yoyo-gate-<qq>.exe` | ❌ 产物 | 按人现场打包；`?qq=` 写入上传地址，私聊下发 |
+| `yoyo-gate.exe`、`gate/yoyo-gate.exe` | ❌ | 公共下载兜底（无 QQ） |
 
 ### 4.2 注入规则（不改模板 `.env`）
 
@@ -68,7 +68,7 @@ Content-Type: application/json
 { ...yoyo-data 整包... }
 ```
 
-- HTTP 2xx = 成功，落盘 `data/uid/<player_id>/data.json`
+- HTTP 2xx = 成功，落盘 `data/uid/<uid>/data.json`
 - 挂载于 Yunzai HTTP `:2536` 的 `/yoyo` 面板路由（见 `utils/panel/web-panel.js`）
 
 ### 4.4 帮助文案

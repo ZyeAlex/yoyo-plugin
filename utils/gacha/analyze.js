@@ -109,38 +109,13 @@ function sanitizeUid(uid) {
   return cleaned
 }
 
-function normalizeGachaList(list) {
-  if (!Array.isArray(list)) return []
-  return list
-    .filter(item => item && typeof item === 'object' && item.record_id != null)
-    .map(item => ({
-      record_id: String(item.record_id),
-      pool_id: Number(item.pool_id ?? 0),
-      pool_name: String(item.pool_name ?? ''),
-      category: Number(item.category ?? 0),
-      category_name: String(item.category_name ?? ''),
-      item_id: Number(item.item_id ?? 0),
-      item_type: Number(item.item_type ?? 0),
-      item_name: String(item.item_name ?? '未知'),
-      rarity_raw: Number(item.rarity_raw ?? 0),
-      stars: Number(item.stars ?? 0),
-      reward_index: Number(item.reward_index ?? 0),
-      gacha_time_raw: Number(item.gacha_time_raw ?? 0),
-      time: String(item.time ?? ''),
-      verified: Boolean(item.verified),
-    }))
+function cloneJson(value) {
+  return JSON.parse(JSON.stringify(value))
 }
 
-function normalizeAccount(account, fallbackUid = '') {
-  const src = account && typeof account === 'object' ? account : {}
-  const playerId = String(src.player_id ?? fallbackUid ?? '').trim()
-  return {
-    player_id: /^\d+$/.test(playerId) ? Number(playerId) : playerId,
-    nickname: String(src.nickname ?? '').trim(),
-    level: Number(src.level ?? 0),
-    created_ts: Number(src.created_ts ?? 0),
-    last_login_ts: Number(src.last_login_ts ?? 0),
-  }
+function extractAccountUid(parsed) {
+  const account = parsed?.account && typeof parsed.account === 'object' ? parsed.account : null
+  return String(account?.uid ?? '').trim()
 }
 
 function compareRecordId(a, b) {
@@ -169,7 +144,92 @@ export function sortRecordsAsc(records) {
   })
 }
 
-/** 解析导出工具的 yoyo-data 整包（account + characters + items + gacha） */
+function isMissingItemName(name, itemId) {
+  const s = String(name ?? '').trim()
+  if (!s) return true
+  if (itemId != null && s === String(itemId)) return true
+  return /^\d+$/.test(s)
+}
+
+function starsFromWikiEntry(entry) {
+  if (!entry || typeof entry !== 'object') return null
+  if (entry.stars != null && entry.stars !== '') return Number(entry.stars)
+  if (entry.rarityStars != null && entry.rarityStars !== '') return Number(entry.rarityStars)
+  return null
+}
+
+/**
+ * 采集端新版本可能只给 item_id、不写名字/星级。
+ * 用同包 characters/items 以及 Wiki heroMap/spiritMap 回填，保证抽卡分析可用。
+ */
+export function enrichGachaRecords(gacha, context = {}) {
+  const characters = Array.isArray(context.characters) ? context.characters : []
+  const items = Array.isArray(context.items) ? context.items : []
+  const heroMap = context.heroMap || null
+  const spiritMap = context.spiritMap || null
+
+  const owned = new Map()
+  for (const c of characters) {
+    if (c?.id == null) continue
+    owned.set(String(c.id), {
+      name: c.name,
+      stars: c.stars != null && c.stars !== '' ? Number(c.stars) : null,
+      rarity_raw: c.rarity_raw ?? null,
+    })
+  }
+  for (const it of items) {
+    const id = it?.item_id ?? it?.id
+    if (id == null) continue
+    const key = String(id)
+    if (owned.has(key)) continue
+    owned.set(key, {
+      name: it.name,
+      stars: it.stars != null && it.stars !== '' ? Number(it.stars) : null,
+      rarity_raw: it.rarity_raw ?? null,
+    })
+  }
+
+  return (Array.isArray(gacha) ? gacha : []).map((rec) => {
+    if (!rec || typeof rec !== 'object') return rec
+    const id = String(rec.item_id ?? '')
+    const hit = owned.get(id)
+    const hero = heroMap?.[id] || heroMap?.[rec.item_id]
+    const spirit = spiritMap?.[id] || spiritMap?.[rec.item_id]
+
+    // 采集端可能把 name 也写成 ID；无效名字要继续往 Wiki 找，不能被 characters/items 挡住
+    let item_name = rec.item_name
+    if (isMissingItemName(item_name, id)) {
+      const nameCandidates = [hit?.name, hero?.name, spirit?.name, item_name, id]
+      item_name = nameCandidates.find((n) => !isMissingItemName(n, id)) || id
+    }
+
+    let stars = rec.stars
+    if (stars == null || stars === '') {
+      stars = hit?.stars ?? starsFromWikiEntry(hero) ?? starsFromWikiEntry(spirit) ?? null
+    } else {
+      stars = Number(stars)
+    }
+
+    let rarity_raw = rec.rarity_raw
+    if (rarity_raw == null || rarity_raw === '') {
+      rarity_raw = hit?.rarity_raw ?? hero?.rarityClass ?? spirit?.rarityClass ?? null
+    }
+
+    if (
+      item_name === rec.item_name
+      && stars === rec.stars
+      && rarity_raw === rec.rarity_raw
+    ) {
+      return rec
+    }
+    return { ...rec, item_name, stars, rarity_raw }
+  })
+}
+
+/**
+ * 校验 yoyo-data；保留原始字段不裁剪。
+ * 额外附带 uid / nickname 便于调用方（不写入落盘时由 saveUidData 去掉）。
+ */
 export function parseYoyoData(rawInput) {
   let parsed = rawInput
   if (typeof rawInput === 'string') {
@@ -193,22 +253,23 @@ export function parseYoyoData(rawInput) {
     throw new Error('账号数据缺少 gacha 数组')
   }
 
-  const account = normalizeAccount(parsed.account)
-  const uid = String(account.player_id ?? '').trim()
+  const uid = extractAccountUid(parsed)
   if (!uid) {
-    throw new Error('账号数据缺少 account.player_id')
+    throw new Error('账号数据缺少 account.uid')
+  }
+  if (!/^\d{1,20}$/.test(uid)) {
+    throw new Error(`无效的 account.uid：${uid}`)
   }
 
+  const account = parsed.account && typeof parsed.account === 'object' ? parsed.account : {}
   return {
-    format: 'yoyo-data',
-    schema_version: Number(parsed.schema_version ?? 1),
-    resource_version: String(parsed.resource_version ?? ''),
+    ...parsed,
     account,
     characters: Array.isArray(parsed.characters) ? parsed.characters : [],
     items: Array.isArray(parsed.items) ? parsed.items : [],
-    gacha: normalizeGachaList(parsed.gacha),
-    uid,
-    nickname: account.nickname,
+    gacha: parsed.gacha,
+    uid: String(uid),
+    nickname: String(account.nickname ?? ''),
   }
 }
 
@@ -254,18 +315,16 @@ export function loadUidData(uid, yunzaiPath) {
   if (!fs.existsSync(filePath)) return null
   try {
     const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'))
-    const account = normalizeAccount(parsed.account, safeUid)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    const account = parsed.account && typeof parsed.account === 'object' ? parsed.account : {}
     return {
-      format: 'yoyo-data',
-      schema_version: Number(parsed.schema_version ?? 1),
-      resource_version: String(parsed.resource_version ?? ''),
+      ...parsed,
       account,
       characters: Array.isArray(parsed.characters) ? parsed.characters : [],
       items: Array.isArray(parsed.items) ? parsed.items : [],
-      gacha: normalizeGachaList(parsed.gacha),
-      updated_at: String(parsed.updated_at ?? ''),
-      uid: safeUid,
-      nickname: account.nickname,
+      gacha: Array.isArray(parsed.gacha) ? parsed.gacha : [],
+      uid: String(account.uid ?? safeUid),
+      nickname: String(account.nickname ?? ''),
     }
   } catch {
     return null
@@ -277,34 +336,32 @@ export function loadUidGacha(uid, yunzaiPath) {
   return loadUidData(uid, yunzaiPath)
 }
 
+/**
+ * 落盘合并：
+ * - gacha：增量合并（去重新增）
+ * - 其余字段：以本次原始包整包替换（不沿用旧值）
+ * - 写入 updated_at
+ */
 export function saveUidData(uid, rawPayload, yunzaiPath) {
   const safeUid = sanitizeUid(uid)
-  const parsed = typeof rawPayload === 'object' && rawPayload?.format === 'yoyo-data' && Array.isArray(rawPayload.gacha)
-    ? {
-        ...rawPayload,
-        account: normalizeAccount(rawPayload.account, safeUid),
-        characters: Array.isArray(rawPayload.characters) ? rawPayload.characters : [],
-        items: Array.isArray(rawPayload.items) ? rawPayload.items : [],
-        gacha: normalizeGachaList(rawPayload.gacha),
-        uid: String(rawPayload.uid || safeUid),
-        nickname: String(rawPayload.nickname || rawPayload.account?.nickname || ''),
-      }
-    : parseYoyoData(rawPayload)
+  const parsed = parseYoyoData(rawPayload)
+  if (String(parsed.uid) !== safeUid) {
+    throw new Error(`UID 不一致：路径 ${safeUid} / 数据 ${parsed.uid}`)
+  }
 
   const existing = loadUidData(safeUid, yunzaiPath)
   const merged = mergeGachaRecords(existing?.gacha || [], parsed.gacha)
-  const account = normalizeAccount(parsed.account || existing?.account, safeUid)
 
-  const data = {
-    format: 'yoyo-data',
-    schema_version: Number(parsed.schema_version || existing?.schema_version || 1),
-    resource_version: String(parsed.resource_version || existing?.resource_version || ''),
-    account,
-    characters: Array.isArray(parsed.characters) ? parsed.characters : (existing?.characters || []),
-    items: Array.isArray(parsed.items) ? parsed.items : (existing?.items || []),
-    gacha: merged.gacha,
-    updated_at: new Date().toISOString(),
-  }
+  // 本次原始包整包替换，去掉仅供内存使用的辅助字段；仅 gacha 走增量
+  const data = cloneJson(parsed)
+  delete data.uid
+  delete data.nickname
+  // 采集端可能只给 ID：用同包角色/道具回填名字与星级后再落盘
+  data.gacha = enrichGachaRecords(merged.gacha, {
+    characters: data.characters,
+    items: data.items,
+  })
+  data.updated_at = new Date().toISOString()
 
   const dir = getUidDataDir(yunzaiPath, safeUid)
   if (!fs.existsSync(dir)) {
@@ -317,7 +374,7 @@ export function saveUidData(uid, rawPayload, yunzaiPath) {
     data: {
       ...data,
       uid: safeUid,
-      nickname: account.nickname,
+      nickname: String(data.account?.nickname ?? ''),
     },
     addedCount: merged.addedCount,
     totalCount: merged.totalCount,
@@ -537,11 +594,19 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
   const heroMap = options.heroMap || null
   const spiritMap = options.spiritMap || null
   const account = gachaData?.account && typeof gachaData.account === 'object' ? gachaData.account : null
-  const uid = String(gachaData?.uid ?? account?.player_id ?? gachaData?.player_id ?? '').trim()
+  const uid = String(gachaData?.uid ?? account?.uid ?? '').trim()
   const nickname = String(gachaData?.nickname ?? account?.nickname ?? '').trim()
   const updatedAt = formatDateTimeShort(gachaData?.updated_at || '')
 
-  const rawList = Array.isArray(gachaData?.gacha) ? gachaData.gacha : []
+  const rawList = enrichGachaRecords(
+    Array.isArray(gachaData?.gacha) ? gachaData.gacha : [],
+    {
+      characters: gachaData?.characters,
+      items: gachaData?.items,
+      heroMap,
+      spiritMap,
+    },
+  )
   const allRecords = sortRecordsAsc(rawList)
 
   const byCategory = new Map()

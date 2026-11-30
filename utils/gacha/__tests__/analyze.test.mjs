@@ -7,6 +7,7 @@ import path from 'node:path'
 import {
   parseYoyoData,
   mergeGachaRecords,
+  enrichGachaRecords,
   loadUidData,
   saveUidData,
   analyzeCharacterGacha,
@@ -53,7 +54,7 @@ const REAL_SAMPLE = {
   schema_version: 1,
   resource_version: '2302423',
   account: {
-    player_id: 1481802317,
+    uid: 1481802317,
     nickname: '子叶',
     level: 5,
     created_ts: 1795974319,
@@ -65,8 +66,16 @@ const REAL_SAMPLE = {
 }
 
 test('parseYoyoData parses yoyo-data and rejects invalid input', () => {
-  const parsed = parseYoyoData(JSON.stringify(REAL_SAMPLE))
+  const sample = {
+    ...REAL_SAMPLE,
+    account: { ...REAL_SAMPLE.account, extra_flag: true },
+    gacha: GACHA_SAMPLE.map((row, i) => (i === 0 ? { ...row, custom_mark: 'keep' } : row)),
+  }
+  const parsed = parseYoyoData(JSON.stringify(sample))
   assert.equal(parsed.uid, '1481802317')
+  assert.equal(parsed.account.uid, 1481802317)
+  assert.equal(parsed.account.extra_flag, true)
+  assert.equal(parsed.gacha[0].custom_mark, 'keep')
   assert.equal(parsed.nickname, '子叶')
   assert.equal(parsed.gacha.length, 11)
   assert.equal(parsed.characters.length, 1)
@@ -75,10 +84,14 @@ test('parseYoyoData parses yoyo-data and rejects invalid input', () => {
 
   assert.throws(() => parseYoyoData('not-json'), /JSON/)
   assert.throws(() => parseYoyoData({ format: 'yoyo-gacha', gacha: [] }), /yoyo-data/)
-  assert.throws(() => parseYoyoData({ format: 'yoyo-data', account: { player_id: 1 } }), /gacha/)
+  assert.throws(() => parseYoyoData({ format: 'yoyo-data', account: { uid: 1 } }), /gacha/)
+  assert.throws(
+    () => parseYoyoData({ format: 'yoyo-data', account: { player_id: 1 }, gacha: [] }),
+    /account\.uid/,
+  )
   assert.throws(
     () => parseYoyoData({ format: 'yoyo-data', account: {}, gacha: [] }),
-    /player_id/,
+    /account\.uid/,
   )
 })
 
@@ -93,27 +106,159 @@ test('mergeGachaRecords deduplicates by record_id + reward_index and preserves c
   assert.equal(merged.gacha[10].reward_index, 9)
 })
 
+test('enrichGachaRecords ignores owned names that are just IDs and falls back to wiki', () => {
+  const enriched = enrichGachaRecords(
+    [{
+      record_id: '1',
+      category: 1,
+      item_id: 101010,
+      item_type: 1,
+      item_name: '101010',
+      stars: null,
+      reward_index: 0,
+      gacha_time_raw: 1,
+      time: '2026-11-01T00:00:00+08:00',
+    }],
+    {
+      characters: [{ id: 101010, name: '101010', stars: null }],
+      heroMap: { 101010: { name: '涂山小玉', rarityStars: 5, rarityClass: 4 } },
+    },
+  )
+  assert.equal(enriched[0].item_name, '涂山小玉')
+  assert.equal(enriched[0].stars, 5)
+})
+
+test('enrichGachaRecords fills name/stars from owned characters when gate only exports IDs', () => {
+  const idOnly = [
+    {
+      record_id: '1',
+      category: 9,
+      item_id: 109002,
+      item_type: 1,
+      item_name: '109002',
+      stars: null,
+      rarity_raw: null,
+      reward_index: 0,
+      gacha_time_raw: 100,
+      time: '2026-11-01T00:00:00+08:00',
+    },
+    {
+      record_id: '2',
+      category: 9,
+      item_id: 10069,
+      item_type: 9,
+      item_name: '10069',
+      stars: null,
+      rarity_raw: null,
+      reward_index: 0,
+      gacha_time_raw: 101,
+      time: '2026-11-01T00:01:00+08:00',
+    },
+  ]
+  const enriched = enrichGachaRecords(idOnly, {
+    characters: [{ id: 109002, name: '夏儿', stars: 5, rarity_raw: 4 }],
+    items: [{ item_id: 10069, name: '狼魂图腾', stars: 3, rarity_raw: 2 }],
+  })
+  assert.equal(enriched[0].item_name, '夏儿')
+  assert.equal(enriched[0].stars, 5)
+  assert.equal(enriched[1].item_name, '狼魂图腾')
+  assert.equal(enriched[1].stars, 3)
+
+  const analysis = analyzeCharacterGacha({
+    format: 'yoyo-data',
+    account: { uid: 1, nickname: '测' },
+    characters: [{ id: 109002, name: '夏儿', stars: 5, rarity_raw: 4 }],
+    items: [{ item_id: 10069, name: '狼魂图腾', stars: 3, rarity_raw: 2 }],
+    gacha: [
+      ...Array.from({ length: 40 }, (_, i) => ({
+        record_id: `filler-${i}`,
+        category: 9,
+        item_id: 10069,
+        item_type: 9,
+        item_name: '10069',
+        stars: null,
+        reward_index: 0,
+        gacha_time_raw: i,
+        time: '2026-11-01T00:00:00+08:00',
+      })),
+      {
+        record_id: 'gold-1',
+        category: 9,
+        item_id: 109002,
+        item_type: 1,
+        item_name: '109002',
+        stars: null,
+        reward_index: 0,
+        gacha_time_raw: 1000,
+        time: '2026-11-02T00:00:00+08:00',
+      },
+    ],
+  })
+  assert.equal(analysis.fiveStarCount, 1)
+  assert.equal(analysis.fiveStarSummary[0]?.name, '夏儿')
+})
+
 test('saveUidData and loadUidData persist under data/uid/<uid>/data.json', () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yoyo-uid-data-'))
   try {
     assert.equal(loadUidData('1481802317', tmpRoot), null)
 
-    const res1 = saveUidData('1481802317', REAL_SAMPLE, tmpRoot)
+    const sample = {
+      ...REAL_SAMPLE,
+      account: { ...REAL_SAMPLE.account, region: 'cn' },
+      gacha: GACHA_SAMPLE.map((row, i) => (i === 0 ? { ...row, custom_mark: 'keep' } : row)),
+    }
+    const res1 = saveUidData('1481802317', sample, tmpRoot)
     assert.equal(res1.addedCount, 11)
     assert.equal(res1.totalCount, 11)
     assert.ok(res1.filePath.endsWith(path.join('uid', '1481802317', 'data.json')))
+    assert.equal(res1.data.account.region, 'cn')
+    assert.equal(res1.data.gacha[0].custom_mark, 'keep')
+    assert.equal(res1.data.uid, '1481802317')
+    assert.equal('player_id' in (res1.data.account || {}), false)
 
-    const res2 = saveUidData('1481802317', REAL_SAMPLE, tmpRoot)
+    const onDisk = JSON.parse(fs.readFileSync(res1.filePath, 'utf8'))
+    assert.equal(onDisk.account.region, 'cn')
+    assert.equal(onDisk.gacha[0].custom_mark, 'keep')
+    assert.equal(Object.hasOwn(onDisk, 'uid'), false)
+    assert.equal(Object.hasOwn(onDisk, 'nickname'), false)
+    assert.equal(Object.hasOwn(onDisk.account, 'player_id'), false)
+
+    const res2 = saveUidData('1481802317', sample, tmpRoot)
     assert.equal(res2.addedCount, 0)
     assert.equal(res2.totalCount, 11)
 
     const loaded = loadUidData('1481802317', tmpRoot)
     assert.equal(loaded.uid, '1481802317')
     assert.equal(loaded.nickname, '子叶')
+    assert.equal(loaded.account.region, 'cn')
+    assert.equal(loaded.gacha[0].custom_mark, 'keep')
     assert.equal(loaded.gacha.length, 11)
     assert.equal(loaded.characters.length, 1)
     assert.equal(loaded.items.length, 1)
     assert.equal(loaded.account.level, 5)
+
+    // 非 gacha：整包替换；gacha：增量合并
+    const newer = {
+      ...REAL_SAMPLE,
+      account: { uid: 1481802317, nickname: '新昵称', level: 9 },
+      characters: [{ id: 1, name: '仅此一个' }],
+      items: [],
+      gacha: [GACHA_SAMPLE[0], {
+        ...GACHA_SAMPLE[0],
+        record_id: '999000000000000001',
+        reward_index: 0,
+      }],
+    }
+    const res3 = saveUidData('1481802317', newer, tmpRoot)
+    assert.equal(res3.addedCount, 1)
+    assert.equal(res3.totalCount, 12)
+    assert.equal(res3.data.account.nickname, '新昵称')
+    assert.equal(res3.data.account.level, 9)
+    assert.equal(Object.hasOwn(res3.data.account, 'region'), false)
+    assert.equal(res3.data.characters.length, 1)
+    assert.equal(res3.data.characters[0].name, '仅此一个')
+    assert.equal(res3.data.items.length, 0)
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true })
   }
@@ -229,7 +374,7 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
 
   const res = analyzeCharacterGacha({
     format: 'yoyo-data',
-    account: { player_id: 1481802317, nickname: '子叶' },
+    account: { uid: 1481802317, nickname: '子叶' },
     gacha,
   })
   assert.equal(res.totalPulls, 23 + 7)
@@ -294,7 +439,7 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
   ]
   const res = analyzeCharacterGacha({
     format: 'yoyo-data',
-    account: { player_id: 1, nickname: 't' },
+    account: { uid: 1, nickname: 't' },
     gacha,
   })
   assert.equal(res.fiveStarSummary.length, 1)

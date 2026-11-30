@@ -33,7 +33,7 @@ export function getGateUploadToken() {
 export async function resolveGateCollectUrl() {
   const override = String(setting.reloadConfig()?.chatGateUploadUrl || '').trim()
   if (override) {
-    if (/\/yoyo\/gate\/collect\/?$/i.test(override)) return override.replace(/\/$/, '')
+    if (/\/yoyo\/gate\/collect(\?|$)/i.test(override)) return override.replace(/\/$/, '')
     return `${override.replace(/\/$/, '')}${GATE_COLLECT_PATH}`
   }
   const { all } = await resolvePanelBaseUrls()
@@ -43,12 +43,19 @@ export async function resolveGateCollectUrl() {
 
 /**
  * 打包注入参数（不写磁盘 .env）
- * @returns {Promise<{ serverUrl: string, token: string }>}
+ * @param {{ qq?: string|number }} [opts] 请求采集的 QQ；写入 collect URL 的 ?qq=，上传后自动绑定
+ * @returns {Promise<{ serverUrl: string, token: string, qq: string }>}
  */
-export async function resolveGatePackInject() {
+export async function resolveGatePackInject(opts = {}) {
   const token = ensureGateUploadToken()
-  const serverUrl = await resolveGateCollectUrl()
-  return { serverUrl, token }
+  let serverUrl = await resolveGateCollectUrl()
+  const qq = String(opts.qq ?? '').trim()
+  if (qq) {
+    const u = new URL(serverUrl)
+    u.searchParams.set('qq', qq)
+    serverUrl = u.toString()
+  }
+  return { serverUrl, token, qq }
 }
 
 function extractBearer(req) {
@@ -61,10 +68,10 @@ function extractBearer(req) {
 }
 
 /**
- * Express 处理：校验 token → 落盘 UID 数据
+ * Express 处理：校验 token → 落盘 UID 数据 → 可选绑定 QQ
  * 约定：HTTP 2xx 成功（gate 客户端）
  */
-export function handleGateCollect(req, res) {
+export async function handleGateCollect(req, res) {
   try {
     const expected = getGateUploadToken()
     if (!expected) {
@@ -94,8 +101,21 @@ export function handleGateCollect(req, res) {
 
     const parsed = parseYoyoData(body)
     const saved = saveUidData(parsed.uid, parsed, setting.yunzaiPath)
+    const qq = String(req.query?.qq || body?.qq || '').trim()
+    let boundQq = ''
+    if (/^\d{5,15}$/.test(qq)) {
+      try {
+        const user = (await import('../utils/user.js')).default
+        await user.bindUids(null, qq, parsed.uid)
+        boundQq = qq
+        logger?.info?.(`[yoyo-plugin][gate] bound qq=${qq} → uid=${parsed.uid}`)
+      } catch (err) {
+        logger?.warn?.(`[yoyo-plugin][gate] bind qq=${qq} failed: ${err.message}`)
+      }
+    }
     logger?.info?.(
-      `[yoyo-plugin][gate] collect uid=${parsed.uid} +${saved.addedCount} gacha total=${saved.totalCount}`,
+      `[yoyo-plugin][gate] collect uid=${parsed.uid} +${saved.addedCount} gacha total=${saved.totalCount}` +
+        (boundQq ? ` qq=${boundQq}` : ''),
     )
     res.status(200).type('json').send({
       ok: true,
@@ -107,8 +127,22 @@ export function handleGateCollect(req, res) {
         total: saved.totalCount,
         characters: saved.data.characters?.length || 0,
         items: saved.data.items?.length || 0,
+        qq: boundQq || undefined,
       },
     })
+
+    // 半小时内发过 ~导入数据 的用户：回复原消息（无记录 / 无 qq 则跳过）
+    if (/^\d{5,15}$/.test(qq)) {
+      const nick = saved.data.nickname || ''
+      const uid = parsed.uid
+      void import('./pending-import.js')
+        .then(({ notifyImportSuccess }) =>
+          notifyImportSuccess(qq, { uid, nickname: nick }),
+        )
+        .catch(err => {
+          logger?.warn?.(`[yoyo-plugin][gate] 导入成功回执失败: ${err?.message || err}`)
+        })
+    }
   } catch (err) {
     logger?.error?.(`[yoyo-plugin][gate] collect failed: ${err.message}`)
     res.status(400).type('json').send({

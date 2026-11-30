@@ -106,7 +106,8 @@ export function packGateExe(opts = {}) {
   const primary = opts.out ? path.resolve(opts.out) : outRoot
   fs.mkdirSync(path.dirname(primary), { recursive: true })
   fs.writeFileSync(primary, packed)
-  if (path.resolve(primary) !== path.resolve(outGate)) {
+  // 指定 out（按 QQ 打包）时不覆盖公共 gate/yoyo-gate.exe，避免串号
+  if (!opts.out && path.resolve(primary) !== path.resolve(outGate)) {
     fs.writeFileSync(outGate, packed)
   }
 

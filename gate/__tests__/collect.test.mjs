@@ -52,7 +52,7 @@ test('parseYoyoData + saveUidData works for collect payload shape', async () => 
       format: 'yoyo-data',
       schema_version: 1,
       resource_version: '1',
-      account: { player_id: 999001, nickname: 't', level: 1 },
+      account: { uid: 999001, nickname: 't', level: 1 },
       characters: [],
       items: [],
       gacha: [

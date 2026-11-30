@@ -1,6 +1,6 @@
 import plugin from '#plugin'
 import setting from '#setting'
-import user from '#user'
+import user, { resolveTargetQq } from '#user'
 import game from '#game'
 import render from '#render'
 import {
@@ -34,11 +34,15 @@ function getDisplayPrefix() {
 
 async function showGachaRecord(e) {
   const rulePrefix = getDisplayPrefix()
-  const uid = await user.getActiveUid(e.user_id)
+  const qq = resolveTargetQq(e)
+  const isOther = qq && qq !== String(e.user_id)
+  const uid = await user.getActiveUid(qq)
 
   if (!uid) {
     await e.reply(
-      `你还没有账号数据哦~ 请发「${rulePrefix}导入数据」采集后再试。`,
+      isOther
+        ? `对方还没有账号数据哦~`
+        : `你还没有账号数据哦~ 请发「${rulePrefix}导入数据」采集后再试。`,
     )
     return true
   }
@@ -46,7 +50,9 @@ async function showGachaRecord(e) {
   const uidData = loadUidData(uid, setting.yunzaiPath)
   if (!uidData || !uidData.gacha?.length) {
     await e.reply(
-      `当前 UID ${uid} 还没有游戏数据。请发「${rulePrefix}导入数据」采集后再试「${rulePrefix}抽卡记录」。`,
+      isOther
+        ? `对方 UID ${uid} 还没有游戏数据。`
+        : `当前 UID ${uid} 还没有游戏数据。请发「${rulePrefix}导入数据」采集后再试「${rulePrefix}抽卡记录」。`,
     )
     return true
   }
@@ -56,7 +62,11 @@ async function showGachaRecord(e) {
     spiritMap: game.spirits,
   })
   if (!analysis.hasCharacterRecords) {
-    await e.reply(`UID ${uid} 当前记录中暂无角色/灵子池抽卡数据，请重新采集游戏数据后再试~`)
+    await e.reply(
+      isOther
+        ? `对方 UID ${uid} 当前记录中暂无角色/灵子池抽卡数据~`
+        : `UID ${uid} 当前记录中暂无角色/灵子池抽卡数据，请重新采集游戏数据后再试~`,
+    )
     return true
   }
 

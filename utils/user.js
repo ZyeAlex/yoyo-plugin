@@ -4,7 +4,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import setting from '#setting'
-import utils from '#utils'
 import { resolveGatePackInject } from '../gate/collect.js'
 import { getGatePackPaths, packGateExe } from '../gate/pack.js'
 
@@ -15,6 +14,18 @@ import { getGatePackPaths, packGateExe } from '../gate/pack.js'
  */
 
 const TOOL_NAME = 'yoyo-gate.exe'
+
+/**
+ * 解析查询目标 QQ：群里 @ 他人时查对方，否则查自己。
+ * Yunzai 会把 at 写到 e.at（多个 at 取最后一个，不含 bot）。
+ */
+export function resolveTargetQq(e) {
+  const at = e?.at
+  if (at != null && String(at).trim() && String(at) !== String(e?.self_id)) {
+    return String(at)
+  }
+  return String(e?.user_id ?? '')
+}
 
 function normalizeInfo(info) {
   const safe = info && typeof info === 'object' ? { ...info } : {}
@@ -54,113 +65,121 @@ function gateDir() {
   return path.join(setting.path, 'gate')
 }
 
-function packStampPath() {
-  return path.join(gateDir(), '.pack-stamp')
-}
-
-function packedCandidates() {
-  return [
-    path.join(setting.path, TOOL_NAME),
-    path.join(gateDir(), TOOL_NAME),
-  ]
-}
-
-function mtimeMs(p) {
-  try {
-    return fs.statSync(p).mtimeMs
-  } catch {
-    return 0
-  }
-}
-
-function readPackStamp() {
-  try {
-    return JSON.parse(fs.readFileSync(packStampPath(), 'utf8'))
-  } catch {
-    return null
-  }
-}
-
-function writePackStamp(inject) {
-  fs.writeFileSync(
-    packStampPath(),
-    `${JSON.stringify({ serverUrl: inject.serverUrl, token: inject.token })}\n`,
-    'utf8',
-  )
-}
-
-function needsRepack(packedPath, inject) {
-  if (!packedPath || !fs.existsSync(packedPath)) return true
-  const stamp = readPackStamp()
-  if (!stamp || stamp.serverUrl !== inject.serverUrl || stamp.token !== inject.token) {
-    return true
-  }
-  const { stub, env, inner } = getGatePackPaths()
-  if (!fs.existsSync(stub) || !fs.existsSync(env) || !fs.existsSync(inner)) {
-    return true
-  }
-  const packedMt = mtimeMs(packedPath)
-  return mtimeMs(stub) > packedMt || mtimeMs(inner) > packedMt || mtimeMs(env) > packedMt
+function packedPathForQq(qq = '') {
+  if (qq) return path.join(gateDir(), 'packed', `yoyo-gate-${qq}.exe`)
+  return path.join(setting.path, TOOL_NAME)
 }
 
 /**
- * 解析上传地址/Token，纯 Node 注入打包（不改模板 .env，不依赖 Python）
+ * 每次请求现场打包（不缓存）。按 QQ 注入 collect ?qq=，产物写到 gate/packed/。
+ * @param {string|number} [qq] 请求者 QQ
  * @returns {Promise<string>} 绝对路径，失败 ''
  */
-export async function ensurePackedGachaTool() {
+export async function ensurePackedGachaTool(qq) {
+  const qqKey = String(qq ?? '').trim()
   const { stub, env, inner } = getGatePackPaths()
-  const existing = packedCandidates().find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
+  const outPath = packedPathForQq(qqKey)
 
   if (!fs.existsSync(stub) || !fs.existsSync(inner) || !fs.existsSync(env)) {
     logger?.warn?.(
       '[yoyo-plugin][gacha] 无法打包：缺少 gate/launcher/yoyo_gate_launcher.exe 或 gate/build/{yoyo-gate-inner.exe,.env}',
     )
-    return existing
+    return ''
   }
 
   let inject
   try {
-    inject = await resolveGatePackInject()
+    inject = await resolveGatePackInject({ qq: qqKey })
   } catch (err) {
     logger?.error?.(`[yoyo-plugin][gacha] 解析上传配置失败: ${err.message}`)
-    return existing
+    return ''
   }
-
-  if (!needsRepack(existing, inject)) return existing
 
   try {
-    logger?.info?.(`[yoyo-plugin][gacha] 正在打包 yoyo-gate.exe → ${inject.serverUrl}`)
-    packGateExe({ server: inject.serverUrl, token: inject.token })
-    writePackStamp(inject)
+    logger?.info?.(`[yoyo-plugin][gacha] 现场打包 yoyo-gate.exe → ${inject.serverUrl}`)
+    return packGateExe({ server: inject.serverUrl, token: inject.token, out: outPath })
   } catch (err) {
     logger?.error?.(`[yoyo-plugin][gacha] 打包失败: ${err.message}`)
-    return existing
+    return ''
   }
-
-  return packedCandidates().find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
 }
 
 /** @deprecated */
 export function getGachaToolPath() {
-  return packedCandidates().find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
+  return [
+    path.join(setting.path, TOOL_NAME),
+    path.join(gateDir(), TOOL_NAME),
+  ].find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
 }
 
 export function getGachaToolFileName() {
   return TOOL_NAME
 }
 
-/** 导入游戏数据帮助：采集工具 + 两步（账号整包，不单指抽卡） */
-export async function buildImportDataHelpMessages(rulePrefix = getDisplayPrefix()) {
-  const filePath = await ensurePackedGachaTool()
-  const fileNode = filePath
-    ? segment.file(filePath, TOOL_NAME)
-    : '（服务器打包失败：请确认 gate/build 下有 inner exe、.env，并有 launcher stub）'
+/**
+ * 群临时私聊纯文本（非好友也可）。对齐 yezi-plugin 踢出留言。
+ */
+async function sendGroupTempPrivateText(e, text) {
+  const bot = e?.bot || Bot
+  if (!bot?.sendApi) throw new Error('bot.sendApi 不可用')
+  return bot.sendApi('send_msg', {
+    message_type: 'private',
+    user_id: e.user_id,
+    group_id: e.group_id,
+    message: [{ type: 'text', data: { text: String(text) } }],
+  })
+}
 
-  return [
-    fileNode,
-    '1. 右键管理员运行悠悠采集器，等待数据采集完成',
+/**
+ * 生成半小时有效的专属下载信息（链接单独发，方便复制）
+ * @returns {Promise<{ error?: string, tip: string, urls: string[] }>}
+ */
+async function buildImportDownloadPayload(qq, rulePrefix = getDisplayPrefix()) {
+  const filePath = await ensurePackedGachaTool(qq)
+  if (!filePath) {
+    return {
+      error: '打包失败：请确认 gate/build 有 inner exe 与 .env，并有 launcher stub。',
+      tip: '',
+      urls: [],
+    }
+  }
+
+  const { issueDownloadTicket } = await import('../gate/download-ticket.js')
+  const { resolvePanelBaseUrls } = await import('./panel/panel-url.js')
+  const token = issueDownloadTicket({ filePath, qq })
+  const { custom, remote, all } = await resolvePanelBaseUrls()
+  const suffix = `/yoyo/download/yoyo-gate.exe?t=${encodeURIComponent(token)}`
+
+  const urls = []
+  const push = (bases) => {
+    if (!bases?.length) return
+    for (const base of bases) {
+      urls.push(`${String(base).replace(/\/$/, '')}${suffix}`)
+    }
+  }
+  // 只发可公网访问的地址，不展示内网
+  push(custom)
+  push(remote)
+  if (!urls.length) {
+    const fallback = custom[0] || remote[0] || all?.find(u => !/127\.0\.0\.1|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\./i.test(u))
+    if (fallback) urls.push(`${String(fallback).replace(/\/$/, '')}${suffix}`)
+  }
+
+  if (!urls.length) {
+    return {
+      error: '暂无可用公网下载地址，请检查 Yunzai HTTP / 面板域名配置',
+      tip: '',
+      urls: [],
+    }
+  }
+
+  const tip = [
+    '请复制地址到浏览器打开下载采集器（半小时内有效，勿转发）',
+    '1. 下载后右键管理员运行，等待数据采集完成',
     `2. ${rulePrefix}更新面板 / ${rulePrefix}抽卡记录`,
-  ]
+  ].join('\n')
+
+  return { tip, urls }
 }
 
 /**
@@ -169,20 +188,58 @@ export async function buildImportDataHelpMessages(rulePrefix = getDisplayPrefix(
  */
 export async function sendImportDataHelp(e, opts = {}) {
   const { preface = '' } = opts
+  const { rememberImportRequest } = await import('../gate/pending-import.js')
+  const inGroup = !!e?.isGroup
+
+  rememberImportRequest(e)
 
   if (preface) {
     await e.reply(preface)
   }
 
-  const messages = await buildImportDataHelpMessages(getDisplayPrefix())
-  const forward = await utils.makeForwardMsg(e, messages, '悠悠导入数据帮助')
-  await e.reply(forward)
+  try {
+    const { error, tip, urls } = await buildImportDownloadPayload(e?.user_id, getDisplayPrefix())
+    if (error) {
+      await e.reply(error)
+      return true
+    }
+
+    const sendPrivate = async (text) => {
+      if (inGroup) await sendGroupTempPrivateText(e, text)
+      else await e.reply(text)
+    }
+
+    await sendPrivate(tip)
+    for (const url of urls) {
+      await sendPrivate(url)
+    }
+
+    if (inGroup) {
+      await e.reply('已发送地址，请查看私聊信息')
+    }
+  } catch (err) {
+    logger?.error?.(`[yoyo-plugin] 导入数据私聊发送失败: ${err?.message || err}`)
+    await e.reply(
+      inGroup
+        ? '私聊发送失败，请确认 Bot 能向你发起群临时会话后再试'
+        : `发送失败：${err?.message || err}`,
+      true,
+    )
+  }
   return true
 }
 
 /** @deprecated 使用 sendImportDataHelp */
 export const sendGachaHelp = sendImportDataHelp
-/** @deprecated 使用 buildImportDataHelpMessages */
+
+/** @deprecated 现改为临时下载链接文案 */
+export async function buildImportDataHelpMessages(rulePrefix = getDisplayPrefix(), qq = '') {
+  const { error, tip, urls } = await buildImportDownloadPayload(qq, rulePrefix)
+  if (error) return [error]
+  return [tip, ...urls]
+}
+
+/** @deprecated */
 export const buildGachaHelpMessages = buildImportDataHelpMessages
 
 class User {

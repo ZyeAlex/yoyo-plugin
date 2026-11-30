@@ -1,5 +1,5 @@
 import plugin from '#plugin'
-import user, { sendImportDataHelp } from '#user'
+import user, { sendImportDataHelp, resolveTargetQq } from '#user'
 import setting from '#setting'
 
 export const Account = plugin({
@@ -13,11 +13,11 @@ export const Account = plugin({
     },
     {
       // #导入数据 / #导入帮助 / #抽卡帮助 等：下发采集器帮助（不再手动导入 JSON）
-      reg: '^#(导入数据(帮助)?|导入帮助|抽卡帮助|抽卡(教程|说明|指南))$',
+      reg: '^#?(导入数据(帮助)?|导入帮助|抽卡帮助|抽卡(教程|说明|指南))$',
       fnc: showImportDataHelp,
     },
     {
-      reg: '^#(更新)?面板$',
+      reg: '^#?(更新)?面板$',
       fnc: showPanelTodo,
     },
   ],
@@ -50,12 +50,13 @@ async function showPanelTodo(e) {
   return true
 }
 
-// 查看 / 切换已绑定 UID
+// 查看 / 切换已绑定 UID；@他人时仅查看对方，不可改对方 active
 async function uid(e, uidOrIndex) {
-  const qq = e.user_id
+  const qq = resolveTargetQq(e)
+  const isOther = qq && qq !== String(e.user_id)
   let info
   try {
-    if (uidOrIndex) {
+    if (uidOrIndex && !isOther) {
       info = await user.changeUids(qq, uidOrIndex)
     } else {
       info = await user.getUserInfo(qq)

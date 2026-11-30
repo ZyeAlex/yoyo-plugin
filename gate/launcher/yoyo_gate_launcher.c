@@ -19,6 +19,12 @@ static int die(const wchar_t *msg) {
   return 1;
 }
 
+static int die_le(const wchar_t *msg, DWORD err) {
+  wchar_t buf[512];
+  wsprintfW(buf, L"%s\n错误码: %lu", msg, (unsigned long)err);
+  return die(buf);
+}
+
 static void fill_magic(BYTE out[MAGIC_LEN]) {
   /* 16 字节标记；逐字节写入，避免编译进可被误匹配的长字面量（与 pack.py 一致） */
   out[0] = 'Y';
@@ -136,21 +142,31 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE hp, LPSTR cmd, int show) {
   wchar_t temp[MAX_PATH];
   if (!GetTempPathW(MAX_PATH, temp)) {
     free(self);
-    return die(L"无法获取临时目录");
+    return die_le(L"无法获取临时目录", GetLastError());
   }
+  /* 每次独立目录，避免多人/多次运行共用 yoyo-gate-run 时被杀软或旧进程锁文件 */
   wchar_t dir[MAX_PATH];
-  wsprintfW(dir, L"%syoyo-gate-run", temp);
+  wsprintfW(dir, L"%syoyo-gate-run-%lu", temp, (unsigned long)GetCurrentProcessId());
   if (!ensure_dir(dir)) {
+    DWORD err = GetLastError();
     free(self);
-    return die(L"无法创建运行目录");
+    return die_le(L"无法创建运行目录", err);
   }
 
   wchar_t env_path[MAX_PATH], exe_path[MAX_PATH];
   wsprintfW(env_path, L"%s\\.env", dir);
   wsprintfW(exe_path, L"%s\\yoyo-gate-inner.exe", dir);
-  if (!write_file(env_path, env_data, env_len) || !write_file(exe_path, exe_data, exe_len)) {
+  DeleteFileW(env_path);
+  DeleteFileW(exe_path);
+  if (!write_file(env_path, env_data, env_len)) {
+    DWORD err = GetLastError();
     free(self);
-    return die(L"写出内嵌文件失败");
+    return die_le(L"写出内嵌 .env 失败（可换目录或以管理员运行）", err);
+  }
+  if (!write_file(exe_path, exe_data, exe_len)) {
+    DWORD err = GetLastError();
+    free(self);
+    return die_le(L"写出内嵌 exe 失败（杀软拦截或磁盘权限不足）", err);
   }
   free(self);
 

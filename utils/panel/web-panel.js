@@ -101,11 +101,38 @@ function sendPanel(_req, res) {
   res.type('html').send(html)
 }
 
+/** 把全局 express.json 限额抬高（默认 100kb，大号观测记录会 413） */
+function raiseExpressBodyLimit(app, limit = '64mb') {
+  const stack = app?.router?.stack || app?._router?.stack
+  if (!Array.isArray(stack)) return 0
+  let n = 0
+  for (const layer of stack) {
+    const name = layer?.name || layer?.handle?.name || ''
+    if (name === 'jsonParser') {
+      layer.handle = express.json({ limit })
+      n++
+    } else if (name === 'urlencodedParser') {
+      layer.handle = express.urlencoded({ extended: false, limit })
+      n++
+    } else if (name === 'rawParser') {
+      layer.handle = express.raw({ limit })
+      n++
+    } else if (name === 'textParser') {
+      layer.handle = express.text({ limit })
+      n++
+    }
+  }
+  if (n) logger?.info?.(`[yoyo-plugin] Bot.express body limit → ${limit} (${n} parsers)`)
+  return n
+}
+
 export function registerWebPanel() {
   if (!Bot?.express) {
     logger.warn('[yoyo-plugin] Bot.express 不可用，跳过 /yoyo 面板注册')
     return
   }
+
+  raiseExpressBodyLimit(Bot.express, '64mb')
 
   // 确保 Gate 上传 Token 已落盘（供 /yoyo/gate/collect 与打包 .env）
   import('../../gate/collect.js')
@@ -135,11 +162,11 @@ export function registerWebPanel() {
   // yoyo-gate 自动上传（不走面板登录；Bearer = chatGateUploadToken）
   router.post(
     '/gate/collect',
-    express.json({ limit: '20mb' }),
+    express.json({ limit: '64mb' }),
     async (req, res) => {
       try {
         const { handleGateCollect } = await import('../../gate/collect.js')
-        handleGateCollect(req, res)
+        await handleGateCollect(req, res)
       } catch (err) {
         logger.error(`[yoyo-plugin] /gate/collect 失败: ${err.message}`)
         res.status(500).type('json').send({ ok: false, message: err.message || 'collect failed' })
@@ -256,9 +283,24 @@ export function registerWebPanel() {
     }
   })
 
-  // 抽卡导出工具：始终提供打包后的单文件（缺则现场 pack）
+  // 专属采集器：?t=票据（半小时）；无票据则现场打无 QQ 包（兼容旧直链）
   router.get('/download/yoyo-gate.exe', async (req, res) => {
     try {
+      const ticket = String(req.query?.t || req.query?.token || '').trim()
+      if (ticket) {
+        const { peekDownloadTicket } = await import('../../gate/download-ticket.js')
+        const rec = peekDownloadTicket(ticket)
+        if (!rec?.filePath) {
+          return res.status(404).type('text').send('download link expired or invalid')
+        }
+        return res.download(rec.filePath, 'yoyo-gate.exe', err => {
+          if (err && !res.headersSent) {
+            logger?.warn?.(`[yoyo-plugin] 专属下载失败: ${err.message}`)
+            res.status(500).type('text').send('download failed')
+          }
+        })
+      }
+
       const { ensurePackedGachaTool } = await import('../user.js')
       const target = await ensurePackedGachaTool()
       if (!target) {
