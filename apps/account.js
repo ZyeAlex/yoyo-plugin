@@ -5,6 +5,7 @@ import game from '#game'
 import render, { buildPanelKey, clearPanelCache } from '#render'
 import { loadUidData } from '../utils/gacha/analyze.js'
 import { buildUidList, buildUidPanel } from '../utils/panel/uid-panel.js'
+import { buildCharacterPanel } from '../utils/panel/character-panel.js'
 
 export const Account = plugin({
   name: '[悠悠助手]账号',
@@ -23,6 +24,10 @@ export const Account = plugin({
     {
       reg: '^#?(更新)?面板$',
       fnc: showPanel,
+    },
+    {
+      reg: '^#?(?!更新)(.{1,10}?)面板$',
+      fnc: showCharacterPanel,
     },
   ],
 })
@@ -110,6 +115,61 @@ async function showPanel(e) {
   return await render(e, 'panel/index', view, {
     cache: 'panel',
     cacheKey: buildPanelKey(uid, 'panel/index'),
+  })
+}
+
+async function showCharacterPanel(e, nameRaw) {
+  const rulePrefix = getDisplayPrefix()
+  const name = String(nameRaw || '').trim()
+  if (!name) return false
+
+  const qq = resolveTargetQq(e)
+  const isOther = qq && qq !== String(e.user_id)
+  const uid = await user.getActiveUid(qq)
+
+  if (!uid) {
+    await e.reply(
+      isOther
+        ? '对方还没有账号数据哦~'
+        : `你还没有账号数据哦~ 请发「${rulePrefix}导入数据」采集后再试。`,
+    )
+    return true
+  }
+
+  const uidData = loadUidData(uid, setting.yunzaiPath)
+  if (!uidData) {
+    await e.reply(
+      isOther
+        ? `对方 UID ${uid} 还没有游戏数据。`
+        : `当前 UID ${uid} 还没有游戏数据。请发「${rulePrefix}导入数据」采集后再试。`,
+    )
+    return true
+  }
+
+  const heroId = game.getHeroId(name)
+  if (!heroId) {
+    await e.reply(`没有找到角色「${name}」`)
+    return true
+  }
+
+  const view = buildCharacterPanel(uidData, heroId, {
+    heroMap: game.heros,
+    spirits: game.spirits,
+    accessories: game.accessories,
+  })
+  if (!view) {
+    const official = game.heros?.[heroId]?.name || name
+    await e.reply(
+      isOther
+        ? `对方还没有「${official}」`
+        : `当前 UID 还没有「${official}」`,
+    )
+    return true
+  }
+
+  return await render(e, 'panel/character', view, {
+    cache: 'panel',
+    cacheKey: `${uid}/char/${heroId}`,
   })
 }
 
