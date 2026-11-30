@@ -1,293 +1,433 @@
-/* ========== 悠悠帮助 · 蓝色星原：旅谣 ==========
- * 清新明亮 / 治愈柔和 / 手机端一行三列
- * 顶部：居左风景底标题（与分组同宽）；底部 logo + yoyo-plugin
- */
+/* 涂山小玉 · 悠悠帮助；由独立帮助主题移植，沿用插件原生渲染与权限过滤。 */
+@font-face { font-family: "YoyoTitleFont"; src: url("../common/font/title01.otf"); font-display: swap; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      display: inline-block;
+      width: max-content;
+      background: transparent;
+      text-rendering: geometricPrecision;
 
-html {
-  background:
-    radial-gradient(ellipse 120% 60% at 80% -10%, rgba(120, 190, 255, 0.45), transparent 55%),
-    radial-gradient(ellipse 90% 50% at 10% 0%, rgba(255, 236, 180, 0.28), transparent 50%),
-    linear-gradient(180deg, #cfe4f8 0%, #e8f2fb 38%, #f3f7fc 100%) !important;
-}
+    }
+    #container {
+      width: 900px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, #fff8fb 0%, #fdebf3 42%, #f9eef9 76%, #fff7f4 100%);
+      color: #24101c;
+      font-family: "Noto Sans CJK SC", "WenQuanYi Micro Hei", "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding: 26px 24px 24px;
+    }
+    /* Traditional subtle Seigaiha / Sakura diamond lattice background */
+    .washi-pattern {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(204, 43, 78, 0.075) 1.35px, transparent 1.35px),
+        radial-gradient(rgba(200, 148, 70, 0.07) 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      z-index: 0;
+    }
+    .top-mizuhiki {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 7px;
+      background: linear-gradient(90deg, #b91c3b 0%, #e65c84 35%, #d6a253 50%, #e65c84 65%, #b91c3b 100%);
+      z-index: 5;
+    }
+    .bg-ornament {
+      position: absolute;
+      top: 0; left: 0; width: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .wrap {
+      position: relative;
+      z-index: 3;
+    }
 
-body {
-  background: transparent !important;
-}
+    /* === HERO SCROLL BANNER === */
+    .hero-scroll {
+      position: relative;
+      border-radius: 24px;
+      background: linear-gradient(125deg, #ffffff 0%, #fff2f7 48%, #fbe2ef 82%, #f5dcf0 100%);
+      border: 2px solid rgba(204, 43, 78, 0.34);
+      box-shadow:
+        0 12px 28px rgba(185, 28, 59, 0.10),
+        inset 0 0 0 3px rgba(255, 255, 255, 0.82);
+      padding: 24px 26px 22px;
+      min-height: 292px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    /* Gold inner corner brackets */
+    .hero-scroll::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 18px;
+      border: 1px solid rgba(206, 152, 74, 0.42);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .moon-halo {
+      position: absolute;
+      right: 26px;
+      top: -18px;
+      width: 336px;
+      height: 336px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 214, 234, 0.78) 54%, rgba(232, 162, 212, 0.25) 76%, rgba(255,255,255,0) 100%);
+      border: 1.5px dashed rgba(206, 152, 74, 0.55);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .faction-crest {
+      position: absolute;
+      right: 295px;
+      top: 16px;
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      opacity: 0.14;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .xiaoyu-art {
+      position: absolute;
+      right: -18px;
+      top: -8px;
+      width: 452px;
+      height: 322px;
+      object-fit: contain;
+      object-position: center top;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 20px rgba(136, 22, 58, 0.18));
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 9%), linear-gradient(to bottom, rgba(0,0,0,1) 83%, rgba(0,0,0,0) 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 9%), linear-gradient(to bottom, rgba(0,0,0,1) 83%, rgba(0,0,0,0) 100%);
+      mask-composite: intersect;
+    }
 
-/* 帮助页自管页脚，隐藏通用 copyright（含群号） */
-.copyright {
-  display: none !important;
-}
+    .hero-left {
+      position: relative;
+      z-index: 5;
+      max-width: 458px;
+    }
+    .tag-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .crimson-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4.5px 13px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b91c3b, #db2763);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      box-shadow: 0 3px 10px rgba(185, 28, 59, 0.25);
+    }
+    .gold-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fff9eb;
+      border: 1.5px solid #deb062;
+      color: #7c4a0d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .gold-pill img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
 
-/* 帮助页不用通用 .head / .main 玻璃块，整页自管 */
-.help-page {
-  position: relative;
-  width: 830px;
-  padding: 0 0 8px;
-  margin-top: 16px;
-  overflow: hidden;
-}
+    .title-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 5px;
+    }
+    .main-title {
+      font-family: "YoyoTitleFont", "Noto Serif CJK SC", "Noto Sans CJK SC", serif;
+      font-size: 44px;
+      font-weight: 900;
+      line-height: 1.12;
+      color: #260d1c;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 0 #ffffff;
+    }
+    .hanko-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 7px;
+      border: 2px solid #c82545;
+      color: #c82545;
+      background: rgba(255, 245, 247, 0.92);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      transform: rotate(-3deg);
+      box-shadow: 0 2px 6px rgba(200, 37, 69, 0.12);
+    }
+    .hero-subtitle {
+      font-size: 15.2px;
+      font-weight: 700;
+      color: #593246;
+      line-height: 1.48;
+    }
 
-/* ---------- Hero：居左、与下方分组同宽 ---------- */
-.help-hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  width: auto;
-  height: 108px;
-  margin: 0 14px 14px;
-  padding: 0 28px 0 26px;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background:
-    linear-gradient(
-      100deg,
-      rgba(248, 252, 255, 0.94) 0%,
-      rgba(236, 246, 255, 0.78) 38%,
-      rgba(220, 236, 250, 0.35) 68%,
-      rgba(200, 225, 245, 0.12) 100%
-    ),
-    url("../common/pet/background.png") right 30% / cover no-repeat;
-  box-shadow:
-    0 6px 18px rgba(40, 80, 130, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
+    .ema-quote {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid rgba(219, 39, 99, 0.30);
+      box-shadow: 0 4px 14px rgba(185, 28, 59, 0.06);
+    }
+    .ema-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #ffe4ef, #f3d9fa);
+      border: 2px solid #d99b43;
+      box-shadow: 0 0 0 2px #fce7f3;
+      flex-shrink: 0;
+    }
+    .ema-speaker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.2px;
+      font-weight: 800;
+      color: #b91c3b;
+      margin-bottom: 2px;
+    }
+    .ema-text {
+      font-size: 14.2px;
+      line-height: 1.48;
+      color: #281220;
+    }
 
-.help-hero-bar {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  width: 4px;
-  height: 42px;
-  margin-top: -21px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #f0d070 0%, #e0b84a 40%, #3a8fd6 100%);
-  box-shadow: 0 0 8px rgba(224, 184, 74, 0.35);
-}
+    .prefix-bar {
+      position: relative;
+      z-index: 5;
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(206, 152, 74, 0.45);
+      width: fit-content;
+    }
+    .prefix-label {
+      font-size: 13.2px;
+      font-weight: 800;
+      color: #6b344d;
+    }
+    .prefix-chip {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #b91c3b;
+      background: #ffe8f0;
+      border: 1px solid #f4a4c0;
+      padding: 1.5px 9px;
+      border-radius: 7px;
+    }
 
-.help-title {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  padding-left: 12px;
-  font-family: title01, "PingFang SC", sans-serif;
-  font-size: 44px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  line-height: 1.15;
-  color: #143860;
-  text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 10px rgba(255, 255, 255, 0.55);
-}
+    /* === SECTION CARDS === */
+    .groups-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .group-card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1.5px solid rgba(204, 43, 78, 0.28);
+      box-shadow: 0 8px 20px rgba(185, 28, 59, 0.065);
+      overflow: hidden;
+    }
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 18px;
+      background: linear-gradient(90deg, #fff0f5 0%, #fdf4fa 65%, #fffaf2 100%);
+      border-bottom: 1.5px solid rgba(204, 43, 78, 0.18);
+    }
+    .group-title-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bell-knot {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #c82545, #e3537b);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(200, 37, 69, 0.25);
+    }
+    .group-name {
+      font-size: 19px;
+      font-weight: 900;
+      color: #240f1c;
+      letter-spacing: 0.5px;
+    }
+    .group-count {
+      font-size: 12.8px;
+      font-weight: 800;
+      color: #9f1c3f;
+      background: #ffe4ee;
+      border: 1px solid #f5a9c4;
+      padding: 2.5px 11px;
+      border-radius: 999px;
+    }
 
-/* ---------- 分组内容 ---------- */
-.help-body {
-  padding: 0 14px 4px;
-  margin: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  overflow: visible;
-}
+    .cmd-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 16px;
+    }
+    .cmd-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px 16px;
+    }
 
-.help-group {
-  position: relative;
-  margin-bottom: 14px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(245, 250, 255, 0.7) 100%
-  );
-  border: 1px solid rgba(120, 160, 200, 0.38);
-  box-shadow:
-    0 6px 18px rgba(40, 80, 130, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
+    .cmd-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #fffbfd;
+      border: 1.5px solid #f8d5e4;
+    }
+    .icon-medallion {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ffe6f1 72%, #f8cde2 100%);
+      border: 1.5px solid #deb062;
+      box-shadow: inset 0 0 0 2px #ffffff, 0 3px 8px rgba(185, 28, 59, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .icon-medallion img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+    }
+    .cmd-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cmd-line {
+      font-size: 16.4px;
+      font-weight: 900;
+      color: #240f1c;
+      line-height: 1.28;
+      word-break: break-all;
+    }
+    .cmd-pfx {
+      color: #c82545;
+      font-weight: 900;
+      margin-right: 1px;
+    }
+    .cmd-desc {
+      font-size: 14px;
+      font-weight: 500;
+      color: #4c2d3e;
+      line-height: 1.38;
+    }
 
-/* 四角星金框线 — 旅谣式饰框 */
-.help-group::before,
-.help-group::after {
-  content: "";
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 1.5px solid rgba(224, 184, 74, 0.8);
-  z-index: 4;
-  pointer-events: none;
-}
+    /* === FOOTER === */
+    .scroll-footer {
+      margin-top: 15px;
+      padding: 11px 18px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1.5px solid rgba(204, 43, 78, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(185, 28, 59, 0.06);
+    }
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .footer-logo {
+      height: 34px;
+      width: auto;
+      object-fit: contain;
+    }
+    .footer-tip {
+      font-size: 14px;
+      font-weight: 700;
+      color: #361929;
+    }
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .soul-mini {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1.5px solid #deb062;
+    }
+    .footer-brand {
+      font-size: 12.8px;
+      font-weight: 900;
+      color: #b91c3b;
+      letter-spacing: 0.5px;
+    }
 
-.help-group::before {
-  top: 7px;
-  left: 7px;
-  border-right: none;
-  border-bottom: none;
-  border-radius: 3px 0 0 0;
-}
-
-.help-group::after {
-  top: 7px;
-  right: 7px;
-  border-left: none;
-  border-bottom: none;
-  border-radius: 0 3px 0 0;
-}
-
-.help-group-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 18px 10px 16px;
-  background: linear-gradient(
-    90deg,
-    rgba(45, 105, 168, 0.95) 0%,
-    rgba(70, 140, 195, 0.88) 55%,
-    rgba(120, 175, 215, 0.55) 100%
-  );
-  border-bottom: 1px solid rgba(255, 230, 160, 0.35);
-  position: relative;
-}
-
-.help-group-ornament {
-  width: 10px;
-  height: 10px;
-  background: linear-gradient(135deg, #fff6c8, #e0b84a);
-  transform: rotate(45deg);
-  box-shadow: 0 0 8px rgba(224, 184, 74, 0.5);
-  flex-shrink: 0;
-}
-
-.help-group-title {
-  flex: 1;
-  font-family: title02, "PingFang SC", sans-serif;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #f8fbff;
-  text-shadow: 0 1px 2px rgba(20, 50, 90, 0.35);
-}
-
-/* ---------- 3 列网格（独立小格，手机端清晰可点） ---------- */
-.help-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 10px 10px 12px;
-  background: transparent;
-}
-
-.help-item {
-  min-width: 0;
-  min-height: 88px;
-  padding: 10px 8px 10px 8px;
-  display: flex;
-  align-items: center;
-  gap: 0;
-  background: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(236, 245, 255, 0.72) 100%
-  );
-  border: 1px solid rgba(130, 168, 205, 0.32);
-  border-radius: 14px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  overflow: hidden;
-}
-
-.help-item-icon {
-  width: 52px;
-  height: 52px;
-  margin-right: 8px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 28%, #ffffff 0%, #e8f3ff 55%, #d4e6f8 100%);
-  border: 2px solid rgba(224, 184, 74, 0.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 0 0 2px rgba(255, 255, 255, 0.65),
-    0 2px 6px rgba(40, 80, 130, 0.1);
-  position: relative;
-}
-
-.help-item-icon img {
-  max-width: 78%;
-  max-height: 78%;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(20, 50, 90, 0.12));
-}
-
-.help-item-text {
-  flex: 1 1 0%;
-  min-width: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.help-item-cmd {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.28;
-  letter-spacing: 0.01em;
-  color: #16365c;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.help-pfx {
-  color: #c99218;
-  margin-right: 1px;
-  font-weight: 900;
-}
-
-.help-item-desc {
-  margin-top: 4px;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.4;
-  color: #5b738c;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-/* 版权条在亮色底上更清晰 —— 帮助页改用 .help-footer */
-.help-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 4px 20px 12px;
-  margin-top: 2px;
-}
-
-.help-footer-logo {
-  height: 52px;
-  width: auto;
-  display: block;
-  filter: drop-shadow(0 2px 6px rgba(40, 90, 150, 0.15));
-}
-
-.help-footer-name {
-  font-family: title02, "PingFang SC", sans-serif;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: #3d5f82;
-}
+/* 覆盖公共布局宽度；仅帮助页加载此样式，不影响其他图鉴。 */
+html, body { width: 900px; margin: 0; padding: 0; background: transparent !important; }
+.copyright { display: none !important; }
+.cmd-cell { min-width: 0; }
+.footer-left { min-width: 0; }
+.footer-tip { line-height: 1.5; }
