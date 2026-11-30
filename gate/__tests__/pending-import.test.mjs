@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   rememberImportRequest,
   takeImportRequest,
+  buildImportSuccessText,
 } from '../pending-import.js'
 
 test('rememberImportRequest + takeImportRequest is one-shot', () => {
@@ -22,4 +23,15 @@ test('rememberImportRequest + takeImportRequest is one-shot', () => {
 
 test('takeImportRequest returns null when no pending user', () => {
   assert.equal(takeImportRequest('no-such-user'), null)
+})
+
+test('buildImportSuccessText includes nickname when present', () => {
+  assert.equal(
+    buildImportSuccessText({ uid: '14366704205', nickname: '子叶' }),
+    '数据导入成功\nUID：14366704205（子叶）',
+  )
+  assert.equal(
+    buildImportSuccessText({ uid: '14366704205' }),
+    '数据导入成功\nUID：14366704205',
+  )
 })
