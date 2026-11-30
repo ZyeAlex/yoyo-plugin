@@ -84,8 +84,8 @@ export const SPIRIT_POOLS = {
   },
 }
 
-/** 展示顺序：限定角色池 -> 常驻角色池 -> 新手池 */
-export const CHARACTER_POOL_ORDER = [1, 9, 8]
+/** 展示顺序：限定角色池 -> 常驻角色池（新手池不展示） */
+export const CHARACTER_POOL_ORDER = [1, 9]
 /** 展示顺序：限定灵子池 -> 常驻灵子池（放在角色池下方） */
 export const SPIRIT_POOL_ORDER = [2, 10]
 
@@ -650,12 +650,11 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
 
   const limitedPool = pools.find(p => p.category === 1)
   const standardPool = pools.find(p => p.category === 9)
-  const beginnerPool = pools.find(p => p.category === 8)
   const spiritLimitedPool = spiritPools.find(p => p.category === 2)
   const spiritStandardPool = spiritPools.find(p => p.category === 10)
 
   const limitedFiveCount = characterFiveStars.filter(x => x.category === 1).length
-  const standardFiveCount = characterFiveStars.filter(x => x.category === 9 || x.category === 8).length
+  const standardFiveCount = characterFiveStars.filter(x => x.category === 9).length
   const spiritFiveCount = spiritFiveStars.length
   const limitedSpiritFiveCount = spiritFiveStars.filter(x => x.isLimited).length
   const standardSpiritFiveCount = spiritFiveCount - limitedSpiritFiveCount
@@ -695,9 +694,6 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
   if (maxSameChar >= 3) {
     badges.push({ label: '一往情深', style: 'pink' })
   }
-  if (beginnerPool && beginnerPool.fiveStars.some(x => x.pity <= 15)) {
-    badges.push({ label: '新手福星', style: 'cyan' })
-  }
   if (characterFiveStars.some(x => x.pity <= 15) && badges.length < 4) {
     badges.push({ label: '欧气爆棚', style: 'gold' })
   }
@@ -713,6 +709,13 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
 
   const visiblePools = pools.filter(p => p.totalPulls > 0)
   const visibleSpiritPools = spiritPools.filter(p => p.totalPulls > 0)
+  // 轨迹展示：限定角色 → 限定灵子 → 常驻角色 → 常驻灵子
+  const visibleTrackPools = [
+    ...visiblePools.filter(p => p.isLimited),
+    ...visibleSpiritPools.filter(p => p.isLimited),
+    ...visiblePools.filter(p => !p.isLimited),
+    ...visibleSpiritPools.filter(p => !p.isLimited),
+  ]
 
   return {
     uid,
@@ -728,7 +731,6 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
     spiritFiveCount,
     limitedSpiritFiveCount,
     standardSpiritFiveCount,
-    beginnerAvgText: beginnerPool?.avgPityText ?? '—',
     limitedAvgText: limitedPool?.avgPityText ?? '—',
     standardAvgText: standardPool?.avgPityText ?? '—',
     spiritLimitedAvgText: spiritLimitedPool?.avgPityText ?? '—',
@@ -744,6 +746,7 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
     spiritPools,
     visiblePools,
     visibleSpiritPools,
+    visibleTrackPools,
   }
 }
 

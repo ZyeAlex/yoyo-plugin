@@ -617,7 +617,7 @@ body.yo-theme-light::before {
 /* 三栏角色池效率小卡 */
 .ap-pool-avgs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
 }
 

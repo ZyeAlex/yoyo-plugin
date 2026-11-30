@@ -377,10 +377,12 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
     account: { uid: 1481802317, nickname: '子叶' },
     gacha,
   })
-  assert.equal(res.totalPulls, 23 + 7)
-  assert.equal(res.fiveStarCount, 4)
+  // 新手池 (category 8) 不计入展示与汇总
+  assert.equal(res.totalPulls, 23)
+  assert.equal(res.fiveStarCount, 3)
   assert.equal(res.limitedFiveCount, 3)
-  assert.equal(res.standardFiveCount, 1)
+  assert.equal(res.standardFiveCount, 0)
+  assert.equal(res.visiblePools.some(p => p.category === 8), false)
 
   const limited = res.visiblePools.find(p => p.category === 1)
   assert.equal(limited.totalPulls, 23)
@@ -391,13 +393,12 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
 
   assert.equal(res.fiveStarSummary[0].name, '涂山小玉')
   assert.equal(res.fiveStarSummary[0].count, 3)
-  assert.equal(res.fiveStarSummary[1].name, '佩佩')
-  assert.equal(res.fiveStarSummary[1].count, 1)
+  assert.equal(res.fiveStarSummary.length, 1)
 
   const badgeLabels = res.badges.map(b => b.label)
   assert.ok(badgeLabels.includes('十连2金'))
   assert.ok(badgeLabels.includes('一往情深'))
-  assert.ok(badgeLabels.includes('新手福星'))
+  assert.equal(badgeLabels.includes('新手福星'), false)
 })
 
 test('analyzeCharacterGacha puts spirit five-stars under a separate summary below characters', () => {
@@ -451,6 +452,67 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
   assert.equal(res.visibleSpiritPools.length, 1)
   assert.equal(res.visibleSpiritPools[0].category, 2)
   assert.equal(res.visibleSpiritPools[0].fiveStarCount, 2)
+  // 轨迹顺序：限定角色 → 限定灵子（常驻角色插在限定灵子之后）
+  assert.deepEqual(res.visibleTrackPools.map(p => p.key), ['limited', 'spirit_limited'])
+})
+
+test('visibleTrackPools places limited spirit above standard character', () => {
+  const gacha = [
+    {
+      record_id: 'c-std',
+      category: 9,
+      item_id: 107003,
+      item_type: 1,
+      item_name: '阿比',
+      stars: 5,
+      reward_index: 0,
+      gacha_time_raw: 1,
+      time: '2026-11-01T00:00:00+08:00',
+    },
+    {
+      record_id: 'c-lim',
+      category: 1,
+      item_id: 101010,
+      item_type: 1,
+      item_name: '涂山小玉',
+      stars: 5,
+      reward_index: 0,
+      gacha_time_raw: 2,
+      time: '2026-11-02T00:00:00+08:00',
+    },
+    {
+      record_id: 's-lim',
+      category: 2,
+      item_id: 10122,
+      item_type: 9,
+      item_name: '花之舞',
+      stars: 5,
+      reward_index: 0,
+      gacha_time_raw: 3,
+      time: '2026-11-03T00:00:00+08:00',
+    },
+    {
+      record_id: 's-std',
+      category: 10,
+      item_id: 10050,
+      item_type: 9,
+      item_name: '魂引',
+      stars: 3,
+      reward_index: 0,
+      gacha_time_raw: 4,
+      time: '2026-11-04T00:00:00+08:00',
+    },
+  ]
+  const res = analyzeCharacterGacha({
+    format: 'yoyo-data',
+    account: { uid: 1, nickname: 't' },
+    gacha,
+  })
+  assert.deepEqual(
+    res.visibleTrackPools.map(p => p.key),
+    ['limited', 'spirit_limited', 'standard', 'spirit_standard'],
+  )
+  assert.equal(res.visibleTrackPools.find(p => p.key === 'standard').currentPity, 0)
 })
 
 test('buildUnboundTip includes binding instructions and tool download hints', () => {

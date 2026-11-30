@@ -175,16 +175,8 @@
         </div>
       </div>
 
-      <!-- 三栏分池每金效率 -->
+      <!-- 分池每金效率 -->
       <div class="ap-pool-avgs">
-        <div class="ap-avg-card is-beginner">
-          <div class="ap-avg-meta">
-            <span class="ap-avg-title">新手池出金</span>
-            <span class="ap-avg-sub">新手观测 · 30保底</span>
-          </div>
-          <div class="ap-avg-num">{{beginnerAvgText}}</div>
-        </div>
-
         <div class="ap-avg-card is-limited">
           <div class="ap-avg-meta">
             <span class="ap-avg-title">限定角色每金</span>
@@ -284,14 +276,14 @@
     </div>
   </section>
 
-  <!-- 角色分卡池星弦共鸣轨迹 -->
-  {{if visiblePools && visiblePools.length}}
+  <!-- 分卡池星弦共鸣轨迹：限定角色 → 限定灵子 → 常驻角色 → 常驻灵子 -->
+  {{if visibleTrackPools && visibleTrackPools.length}}
   <section class="ap-pools-section">
-    {{each visiblePools pool}}
-    <article class="ap-pool-card pool-key-{{pool.key}} {{if pool.isLimited}}is-limited-pool{{/if}}">
+    {{each visibleTrackPools pool}}
+    <article class="ap-pool-card pool-key-{{pool.key}} {{if pool.kind === 'spirit'}}is-spirit-pool{{/if}} {{if pool.isLimited}}is-limited-pool{{/if}}">
       <div class="ap-pool-header">
         <div class="ap-pool-title-left">
-          <span class="ap-pool-pillar"></span>
+          <span class="ap-pool-pillar {{if pool.kind === 'spirit'}}is-spirit{{/if}}"></span>
           <div class="ap-pool-title-texts">
             <div class="ap-pool-name-row">
               <span class="ap-pool-name">{{pool.name}}</span>
@@ -307,7 +299,7 @@
       </div>
 
       <div class="ap-tracks-list">
-        <!-- 当前已垫进度条 -->
+        {{if pool.currentPity > 0}}
         <div class="ap-track-row is-pity-row">
           <div class="ap-avatar-orb is-pity-orb">
             <span class="ap-orb-star">✦</span>
@@ -320,76 +312,11 @@
             </div>
           </div>
         </div>
-
-        <!-- 历史五星出金列表 -->
-        {{each pool.fiveStars item}}
-        <div class="ap-track-row">
-          <div class="ap-avatar-orb {{if item.isLimited}}is-limited{{/if}}">
-            <img
-              src="{{pluResPath}}/UI/tex_icon_hero_m_{{item.itemId}}.png"
-              onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/{{item.headIcon}}';}else if(!this.dataset.fb2){this.dataset.fb2=1;this.src='{{pluResPath}}/UI/tex_icon_hero_get_{{item.itemId}}.png';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
-              alt="{{item.name}}"
-            />
-          </div>
-          <div class="ap-bar-rail">
-            <span class="ap-rail-tick" style="left: 50%;"></span>
-            <span class="ap-rail-tick is-soft-pity" style="left: 78%;"></span>
-            <div class="ap-bar-ribbon tier-{{item.tier}}" style="width: {{item.barPercent}}%;">
-              <span class="ap-bar-hero-name">{{item.name}}</span>
-              <span class="ap-bar-spark">✦</span>
-            </div>
-            <div class="ap-bar-meta-right">
-              {{if item.time}}<span class="ap-bar-date">{{item.time.slice(5, 10)}}</span>{{/if}}
-              <span class="ap-bar-count">{{item.pity}}抽</span>
-              {{if item.isLucky}}<span class="ap-lucky-seal">✦ 小欧</span>{{/if}}
-            </div>
-          </div>
-        </div>
-        {{/each}}
-      </div>
-    </article>
-    {{/each}}
-  </section>
-  {{/if}}
-
-  <!-- 灵子分卡池星弦共鸣轨迹 -->
-  {{if visibleSpiritPools && visibleSpiritPools.length}}
-  <section class="ap-pools-section ap-spirit-pools">
-    {{each visibleSpiritPools pool}}
-    <article class="ap-pool-card is-spirit-pool {{if pool.isLimited}}is-limited-pool{{/if}}">
-      <div class="ap-pool-header">
-        <div class="ap-pool-title-left">
-          <span class="ap-pool-pillar is-spirit"></span>
-          <div class="ap-pool-title-texts">
-            <div class="ap-pool-name-row">
-              <span class="ap-pool-name">{{pool.name}}</span>
-              <span class="ap-pool-tag">{{pool.alias}} · {{pool.maxPity}}保底</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="ap-pool-stats-right">
-          <span class="ap-pool-summary">共 <b>{{pool.totalPulls}}</b> 抽 · <b>{{pool.fiveStarCount}}</b> 金</span>
-          <span class="ap-pool-avg-badge">平均 {{pool.avgPityText}}</span>
-        </div>
-      </div>
-
-      <div class="ap-tracks-list">
-        <div class="ap-track-row is-pity-row">
-          <div class="ap-avatar-orb is-pity-orb">
-            <span class="ap-orb-star">✦</span>
-          </div>
-          <div class="ap-pity-rail">
-            <div class="ap-pity-wave tier-{{pool.currentPityTier}}" style="width: {{pool.currentPityPercent}}%;"></div>
-            <div class="ap-pity-content">
-              <span class="ap-pity-current">已垫 <b>{{pool.currentPity}}</b> 抽</span>
-              <span class="ap-pity-left">距 {{pool.maxPity}} 保底还差 <b>{{pool.maxPity - pool.currentPity}}</b> 抽</span>
-            </div>
-          </div>
-        </div>
+        {{/if}}
 
         {{each pool.fiveStars item}}
         <div class="ap-track-row">
+          {{if pool.kind === 'spirit'}}
           <div class="ap-avatar-orb is-spirit {{if item.isLimited}}is-limited{{/if}}">
             <img
               src="{{pluResPath}}/UI/{{item.headIcon}}"
@@ -397,9 +324,18 @@
               alt="{{item.name}}"
             />
           </div>
+          {{else}}
+          <div class="ap-avatar-orb {{if item.isLimited}}is-limited{{/if}}">
+            <img
+              src="{{pluResPath}}/UI/tex_icon_hero_m_{{item.itemId}}.png"
+              onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/{{item.headIcon}}';}else if(!this.dataset.fb2){this.dataset.fb2=1;this.src='{{pluResPath}}/UI/tex_icon_hero_get_{{item.itemId}}.png';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+              alt="{{item.name}}"
+            />
+          </div>
+          {{/if}}
           <div class="ap-bar-rail">
             <span class="ap-rail-tick" style="left: 50%;"></span>
-            <span class="ap-rail-tick is-soft-pity" style="left: 75%;"></span>
+            <span class="ap-rail-tick is-soft-pity" style="left: {{if pool.kind === 'spirit'}}75%{{else}}78%{{/if}};"></span>
             <div class="ap-bar-ribbon tier-{{item.tier}}" style="width: {{item.barPercent}}%;">
               <span class="ap-bar-hero-name">{{item.name}}</span>
               <span class="ap-bar-spark">✦</span>
@@ -423,7 +359,7 @@
     <span class="ap-legend-item"><i class="ap-legend-gem tier-good"></i>欧气共鸣（角色≤45 / 灵子≤40）</span>
     <span class="ap-legend-item"><i class="ap-legend-gem tier-mid"></i>星轨平稳</span>
     <span class="ap-legend-item"><i class="ap-legend-gem tier-bad"></i>保底蓄力</span>
-    <span class="ap-legend-rule">· 弦定/羁点 100% 不歪 · 新手池 30 保底 · 灵子池 80 保底</span>
+    <span class="ap-legend-rule">· 弦定/羁点 100% 不歪 · 角色常驻 90 保底 · 灵子池 80 保底</span>
   </footer>
 </div>
 {{/block}}
