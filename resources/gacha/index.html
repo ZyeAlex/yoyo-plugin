@@ -165,8 +165,13 @@
         </div>
         <div class="ap-stat-sep"><span>✦</span></div>
         <div class="ap-stat-cell">
-          <div class="ap-stat-val is-gold">{{avgPityText}}<small>抽/金</small></div>
-          <div class="ap-stat-label">综合平均出金</div>
+          <div class="ap-stat-val is-gold">{{limitedAvgText}}<small>抽/金</small></div>
+          <div class="ap-stat-label">限定角色平均出金</div>
+        </div>
+        <div class="ap-stat-sep"><span>✦</span></div>
+        <div class="ap-stat-cell">
+          <div class="ap-stat-val is-gold">{{spiritLimitedAvgText}}<small>抽/金</small></div>
+          <div class="ap-stat-label">限定灵子平均出金</div>
         </div>
         <div class="ap-stat-sep"><span>✦</span></div>
         <div class="ap-stat-cell">
@@ -334,16 +339,14 @@
           </div>
           {{/if}}
           <div class="ap-bar-rail">
-            <span class="ap-rail-tick" style="left: 50%;"></span>
-            <span class="ap-rail-tick is-soft-pity" style="left: {{if pool.kind === 'spirit'}}75%{{else}}78%{{/if}};"></span>
-            <div class="ap-bar-ribbon tier-{{item.tier}}" style="width: {{item.barPercent}}%;">
+            <div class="ap-bar-ribbon tier-{{item.tier}}" style="width: {{item.barPercent}}%;"></div>
+            <div class="ap-bar-content">
               <span class="ap-bar-hero-name">{{item.name}}</span>
-              <span class="ap-bar-spark">✦</span>
-            </div>
-            <div class="ap-bar-meta-right">
-              {{if item.time}}<span class="ap-bar-date">{{item.time.slice(5, 10)}}</span>{{/if}}
-              <span class="ap-bar-count">{{item.pity}}抽</span>
-              {{if item.isLucky}}<span class="ap-lucky-seal">✦ 小欧</span>{{/if}}
+              <span class="ap-bar-side">
+                {{if item.time}}<span class="ap-bar-date">{{item.time.slice(5, 10)}}</span>{{/if}}
+                <span class="ap-bar-count">{{item.pity}}抽</span>
+                {{if item.isLucky}}<span class="ap-lucky-seal">小欧</span>{{/if}}
+              </span>
             </div>
           </div>
         </div>

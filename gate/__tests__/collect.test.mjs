@@ -50,7 +50,7 @@ test('parseYoyoData + saveUidData works for collect payload shape', async () => 
   try {
     const payload = {
       format: 'yoyo-data',
-      schema_version: 1,
+      schema_version: 2,
       resource_version: '1',
       account: { uid: 999001, nickname: 't', level: 1 },
       characters: [],
@@ -63,7 +63,7 @@ test('parseYoyoData + saveUidData works for collect payload shape', async () => 
           item_type: 1,
           item_name: 'x',
           stars: 4,
-          reward_index: 0,
+          reward_index: 1,
           gacha_time_raw: 1,
           time: '2026-01-01T00:00:00+08:00',
         },

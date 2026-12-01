@@ -130,18 +130,40 @@ function compareRecordId(a, b) {
   return 0
 }
 
+/** data.json v2：reward_index 从 1 开始（本条内第几发，1=最先抽） */
 export function getRecordUniqueKey(record) {
-  return `${String(record.record_id)}_${Number(record.reward_index ?? 0)}`
+  return `${String(record.record_id)}_${Number(record.reward_index ?? 1)}`
 }
 
+/**
+ * 接收端统一排序：时间升序 → record_id → reward_index 升序
+ * （同十连时间相同，只能靠 reward_index；1 最先 → 10 最后）
+ */
 export function sortRecordsAsc(records) {
   return [...records].sort((a, b) => {
     const timeDiff = Number(a.gacha_time_raw ?? 0) - Number(b.gacha_time_raw ?? 0)
     if (timeDiff !== 0) return timeDiff
     const idDiff = compareRecordId(a.record_id, b.record_id)
     if (idDiff !== 0) return idDiff
-    return Number(a.reward_index ?? 0) - Number(b.reward_index ?? 0)
+    return Number(a.reward_index ?? 1) - Number(b.reward_index ?? 1)
   })
+}
+
+/** 规范化单条观测：record_id 强制字符串；去掉 v1 废弃字段 */
+export function normalizeGachaRecord(rec) {
+  if (!rec || typeof rec !== 'object') return null
+  if (rec.record_id == null) return null
+  const rewardIndex = Number(rec.reward_index ?? 1)
+  const out = {
+    record_id: String(rec.record_id),
+    category: Number(rec.category),
+    item_id: Number(rec.item_id),
+    item_type: Number(rec.item_type),
+    reward_index: Number.isFinite(rewardIndex) && rewardIndex > 0 ? rewardIndex : 1,
+    gacha_time_raw: Number(rec.gacha_time_raw ?? 0),
+    time: rec.time != null ? String(rec.time) : '',
+  }
+  return out
 }
 
 function isMissingItemName(name, itemId) {
@@ -262,12 +284,21 @@ export function parseYoyoData(rawInput) {
   }
 
   const account = parsed.account && typeof parsed.account === 'object' ? parsed.account : {}
+  // 去掉已废弃的 player_id，避免下游误用
+  if ('player_id' in account) delete account.player_id
+
+  const gacha = parsed.gacha
+    .map((row) => normalizeGachaRecord(row))
+    .filter(Boolean)
+
   return {
     ...parsed,
+    schema_version: Number(parsed.schema_version ?? 2) || 2,
     account,
     characters: Array.isArray(parsed.characters) ? parsed.characters : [],
     items: Array.isArray(parsed.items) ? parsed.items : [],
-    gacha: parsed.gacha,
+    equipment: Array.isArray(parsed.equipment) ? parsed.equipment : [],
+    gacha,
     uid: String(uid),
     nickname: String(account.nickname ?? ''),
   }
@@ -278,26 +309,50 @@ export function parseGachaPayload(rawInput) {
   return parseYoyoData(rawInput)
 }
 
+/**
+ * gacha 增量合并（data.json v2）：
+ * - 主键 (record_id, reward_index)
+ * - 已存在：默认保留旧值；仅当 item_id / category 冲突时覆盖并记入 conflicts
+ * - 不依赖上传数组顺序
+ */
 export function mergeGachaRecords(existingRecords = [], incomingRecords = []) {
   const map = new Map()
-  for (const rec of existingRecords) {
+  for (const raw of existingRecords) {
+    const rec = normalizeGachaRecord(raw) || raw
     if (!rec || rec.record_id == null) continue
     map.set(getRecordUniqueKey(rec), rec)
   }
 
   let addedCount = 0
-  for (const rec of incomingRecords) {
+  const conflicts = []
+  for (const raw of incomingRecords) {
+    const rec = normalizeGachaRecord(raw) || raw
     if (!rec || rec.record_id == null) continue
     const key = getRecordUniqueKey(rec)
     if (!map.has(key)) {
       map.set(key, rec)
       addedCount++
-    } else {
-      const prev = map.get(key)
-      if (!prev.verified && rec.verified) {
-        map.set(key, rec)
-      }
+      continue
     }
+    const prev = map.get(key)
+    const itemChanged = Number(prev.item_id) !== Number(rec.item_id)
+    const catChanged = Number(prev.category) !== Number(rec.category)
+    if (itemChanged || catChanged) {
+      conflicts.push({
+        key,
+        old: { item_id: prev.item_id, category: prev.category },
+        new: { item_id: rec.item_id, category: rec.category },
+      })
+      map.set(key, rec)
+    }
+  }
+
+  if (conflicts.length) {
+    try {
+      logger?.warn?.(
+        `[yoyo-plugin][gacha] merge conflicts=${conflicts.length} sample=${JSON.stringify(conflicts.slice(0, 3))}`,
+      )
+    } catch { /* logger 可能不存在 */ }
   }
 
   const gacha = sortRecordsAsc(Array.from(map.values()))
@@ -306,6 +361,7 @@ export function mergeGachaRecords(existingRecords = [], incomingRecords = []) {
     records: gacha,
     addedCount,
     totalCount: gacha.length,
+    conflicts,
   }
 }
 
@@ -322,6 +378,7 @@ export function loadUidData(uid, yunzaiPath) {
       account,
       characters: Array.isArray(parsed.characters) ? parsed.characters : [],
       items: Array.isArray(parsed.items) ? parsed.items : [],
+      equipment: Array.isArray(parsed.equipment) ? parsed.equipment : [],
       gacha: Array.isArray(parsed.gacha) ? parsed.gacha : [],
       uid: String(account.uid ?? safeUid),
       nickname: String(account.nickname ?? ''),
@@ -337,10 +394,10 @@ export function loadUidGacha(uid, yunzaiPath) {
 }
 
 /**
- * 落盘合并：
- * - gacha：增量合并（去重新增）
- * - 其余字段：以本次原始包整包替换（不沿用旧值）
- * - 写入 updated_at
+ * 落盘合并（data.json v2）：
+ * - gacha：按 (record_id, reward_index) 增量追加，已有键保留旧值
+ * - account / characters / items / equipment：以本次快照整包替换
+ * - 落盘只存原始观测字段；名字/星级在分析时用 Wiki 回填
  */
 export function saveUidData(uid, rawPayload, yunzaiPath) {
   const safeUid = sanitizeUid(uid)
@@ -352,15 +409,13 @@ export function saveUidData(uid, rawPayload, yunzaiPath) {
   const existing = loadUidData(safeUid, yunzaiPath)
   const merged = mergeGachaRecords(existing?.gacha || [], parsed.gacha)
 
-  // 本次原始包整包替换，去掉仅供内存使用的辅助字段；仅 gacha 走增量
   const data = cloneJson(parsed)
   delete data.uid
   delete data.nickname
-  // 采集端可能只给 ID：用同包角色/道具回填名字与星级后再落盘
-  data.gacha = enrichGachaRecords(merged.gacha, {
-    characters: data.characters,
-    items: data.items,
-  })
+  data.schema_version = Number(data.schema_version ?? 2) || 2
+  data.equipment = Array.isArray(data.equipment) ? data.equipment : []
+  // 只存规范化后的原始观测行，不写回填字段
+  data.gacha = merged.gacha
   data.updated_at = new Date().toISOString()
 
   const dir = getUidDataDir(yunzaiPath, safeUid)
@@ -378,6 +433,7 @@ export function saveUidData(uid, rawPayload, yunzaiPath) {
     },
     addedCount: merged.addedCount,
     totalCount: merged.totalCount,
+    conflicts: merged.conflicts,
     filePath,
   }
 }
@@ -465,7 +521,7 @@ function buildPoolStats(categoryOrder, poolDefs, recordsByCategory, options = {}
           isSpirit,
           time: formatDateTimeShort(rec.time),
           gachaTimeRaw: Number(rec.gacha_time_raw ?? 0),
-          rewardIndex: Number(rec.reward_index ?? 0),
+          rewardIndex: Number(rec.reward_index ?? 1),
           headIcon: isSpirit
             ? resolveSpiritHeadIcon(rec.item_id, spiritMap)
             : resolveHeroHeadIcon(rec.item_id, heroMap),

@@ -7,25 +7,29 @@
 
 展示**角色池 + 灵子池**：
 
-| `category` | 展示名称 | 保底 |
-|---|---|---|
-| `1` | 限定角色池 | 90 |
-| `9` | 常驻角色池 | 90 |
-| `8` | 新手池 | 30 |
-| `2` | 限定灵子池 | 80 |
-| `10` | 常驻灵子池 | 80 |
+| `category` | 展示名称 | 保底 | 面板 |
+|---|---|---|---|
+| `1` | 限定角色池 | 90 | 展示 |
+| `2` | 限定灵子池 | 80 | 展示 |
+| `9` | 常驻角色池 | 90 | 展示 |
+| `10` | 常驻灵子池 | 80 | 展示 |
+| `8` | 新手池 | 30 | 不展示 |
 
-- **数据来源**：`yoyo-gate.exe` 采集完成后自动 `POST /yoyo/gate/collect` 上传 `yoyo-data` 整包。
+- **数据来源**：`yoyo-gate.exe` 采集完成后自动 `POST /yoyo/gate/collect` 上传 `yoyo-data` 整包（`schema_version: 2`）。
 
 ## 2. 两级存储
 
 | 层级 | 路径 | 说明 |
 |---|---|---|
 | `QQ → UID` | `data/yoyo-plugin/data/user/<qq>/info.yaml` | `utils/user.js` |
-| `UID → 整包` | `data/yoyo-plugin/data/uid/<uid>/data.json` | `account` + `characters` + `items` + `gacha` |
+| `UID → 整包` | `data/yoyo-plugin/data/uid/<uid>/data.json` | `account` + `characters` + `items` + `equipment` + `gacha` |
 
-- 自动上传时用 `account.uid` 绑定并切换活跃 UID；落盘保留采集器原始字段
-- 合并：`gacha` 按 `${record_id}_${reward_index ?? 0}` 增量去重；其余字段（`account` / `characters` / `items` 等）整包替换
+- 自动上传时用 `account.uid` 绑定并切换活跃 UID
+- `gacha` 增量合并主键：`(record_id, reward_index)`；`reward_index` 从 **1** 开始（1=本条最先抽）
+- 已存在的键默认保留旧值；仅 `item_id` / `category` 冲突时覆盖
+- `account` / `characters` / `items` / `equipment`：以本次快照整包替换
+- 观测行不带名字/星级；分析时用 Wiki 按 `item_id` 回填
+- 排序：`gacha_time_raw ASC, reward_index ASC`（同十连时间相同，只靠发号）
 
 ## 3. 指令
 
@@ -86,7 +90,7 @@ Content-Type: application/json
 
 ## 6. 关键代码与单测
 
-- `utils/gacha/analyze.js`：解析 / 落盘 / 角色+灵子分析
+- `utils/gacha/analyze.js`：data.json v2 解析 / 合并 / 落盘 / 角色+灵子分析（Wiki 回填名字星级）
 - `utils/user.js`：`ensurePackedGachaTool` / `sendImportDataHelp`
 - `gate/collect.js`：Token、URL、`handleGateCollect`
 - `gate/pack.js`：纯 Node 注入打包（预编译 `launcher/yoyo_gate_launcher.exe`）

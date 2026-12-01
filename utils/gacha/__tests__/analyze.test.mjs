@@ -14,45 +14,32 @@ import {
   buildUnboundTip,
 } from '../analyze.js'
 
+/** data.json v2：精简观测行，reward_index 从 1 开始 */
 const GACHA_SAMPLE = [
   {
     record_id: '123377587750174998',
-    pool_id: 9001,
-    pool_name: '角色常驻',
     category: 9,
-    category_name: '角色常驻',
     item_id: 102001,
     item_type: 1,
-    item_name: '莉莉',
-    rarity_raw: 3,
-    stars: 4,
-    reward_index: 0,
+    reward_index: 1,
     gacha_time_raw: 1795951683,
     time: '2026-11-29T19:28:03+08:00',
-    verified: true,
   },
   ...Array.from({ length: 10 }, (_, idx) => ({
     record_id: '123377871218016376',
-    pool_id: 1001,
-    pool_name: '弦定观测',
     category: 1,
-    category_name: '弦定观测',
     item_id: idx === 0 ? 10200 : 10050,
     item_type: 9,
-    item_name: idx === 0 ? '未来之星' : '魂引',
-    rarity_raw: idx === 0 ? 3 : 2,
-    stars: idx === 0 ? 4 : 3,
-    reward_index: idx,
+    reward_index: idx + 1,
     gacha_time_raw: 1795951749,
     time: '2026-11-29T19:29:09+08:00',
-    verified: true,
   })),
 ]
 
 const REAL_SAMPLE = {
   format: 'yoyo-data',
-  schema_version: 1,
-  resource_version: '2302423',
+  schema_version: 2,
+  resource_version: null,
   account: {
     uid: 1481802317,
     nickname: '子叶',
@@ -60,27 +47,43 @@ const REAL_SAMPLE = {
     created_ts: 1795974319,
     last_login_ts: 1795974444,
   },
-  characters: [{ id: 101010, name: '涂山小玉' }],
-  items: [{ id: 10050, count: 12 }],
+  characters: [{ instance_id: 1, id: 101010, name: '101010', stars: null }],
+  items: [{ index: 1, item_id: 10050, name: '10050', stars: null, count: 12 }],
+  equipment: [],
   gacha: GACHA_SAMPLE,
 }
 
-test('parseYoyoData parses yoyo-data and rejects invalid input', () => {
+test('parseYoyoData parses yoyo-data v2 and rejects invalid input', () => {
   const sample = {
     ...REAL_SAMPLE,
     account: { ...REAL_SAMPLE.account, extra_flag: true },
-    gacha: GACHA_SAMPLE.map((row, i) => (i === 0 ? { ...row, custom_mark: 'keep' } : row)),
+    gacha: [
+      {
+        ...GACHA_SAMPLE[0],
+        // v1 废弃字段应被规范化丢掉
+        pool_id: 9001,
+        item_name: '102001',
+        stars: null,
+        verified: true,
+      },
+      ...GACHA_SAMPLE.slice(1),
+    ],
   }
   const parsed = parseYoyoData(JSON.stringify(sample))
   assert.equal(parsed.uid, '1481802317')
   assert.equal(parsed.account.uid, 1481802317)
   assert.equal(parsed.account.extra_flag, true)
-  assert.equal(parsed.gacha[0].custom_mark, 'keep')
+  assert.equal(parsed.schema_version, 2)
   assert.equal(parsed.nickname, '子叶')
   assert.equal(parsed.gacha.length, 11)
+  assert.equal(parsed.gacha[0].record_id, '123377587750174998')
+  assert.equal(parsed.gacha[0].reward_index, 1)
+  assert.equal(Object.hasOwn(parsed.gacha[0], 'pool_id'), false)
+  assert.equal(Object.hasOwn(parsed.gacha[0], 'item_name'), false)
   assert.equal(parsed.characters.length, 1)
   assert.equal(parsed.items.length, 1)
-  assert.equal(parsed.resource_version, '2302423')
+  assert.equal(parsed.equipment.length, 0)
+  assert.equal(parsed.resource_version, null)
 
   assert.throws(() => parseYoyoData('not-json'), /JSON/)
   assert.throws(() => parseYoyoData({ format: 'yoyo-gacha', gacha: [] }), /yoyo-data/)
@@ -95,15 +98,24 @@ test('parseYoyoData parses yoyo-data and rejects invalid input', () => {
   )
 })
 
-test('mergeGachaRecords deduplicates by record_id + reward_index and preserves chronological order', () => {
+test('mergeGachaRecords deduplicates by record_id + reward_index and keeps old on conflict-free dupes', () => {
   const first = GACHA_SAMPLE.slice(0, 6)
   const second = GACHA_SAMPLE.slice(3)
   const merged = mergeGachaRecords(first, second)
   assert.equal(merged.gacha.length, 11)
   assert.equal(merged.addedCount, 5)
   assert.equal(merged.gacha[0].record_id, '123377587750174998')
-  assert.equal(merged.gacha[1].reward_index, 0)
-  assert.equal(merged.gacha[10].reward_index, 9)
+  assert.equal(merged.gacha[1].reward_index, 1)
+  assert.equal(merged.gacha[10].reward_index, 10)
+
+  // 同键冲突：item_id 不同则覆盖
+  const conflict = mergeGachaRecords(
+    [GACHA_SAMPLE[0]],
+    [{ ...GACHA_SAMPLE[0], item_id: 199999 }],
+  )
+  assert.equal(conflict.addedCount, 0)
+  assert.equal(conflict.gacha[0].item_id, 199999)
+  assert.equal(conflict.conflicts.length, 1)
 })
 
 test('enrichGachaRecords ignores owned names that are just IDs and falls back to wiki', () => {
@@ -115,7 +127,7 @@ test('enrichGachaRecords ignores owned names that are just IDs and falls back to
       item_type: 1,
       item_name: '101010',
       stars: null,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 1,
       time: '2026-11-01T00:00:00+08:00',
     }],
@@ -138,7 +150,7 @@ test('enrichGachaRecords fills name/stars from owned characters when gate only e
       item_name: '109002',
       stars: null,
       rarity_raw: null,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 100,
       time: '2026-11-01T00:00:00+08:00',
     },
@@ -150,7 +162,7 @@ test('enrichGachaRecords fills name/stars from owned characters when gate only e
       item_name: '10069',
       stars: null,
       rarity_raw: null,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 101,
       time: '2026-11-01T00:01:00+08:00',
     },
@@ -177,7 +189,7 @@ test('enrichGachaRecords fills name/stars from owned characters when gate only e
         item_type: 9,
         item_name: '10069',
         stars: null,
-        reward_index: 0,
+        reward_index: 1,
         gacha_time_raw: i,
         time: '2026-11-01T00:00:00+08:00',
       })),
@@ -188,7 +200,7 @@ test('enrichGachaRecords fills name/stars from owned characters when gate only e
         item_type: 1,
         item_name: '109002',
         stars: null,
-        reward_index: 0,
+        reward_index: 1,
         gacha_time_raw: 1000,
         time: '2026-11-02T00:00:00+08:00',
       },
@@ -206,20 +218,22 @@ test('saveUidData and loadUidData persist under data/uid/<uid>/data.json', () =>
     const sample = {
       ...REAL_SAMPLE,
       account: { ...REAL_SAMPLE.account, region: 'cn' },
-      gacha: GACHA_SAMPLE.map((row, i) => (i === 0 ? { ...row, custom_mark: 'keep' } : row)),
+      gacha: GACHA_SAMPLE,
     }
     const res1 = saveUidData('1481802317', sample, tmpRoot)
     assert.equal(res1.addedCount, 11)
     assert.equal(res1.totalCount, 11)
     assert.ok(res1.filePath.endsWith(path.join('uid', '1481802317', 'data.json')))
     assert.equal(res1.data.account.region, 'cn')
-    assert.equal(res1.data.gacha[0].custom_mark, 'keep')
+    assert.equal(res1.data.gacha[0].reward_index, 1)
+    assert.equal(Object.hasOwn(res1.data.gacha[0], 'item_name'), false)
     assert.equal(res1.data.uid, '1481802317')
     assert.equal('player_id' in (res1.data.account || {}), false)
 
     const onDisk = JSON.parse(fs.readFileSync(res1.filePath, 'utf8'))
     assert.equal(onDisk.account.region, 'cn')
-    assert.equal(onDisk.gacha[0].custom_mark, 'keep')
+    assert.equal(onDisk.schema_version, 2)
+    assert.equal(onDisk.gacha[0].reward_index, 1)
     assert.equal(Object.hasOwn(onDisk, 'uid'), false)
     assert.equal(Object.hasOwn(onDisk, 'nickname'), false)
     assert.equal(Object.hasOwn(onDisk.account, 'player_id'), false)
@@ -232,7 +246,7 @@ test('saveUidData and loadUidData persist under data/uid/<uid>/data.json', () =>
     assert.equal(loaded.uid, '1481802317')
     assert.equal(loaded.nickname, '子叶')
     assert.equal(loaded.account.region, 'cn')
-    assert.equal(loaded.gacha[0].custom_mark, 'keep')
+    assert.equal(loaded.gacha[0].reward_index, 1)
     assert.equal(loaded.gacha.length, 11)
     assert.equal(loaded.characters.length, 1)
     assert.equal(loaded.items.length, 1)
@@ -244,10 +258,11 @@ test('saveUidData and loadUidData persist under data/uid/<uid>/data.json', () =>
       account: { uid: 1481802317, nickname: '新昵称', level: 9 },
       characters: [{ id: 1, name: '仅此一个' }],
       items: [],
+      equipment: [{ index: 1, item_id: 2, set_id: 2, equipped_on: null, affix: null }],
       gacha: [GACHA_SAMPLE[0], {
         ...GACHA_SAMPLE[0],
         record_id: '999000000000000001',
-        reward_index: 0,
+        reward_index: 1,
       }],
     }
     const res3 = saveUidData('1481802317', newer, tmpRoot)
@@ -259,6 +274,7 @@ test('saveUidData and loadUidData persist under data/uid/<uid>/data.json', () =>
     assert.equal(res3.data.characters.length, 1)
     assert.equal(res3.data.characters[0].name, '仅此一个')
     assert.equal(res3.data.items.length, 0)
+    assert.equal(res3.data.equipment.length, 1)
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true })
   }
@@ -298,7 +314,7 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
       item_type: 9,
       item_name: '花之舞',
       stars: i === 19 ? 5 : 3,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: t++,
       time: '2026-11-29T19:00:00+08:00',
     })
@@ -315,7 +331,7 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
       item_type: 9,
       item_name: '魂引',
       stars: 3,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: t++,
       time: '2026-11-29T19:10:00+08:00',
     })
@@ -330,7 +346,7 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
     item_type: 1,
     item_name: '涂山小玉',
     stars: 5,
-    reward_index: 0,
+    reward_index: 1,
     gacha_time_raw: t++,
     time: '2026-11-29T19:11:00+08:00',
   })
@@ -348,7 +364,7 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
       item_type: isGold ? 1 : 9,
       item_name: isGold ? '涂山小玉' : '魂引',
       stars: isGold ? 5 : 3,
-      reward_index: idx,
+      reward_index: idx + 1,
       gacha_time_raw: tenTime,
       time: '2026-11-29T19:12:00+08:00',
     })
@@ -366,7 +382,7 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
       item_type: isGold ? 1 : 9,
       item_name: isGold ? '佩佩' : '魂引',
       stars: isGold ? 5 : 3,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: t++,
       time: '2026-11-29T19:15:00+08:00',
     })
@@ -410,7 +426,7 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
       item_type: 1,
       item_name: '涂山小玉',
       stars: 5,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 100,
       time: '2026-11-29T19:00:00+08:00',
     },
@@ -422,7 +438,7 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
       item_type: 9,
       item_name: '花之舞',
       stars: 5,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 200,
       time: '2026-11-29T20:00:00+08:00',
     },
@@ -433,7 +449,7 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
       item_type: 9,
       item_name: '花之舞',
       stars: 5,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 300,
       time: '2026-11-29T21:00:00+08:00',
     },
@@ -465,7 +481,7 @@ test('visibleTrackPools places limited spirit above standard character', () => {
       item_type: 1,
       item_name: '阿比',
       stars: 5,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 1,
       time: '2026-11-01T00:00:00+08:00',
     },
@@ -476,7 +492,7 @@ test('visibleTrackPools places limited spirit above standard character', () => {
       item_type: 1,
       item_name: '涂山小玉',
       stars: 5,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 2,
       time: '2026-11-02T00:00:00+08:00',
     },
@@ -487,7 +503,7 @@ test('visibleTrackPools places limited spirit above standard character', () => {
       item_type: 9,
       item_name: '花之舞',
       stars: 5,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 3,
       time: '2026-11-03T00:00:00+08:00',
     },
@@ -498,7 +514,7 @@ test('visibleTrackPools places limited spirit above standard character', () => {
       item_type: 9,
       item_name: '魂引',
       stars: 3,
-      reward_index: 0,
+      reward_index: 1,
       gacha_time_raw: 4,
       time: '2026-11-04T00:00:00+08:00',
     },

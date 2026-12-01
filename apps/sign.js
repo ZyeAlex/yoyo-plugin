@@ -21,10 +21,16 @@ export const Sign = plugin({
     ]
 })
 
+function sameGroupId(id, groupId) {
+    return String(id) === String(groupId)
+}
+
 function signGroupAllowed(e) {
     if (!e.group_id) return false
-    if (setting.config.signInclude?.length && !setting.config.signInclude.includes(e.group_id)) return false
-    if (setting.config.signExclude?.length && setting.config.signExclude.includes(e.group_id)) return false
+    const include = setting.config.signInclude
+    const exclude = setting.config.signExclude
+    if (Array.isArray(include) && include.length && !include.some((id) => sameGroupId(id, e.group_id))) return false
+    if (Array.isArray(exclude) && exclude.length && exclude.some((id) => sameGroupId(id, e.group_id))) return false
     return true
 }
 
