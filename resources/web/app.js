@@ -171,7 +171,8 @@ function renderTags(field, val) {
       ${renderTagsList(values)}
     </div>
     <div class="tag-input-row">
-      <input type="text" placeholder="输入后回车添加" data-tag-input="${id}" />
+      <input type="text" placeholder="输入后点添加" enterkeyhint="done" data-tag-input="${id}" />
+      <button type="button" class="btn btn-ghost btn-tag-add" data-tag-add="${id}">添加</button>
     </div>
   `
 }
@@ -185,9 +186,28 @@ function renderGroups(field, val) {
     </div>
     <div class="tag-input-row group-picker-row">
       <button type="button" class="btn btn-ghost btn-pick-group" data-pick-groups="${id}">选择群聊</button>
-      <input type="text" placeholder="也可手动输入群号回车" data-tag-input="${id}" data-groups-input="1" />
+      <input type="text" placeholder="也可手动输入群号" enterkeyhint="done" data-tag-input="${id}" data-groups-input="1" />
+      <button type="button" class="btn btn-ghost btn-tag-add" data-tag-add="${id}">添加</button>
     </div>
   `
+}
+
+/** 从 tags 输入框追加一项（手机端无回车时点「添加」） */
+function commitTagInput(input) {
+  if (!input) return
+  const id = input.dataset.tagInput
+  const field = findFieldById(id)
+  if (!field) return
+  const text = input.value.trim()
+  if (!text) return
+  const list = Array.isArray(readFieldValue(field)) ? [...readFieldValue(field)].map(String) : []
+  if (!list.includes(text)) {
+    list.push(text)
+    writeFieldValue(field, list)
+    setDirty(true)
+    refreshTagsDom(id)
+  }
+  input.value = ''
 }
 
 function refreshTagsDom(fieldId) {
@@ -398,21 +418,16 @@ function bindFormEvents() {
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return
       e.preventDefault()
-      const id = input.dataset.tagInput
-      const field = findFieldById(id)
-      if (!field) return
-      const text = input.value.trim()
-      if (!text) return
-      const list = Array.isArray(readFieldValue(field)) ? [...readFieldValue(field)].map(String) : []
-      if (list.includes(text)) {
-        input.value = ''
-        return
-      }
-      list.push(text)
-      writeFieldValue(field, list)
-      input.value = ''
-      setDirty(true)
-      refreshTagsDom(id)
+      commitTagInput(input)
+    })
+  })
+
+  form.querySelectorAll('[data-tag-add]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.tagAdd
+      const input = form.querySelector(`[data-tag-input="${id}"]`)
+      commitTagInput(input)
+      input?.focus()
     })
   })
 

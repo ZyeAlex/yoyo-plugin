@@ -410,12 +410,14 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
       10050: { name: '魂引', rarityStars: 3 },
     },
   })
-  // 新手池 (category 8) 不计入展示与汇总
-  assert.equal(res.totalPulls, 23)
-  assert.equal(res.fiveStarCount, 3)
+  // 总抽含角色+灵子+新手；五星角色汇总含新手；分池轨迹仍不展示新手池
+  // 限定23 + 新手7 + 灵子20 = 50
+  assert.equal(res.totalPulls, 50)
+  assert.equal(res.fiveStarCount, 4)
   assert.equal(res.limitedFiveCount, 3)
-  assert.equal(res.standardFiveCount, 0)
+  assert.equal(res.standardFiveCount, 1)
   assert.equal(res.visiblePools.some(p => p.category === 8), false)
+  assert.equal(res.visibleTrackPools.some(p => p.category === 8), false)
 
   const limited = res.visiblePools.find(p => p.category === 1)
   assert.equal(limited.totalPulls, 23)
@@ -424,9 +426,9 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
   assert.equal(limited.fiveStars[0].tier, 'good')
   assert.equal(limited.fiveStars[0].isLucky, true)
 
-  assert.equal(res.fiveStarSummary[0].name, '涂山小玉')
-  assert.equal(res.fiveStarSummary[0].count, 3)
-  assert.equal(res.fiveStarSummary.length, 1)
+  assert.equal(res.fiveStarSummary.find(x => x.name === '涂山小玉')?.count, 3)
+  assert.equal(res.fiveStarSummary.find(x => x.name === '佩佩')?.count, 1)
+  assert.equal(res.fiveStarSummary.length, 2)
 
   const badgeLabels = res.badges.map(b => b.label)
   assert.ok(badgeLabels.includes('十连2金'))

@@ -84,10 +84,14 @@ export const SPIRIT_POOLS = {
   },
 }
 
-/** 展示顺序：限定角色池 -> 常驻角色池（新手池不展示） */
+/** 展示顺序：限定角色池 -> 常驻角色池（新手池不单独展示轨迹） */
 export const CHARACTER_POOL_ORDER = [1, 9]
+/** 新手池：计入总抽 / 五星角色汇总，不进入分池轨迹 */
+export const BEGINNER_POOL_ORDER = [8]
 /** 展示顺序：限定灵子池 -> 常驻灵子池（放在角色池下方） */
 export const SPIRIT_POOL_ORDER = [2, 10]
+/** 总抽统计覆盖的全部卡池 */
+export const ALL_PULL_CATEGORIES = [...CHARACTER_POOL_ORDER, ...BEGINNER_POOL_ORDER, ...SPIRIT_POOL_ORDER]
 
 const ITEM_TYPE_CHARACTER = 1
 const ITEM_TYPE_SPIRIT = 9
@@ -633,7 +637,7 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
   const allRecords = sortRecordsAsc(rawList)
 
   const byCategory = new Map()
-  for (const cat of [...CHARACTER_POOL_ORDER, ...SPIRIT_POOL_ORDER]) {
+  for (const cat of ALL_PULL_CATEGORIES) {
     byCategory.set(cat, [])
   }
   for (const rec of allRecords) {
@@ -645,6 +649,11 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
     heroMap,
     spiritMap,
   })
+  // 新手池只参与总抽 / 五星角色汇总，不进入分池轨迹
+  const beginnerBuilt = buildPoolStats(BEGINNER_POOL_ORDER, CHARACTER_POOLS, byCategory, {
+    heroMap,
+    spiritMap,
+  })
   const spiritBuilt = buildPoolStats(SPIRIT_POOL_ORDER, SPIRIT_POOLS, byCategory, {
     heroMap,
     spiritMap,
@@ -652,7 +661,7 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
 
   const pools = charBuilt.pools
   const spiritPools = spiritBuilt.pools
-  const allFiveStars = charBuilt.allFiveStars
+  const allFiveStars = [...charBuilt.allFiveStars, ...beginnerBuilt.allFiveStars]
   const allSpiritFiveStars = spiritBuilt.allFiveStars.filter(
     x => x.isSpirit || x.itemType === ITEM_TYPE_SPIRIT,
   )
@@ -665,8 +674,13 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
   )
   const spiritFiveStars = [...allSpiritFiveStars, ...spiritFiveFromCharPools]
 
-  const totalPulls = pools.reduce((acc, p) => acc + p.totalPulls, 0)
+  // 总抽：角色限定/常驻 + 新手 + 灵子限定/常驻
+  const totalPulls = ALL_PULL_CATEGORIES.reduce(
+    (acc, cat) => acc + (byCategory.get(cat)?.length || 0),
+    0,
+  )
   const fiveStarCount = characterFiveStars.length
+  // 综合均金仍按有出金的五星角色计算（含新手池出金）
   const totalPitySum = characterFiveStars.reduce((acc, x) => acc + x.pity, 0)
   const avgPity = fiveStarCount > 0 ? Number((totalPitySum / fiveStarCount).toFixed(1)) : null
   const avgPityText = avgPity != null ? String(avgPity) : '—'
@@ -677,7 +691,7 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
   const spiritStandardPool = spiritPools.find(p => p.category === 10)
 
   const limitedFiveCount = characterFiveStars.filter(x => x.category === 1).length
-  const standardFiveCount = characterFiveStars.filter(x => x.category === 9).length
+  const standardFiveCount = characterFiveStars.filter(x => x.category === 9 || x.category === 8).length
   const spiritFiveCount = spiritFiveStars.length
   const limitedSpiritFiveCount = spiritFiveStars.filter(x => x.isLimited).length
   const standardSpiritFiveCount = spiritFiveCount - limitedSpiritFiveCount
@@ -690,12 +704,14 @@ export function analyzeCharacterGacha(gachaData, options = {}) {
   })
   const latestFiveStar = fiveStarsByTimeDesc[0] || null
 
+  // 欧气高光：只看限定角色池出金，不含新手/常驻
+  const limitedCharacterFiveStars = characterFiveStars.filter(x => x.category === 1)
   let highlightText = ''
-  if (characterFiveStars.length > 0) {
-    const luckiest = [...characterFiveStars].sort((a, b) => a.pity - b.pity)[0]
+  if (limitedCharacterFiveStars.length > 0) {
+    const luckiest = [...limitedCharacterFiveStars].sort((a, b) => a.pity - b.pity)[0]
     highlightText = `${luckiest.name} 第 ${luckiest.pity} 抽就来了`
   } else if (totalPulls > 0) {
-    const maxPityPool = [...pools].sort((a, b) => b.currentPity - a.currentPity)[0]
+    const maxPityPool = [...pools, ...spiritPools].sort((a, b) => b.currentPity - a.currentPity)[0]
     highlightText = `已累计抽卡 ${totalPulls} 抽 · ${maxPityPool.name}已垫 ${maxPityPool.currentPity} 抽`
   } else {
     highlightText = '当前暂无角色卡池抽卡记录'
