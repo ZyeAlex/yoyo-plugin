@@ -2,6 +2,7 @@ import {
   computeAccessoryLevelValue,
   computeAccessoryQualityValue,
 } from '../../api/wiki/normalize/accessory.js'
+import { isMissingDisplayName } from './display-name.js'
 
 /**
  * 蓝色星原角色 6 装备槽位规范（每行 3 个 × 2 行）：
@@ -247,7 +248,8 @@ export function enrichSpirit(raw, spiritMap = {}) {
     ...base,
     empty: false,
     id,
-    name: spirit?.name || raw.name || `灵子#${id}`,
+    // data.json v2：不读采集 name，只用 item_id 查本地图鉴
+    name: !isMissingDisplayName(spirit?.name, id) ? String(spirit.name).trim() : `灵子#${id}`,
     stars,
     rarityClass: Number.isFinite(Number(spirit?.rarityClass))
       ? Number(spirit.rarityClass)
@@ -309,7 +311,8 @@ export function enrichEquipment(raw, accessoryList = [], spiritMap = {}, slotSpe
     ...base,
     empty: false,
     id,
-    name: wiki?.name || raw.name || `装备#${id}`,
+    // data.json v2：不读采集 name，只用 item_id 查本地图鉴
+    name: !isMissingDisplayName(wiki?.name, id) ? String(wiki.name).trim() : `装备#${id}`,
     stars,
     rarityClass: Number.isFinite(Number(wiki?.rarityClass))
       ? Number(wiki.rarityClass)

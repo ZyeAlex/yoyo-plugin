@@ -1,5 +1,8 @@
 import { resolveHeroHeadIcon } from '../gacha/analyze.js'
 import { enrichSpirit } from './character-gear.js'
+import { isMissingDisplayName, pickDisplayName } from './display-name.js'
+
+export { isMissingDisplayName, pickDisplayName } from './display-name.js'
 
 const RARITY_MIN = 0
 const RARITY_MAX = 4
@@ -48,7 +51,7 @@ function rarityIndex(stars) {
 
 function resolveWeapon(character, spiritMap) {
   const spirit = enrichSpirit(character?.item ?? null, spiritMap || {})
-  if (spirit.empty || !spirit.name) return null
+  if (spirit.empty || isMissingDisplayName(spirit.name, spirit.id)) return null
   return {
     name: spirit.name,
     stars: spirit.stars,
@@ -63,7 +66,8 @@ function buildCharacter(character, heroMap, spiritMap) {
   const element = String(elementData?.name || hero?.element || '').trim()
   const profession = String(hero?.profession || '').trim()
   const level = Number(character?.level) || 0
-  const name = String(character?.name || hero?.name || character?.id || '未知角色')
+  // data.json v2：不读采集 name，只用 id 查本地图鉴
+  const name = pickDisplayName(character?.id, hero?.name) || '未知角色'
   return {
     id: character?.id,
     name,

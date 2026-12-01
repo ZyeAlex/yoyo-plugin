@@ -1,5 +1,6 @@
 import { buildCharacterGear } from './character-gear.js'
 import { formatPanelTime } from './uid-panel.js'
+import { pickDisplayName } from './display-name.js'
 
 const SKILL_KIND_SHORT = ['普攻', '星鸣', '星决', '星携', '星赐']
 
@@ -168,7 +169,8 @@ export function buildCharacterPanel(uidData, heroId, gameMaps = {}) {
     capturedAtText: updatedAt,
     hero: {
       id: wantId,
-      name: wiki?.name || found.name || wantId,
+      // data.json v2：不读采集 name，只用 id 查本地图鉴
+      name: pickDisplayName(wantId, wiki?.name),
       englishName: wiki?.englishName || '',
       level: Number(found.level) || 1,
       stars,

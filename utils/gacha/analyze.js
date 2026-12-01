@@ -181,61 +181,28 @@ function starsFromWikiEntry(entry) {
 }
 
 /**
- * 采集端新版本可能只给 item_id、不写名字/星级。
- * 用同包 characters/items 以及 Wiki heroMap/spiritMap 回填，保证抽卡分析可用。
+ * data.json v2：观测行不带可用名字/星级。
+ * 只取 item_id，用 Wiki heroMap/spiritMap 回填（不读采集 name / characters.name）。
  */
 export function enrichGachaRecords(gacha, context = {}) {
-  const characters = Array.isArray(context.characters) ? context.characters : []
-  const items = Array.isArray(context.items) ? context.items : []
   const heroMap = context.heroMap || null
   const spiritMap = context.spiritMap || null
-
-  const owned = new Map()
-  for (const c of characters) {
-    if (c?.id == null) continue
-    owned.set(String(c.id), {
-      name: c.name,
-      stars: c.stars != null && c.stars !== '' ? Number(c.stars) : null,
-      rarity_raw: c.rarity_raw ?? null,
-    })
-  }
-  for (const it of items) {
-    const id = it?.item_id ?? it?.id
-    if (id == null) continue
-    const key = String(id)
-    if (owned.has(key)) continue
-    owned.set(key, {
-      name: it.name,
-      stars: it.stars != null && it.stars !== '' ? Number(it.stars) : null,
-      rarity_raw: it.rarity_raw ?? null,
-    })
-  }
 
   return (Array.isArray(gacha) ? gacha : []).map((rec) => {
     if (!rec || typeof rec !== 'object') return rec
     const id = String(rec.item_id ?? '')
-    const hit = owned.get(id)
     const hero = heroMap?.[id] || heroMap?.[rec.item_id]
     const spirit = spiritMap?.[id] || spiritMap?.[rec.item_id]
 
-    // 采集端可能把 name 也写成 ID；无效名字要继续往 Wiki 找，不能被 characters/items 挡住
-    let item_name = rec.item_name
-    if (isMissingItemName(item_name, id)) {
-      const nameCandidates = [hit?.name, hero?.name, spirit?.name, item_name, id]
-      item_name = nameCandidates.find((n) => !isMissingItemName(n, id)) || id
-    }
-
-    let stars = rec.stars
-    if (stars == null || stars === '') {
-      stars = hit?.stars ?? starsFromWikiEntry(hero) ?? starsFromWikiEntry(spirit) ?? null
-    } else {
-      stars = Number(stars)
-    }
-
-    let rarity_raw = rec.rarity_raw
-    if (rarity_raw == null || rarity_raw === '') {
-      rarity_raw = hit?.rarity_raw ?? hero?.rarityClass ?? spirit?.rarityClass ?? null
-    }
+    // 名字：只认 Wiki（不读采集 item_name / characters.name）
+    const item_name = [hero?.name, spirit?.name].find((n) => !isMissingItemName(n, id)) || id
+    // 星级：优先 Wiki；无图鉴时才保留行内 stars（兼容单测夹具）
+    const stars = starsFromWikiEntry(hero)
+      ?? starsFromWikiEntry(spirit)
+      ?? (rec.stars != null && rec.stars !== '' ? Number(rec.stars) : null)
+    const rarity_raw = hero?.rarityClass
+      ?? spirit?.rarityClass
+      ?? (rec.rarity_raw != null && rec.rarity_raw !== '' ? rec.rarity_raw : null)
 
     if (
       item_name === rec.item_name

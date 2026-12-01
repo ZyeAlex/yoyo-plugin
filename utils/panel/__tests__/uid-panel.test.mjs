@@ -29,6 +29,9 @@ test('formatPanelTime renders Shanghai time from unix seconds', () => {
 })
 
 test('buildUidPanel features the highest level and lists five stars first', () => {
+  const spirits = {
+    190: { id: 190, name: '今日风平浪静', rarityStars: 4 },
+  }
   const view = buildUidPanel({
     updated_at: '2026-11-30T07:45:02.942Z',
     account: {
@@ -40,22 +43,22 @@ test('buildUidPanel features the highest level and lists five stars first', () =
     characters: [
       {
         id: 108001,
-        name: '西芙',
+        name: '108001',
         level: 1,
-        stars: 5,
+        stars: null,
         hp: 200,
         item: null,
       },
       {
         id: 199008,
-        name: '枫糖',
+        name: '199008',
         level: 27,
-        stars: 4,
+        stars: null,
         hp: 1876,
-        item: { item_id: 190, name: '今日风平浪静', stars: 4 },
+        item: { item_id: 190, name: '190', stars: null },
       },
     ],
-  }, { heroMap })
+  }, { heroMap, spirits })
 
   assert.equal(view.nickname, '御坂1379号')
   assert.equal(view.uid, '14923061903')
@@ -75,17 +78,39 @@ test('buildUidPanel features the highest level and lists five stars first', () =
   assert.match(view.updatedAt, /^2026-11-30 /)
 })
 
+test('buildUidPanel resolves names from id via wiki and ignores collected name field', () => {
+  const view = buildUidPanel({
+    account: { uid: '14431157335', nickname: '星八客P', level: 33 },
+    characters: [
+      // 即使 name 写了别的字，也只认 id → Wiki
+      { id: 108001, name: '错误名字', level: 60, stars: null, hp: 5125 },
+      { id: 199008, name: '199008', level: 1, stars: null, hp: 100 },
+    ],
+  }, { heroMap })
+
+  assert.equal(view.featured.name, '西芙')
+  assert.equal(view.pageTitle, '西芙')
+  assert.equal(view.characters[0].name, '西芙')
+  assert.equal(view.characters[0].stars, 5)
+  assert.equal(view.characters[0].isFive, true)
+  assert.equal(view.characters[1].name, '枫糖')
+  assert.equal(view.fiveStarCount, 1)
+})
+
 test('buildUidPanel reads spirit from character.item only', () => {
+  const spirits = {
+    8: { id: 8, name: '苍鹰图腾', rarityStars: 3 },
+  }
   const view = buildUidPanel({
     account: { uid: '1', nickname: '旅者', level: 2 },
     characters: [{
       id: 199008,
-      name: '',
+      name: '199008',
       level: 3,
-      stars: 4,
-      item: { item_id: 8, name: '苍鹰图腾', stars: 3 },
+      stars: null,
+      item: { item_id: 8, name: '8', stars: null },
     }],
-  }, { heroMap })
+  }, { heroMap, spirits })
 
   assert.equal(view.featured.name, '枫糖')
   assert.equal(view.featured.weapon, '苍鹰图腾')

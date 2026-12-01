@@ -118,21 +118,20 @@ test('mergeGachaRecords deduplicates by record_id + reward_index and keeps old o
   assert.equal(conflict.conflicts.length, 1)
 })
 
-test('enrichGachaRecords ignores owned names that are just IDs and falls back to wiki', () => {
+test('enrichGachaRecords resolves name/stars from item_id via wiki only', () => {
   const enriched = enrichGachaRecords(
     [{
       record_id: '1',
       category: 1,
       item_id: 101010,
       item_type: 1,
-      item_name: '101010',
-      stars: null,
       reward_index: 1,
       gacha_time_raw: 1,
       time: '2026-11-01T00:00:00+08:00',
     }],
     {
-      characters: [{ id: 101010, name: '101010', stars: null }],
+      // 采集 characters.name 即使有真名也不用
+      characters: [{ id: 101010, name: '错误名字', stars: 5 }],
       heroMap: { 101010: { name: '涂山小玉', rarityStars: 5, rarityClass: 4 } },
     },
   )
@@ -140,16 +139,15 @@ test('enrichGachaRecords ignores owned names that are just IDs and falls back to
   assert.equal(enriched[0].stars, 5)
 })
 
-test('enrichGachaRecords fills name/stars from owned characters when gate only exports IDs', () => {
+test('enrichGachaRecords fills name/stars from wiki maps by item_id', () => {
+  const heroMap = { 109002: { name: '夏儿', rarityStars: 5, rarityClass: 4 } }
+  const spiritMap = { 10069: { name: '狼魂图腾', rarityStars: 3, rarityClass: 2 } }
   const idOnly = [
     {
       record_id: '1',
       category: 9,
       item_id: 109002,
       item_type: 1,
-      item_name: '109002',
-      stars: null,
-      rarity_raw: null,
       reward_index: 1,
       gacha_time_raw: 100,
       time: '2026-11-01T00:00:00+08:00',
@@ -159,18 +157,12 @@ test('enrichGachaRecords fills name/stars from owned characters when gate only e
       category: 9,
       item_id: 10069,
       item_type: 9,
-      item_name: '10069',
-      stars: null,
-      rarity_raw: null,
       reward_index: 1,
       gacha_time_raw: 101,
       time: '2026-11-01T00:01:00+08:00',
     },
   ]
-  const enriched = enrichGachaRecords(idOnly, {
-    characters: [{ id: 109002, name: '夏儿', stars: 5, rarity_raw: 4 }],
-    items: [{ item_id: 10069, name: '狼魂图腾', stars: 3, rarity_raw: 2 }],
-  })
+  const enriched = enrichGachaRecords(idOnly, { heroMap, spiritMap })
   assert.equal(enriched[0].item_name, '夏儿')
   assert.equal(enriched[0].stars, 5)
   assert.equal(enriched[1].item_name, '狼魂图腾')
@@ -179,16 +171,12 @@ test('enrichGachaRecords fills name/stars from owned characters when gate only e
   const analysis = analyzeCharacterGacha({
     format: 'yoyo-data',
     account: { uid: 1, nickname: '测' },
-    characters: [{ id: 109002, name: '夏儿', stars: 5, rarity_raw: 4 }],
-    items: [{ item_id: 10069, name: '狼魂图腾', stars: 3, rarity_raw: 2 }],
     gacha: [
       ...Array.from({ length: 40 }, (_, i) => ({
         record_id: `filler-${i}`,
         category: 9,
         item_id: 10069,
         item_type: 9,
-        item_name: '10069',
-        stars: null,
         reward_index: 1,
         gacha_time_raw: i,
         time: '2026-11-01T00:00:00+08:00',
@@ -198,16 +186,36 @@ test('enrichGachaRecords fills name/stars from owned characters when gate only e
         category: 9,
         item_id: 109002,
         item_type: 1,
-        item_name: '109002',
-        stars: null,
         reward_index: 1,
         gacha_time_raw: 1000,
         time: '2026-11-02T00:00:00+08:00',
       },
     ],
-  })
+  }, { heroMap, spiritMap })
   assert.equal(analysis.fiveStarCount, 1)
   assert.equal(analysis.fiveStarSummary[0]?.name, '夏儿')
+})
+
+test('analyzeCharacterGacha with inline stars still works without wiki for unit fixtures', () => {
+  // 单测夹具可直接带 stars；生产路径靠 Wiki
+  const analysis = analyzeCharacterGacha({
+    format: 'yoyo-data',
+    account: { uid: 1, nickname: '测' },
+    gacha: [{
+      record_id: 'gold-1',
+      category: 9,
+      item_id: 109002,
+      item_type: 1,
+      item_name: '夏儿',
+      stars: 5,
+      reward_index: 1,
+      gacha_time_raw: 1000,
+      time: '2026-11-02T00:00:00+08:00',
+    }],
+  }, {
+    heroMap: { 109002: { name: '夏儿', rarityStars: 5 } },
+  })
+  assert.equal(analysis.fiveStarCount, 1)
 })
 
 test('saveUidData and loadUidData persist under data/uid/<uid>/data.json', () => {
@@ -392,6 +400,15 @@ test('analyzeCharacterGacha excludes weapon/spirit pools and calculates pity, ti
     format: 'yoyo-data',
     account: { uid: 1481802317, nickname: '子叶' },
     gacha,
+  }, {
+    heroMap: {
+      101010: { name: '涂山小玉', rarityStars: 5 },
+      101008: { name: '佩佩', rarityStars: 5 },
+    },
+    spiritMap: {
+      10122: { name: '花之舞', rarityStars: 5 },
+      10050: { name: '魂引', rarityStars: 3 },
+    },
   })
   // 新手池 (category 8) 不计入展示与汇总
   assert.equal(res.totalPulls, 23)
@@ -424,8 +441,6 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
       category: 1,
       item_id: 101010,
       item_type: 1,
-      item_name: '涂山小玉',
-      stars: 5,
       reward_index: 1,
       gacha_time_raw: 100,
       time: '2026-11-29T19:00:00+08:00',
@@ -433,11 +448,8 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
     {
       record_id: 's1',
       category: 2,
-      pool_name: '羁点观测',
       item_id: 10122,
       item_type: 9,
-      item_name: '花之舞',
-      stars: 5,
       reward_index: 1,
       gacha_time_raw: 200,
       time: '2026-11-29T20:00:00+08:00',
@@ -447,8 +459,6 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
       category: 2,
       item_id: 10122,
       item_type: 9,
-      item_name: '花之舞',
-      stars: 5,
       reward_index: 1,
       gacha_time_raw: 300,
       time: '2026-11-29T21:00:00+08:00',
@@ -458,6 +468,9 @@ test('analyzeCharacterGacha puts spirit five-stars under a separate summary belo
     format: 'yoyo-data',
     account: { uid: 1, nickname: 't' },
     gacha,
+  }, {
+    heroMap: { 101010: { name: '涂山小玉', rarityStars: 5 } },
+    spiritMap: { 10122: { name: '花之舞', rarityStars: 5 } },
   })
   assert.equal(res.fiveStarSummary.length, 1)
   assert.equal(res.fiveStarSummary[0].name, '涂山小玉')
