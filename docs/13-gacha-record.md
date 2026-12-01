@@ -46,21 +46,36 @@
 
 | 路径 | 是否提交 | 说明 |
 |---|---|---|
-| `gate/build/.env` | ✅ 模板 | `YOYO_GATE_SERVER` / `TOKEN` 留空 |
+| `gate/build/.env` | ✅ 模板 | `YOYO_GATE_SERVER` / `TOKEN` 留空；`YOYO_GATE_VERSION` 由 yoyo-gate 写入 |
 | `gate/build/yoyo-gate-inner.exe` | ✅ | 采集程序 |
 | `gate/launcher/*.c` + `yoyo_gate_launcher.exe` | ✅ | 启动器源码与预编译 stub（打包不需 Python/MinGW） |
-| `gate/packed/yoyo-gate-<qq>.exe` | ❌ 产物 | 按人现场打包；`?qq=` 写入上传地址，私聊下发 |
-| `yoyo-gate.exe`、`gate/yoyo-gate.exe` | ❌ | 公共下载兜底（无 QQ） |
+| `gate/packed/yoyo-gate-v<版本>[-lan]-<qq>.exe` | ❌ 产物 | 按人现场打包；`?qq=` 写入上传地址，私聊下发 |
+| `yoyo-gate-v<版本>[-lan].exe` | ❌ | 公共下载兜底（无 QQ） |
+
+### 4.1.1 版本与外网/内网两套包
+
+版本号由 yoyo-gate 写在 `build/.env` 的 `YOYO_GATE_VERSION`，插件只读取：
+
+- 产物名 `yoyo-gate-v0.99-beta.1[-lan][-<qq>].exe`
+- `~导入数据` 分「外网地址」和「内网地址」两段下发，分别对应外网包与内网包
+- 两个包只有注入的 `YOYO_GATE_SERVER` 不同
+
+| 包 | 上传地址来源 | 下载地址来源 |
+|---|---|---|
+| 外网包 | `chatGateUploadUrl` → 自动探测公网 IP | 自定义 / 公网基址 |
+| 内网包 | `chatGateUploadUrlLan` → 局域网 IP | 局域网 IP |
+
+下载路由仍是 `/yoyo/download/yoyo-gate.exe`（旧链接不失效）；无票据时用 `?net=lan` 取内网包，默认外网包。
 
 ### 4.2 注入规则（不改模板 `.env`）
 
 机器人发工具前：
 
 1. 读配置 `chatGateUploadToken`（空则自动生成写入 `config/config.yaml`）
-2. 解析上传 URL（`chatGateUploadUrl` 或面板公网/内网基址 + `/yoyo/gate/collect`）
-3. 调用纯 Node `packGateExe({ server, token })`（`gate/pack.js`）拼 SFX
+2. 按网络类型解析上传 URL：外网包用 `chatGateUploadUrl`（空则探测公网），内网包用 `chatGateUploadUrlLan`（空则用局域网 IP）
+3. 调用纯 Node `packGateExe({ server, token, net })`（`gate/pack.js`）拼 SFX
 
-只改产物内嵌的 `.env` 字节，**磁盘上的 `gate/build/.env` 保持可提交模板**；运行时不需要 Python / MinGW。
+只改产物内嵌的 `.env` 的 `YOYO_GATE_SERVER` / `YOYO_GATE_TOKEN`，**磁盘上的 `gate/build/.env` 保持可提交模板**（含 yoyo-gate 写入的 `YOYO_GATE_VERSION`）；运行时不需要 Python / MinGW。
 
 ### 4.3 上传接口
 
@@ -84,17 +99,18 @@ Content-Type: application/json
 | 键 | 默认 | 说明 |
 |---|---|---|
 | `chatGateUploadToken` | `""` | 上传 Bearer；留空首次打包自动生成 |
-| `chatGateUploadUrl` | `""` | 可选覆盖上传基址或完整 collect URL |
+| `chatGateUploadUrl` | `""` | 外网包上传基址或完整 collect URL；空则探测公网 IP |
+| `chatGateUploadUrlLan` | `""` | 内网包上传基址或完整 collect URL；空则用局域网 IP |
 
 （已废弃：`gachaDownloadUrl` 外链方式，改由本机打包下发。）
 
 ## 6. 关键代码与单测
 
 - `utils/gacha/analyze.js`：data.json v2 解析 / 合并 / 落盘 / 角色+灵子分析（Wiki 回填名字星级）
-- `utils/user.js`：`ensurePackedGachaTool` / `sendImportDataHelp`
-- `gate/collect.js`：Token、URL、`handleGateCollect`
-- `gate/pack.js`：纯 Node 注入打包（预编译 `launcher/yoyo_gate_launcher.exe`）
-- 单测：`node --test utils/gacha/__tests__/analyze.test.mjs gate/__tests__/collect.test.mjs`
+- `utils/user.js`：`ensurePackedGachaTool` / `sendImportDataHelp`（外网 / 内网两套包）
+- `gate/collect.js`：Token、外网/内网上传 URL 解析、`handleGateCollect`
+- `gate/pack.js`：纯 Node 注入打包（预编译 `launcher/yoyo_gate_launcher.exe`），版本读 yoyo-gate 的 `YOYO_GATE_VERSION`
+- 单测：`node --test utils/gacha/__tests__/analyze.test.mjs gate/__tests__/collect.test.mjs gate/__tests__/pack.test.mjs`
 
 ## 7. 抽卡记录 UI（星轨观测手札）
 

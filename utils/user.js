@@ -5,15 +5,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import setting from '#setting'
 import { resolveGatePackInject } from '../gate/collect.js'
-import { getGatePackPaths, packGateExe } from '../gate/pack.js'
+import { buildGateFileName, getGatePackPaths, getGateVersion, packGateExe } from '../gate/pack.js'
 
 /** 账号目录 data/user/76239010/info.yaml
  *
  * uids: ['1481802317']
  * active: 0
  */
-
-const TOOL_NAME = 'yoyo-gate.exe'
 
 /**
  * 解析查询目标 QQ：群里 @ 他人时查对方，否则查自己。
@@ -65,20 +63,24 @@ function gateDir() {
   return path.join(setting.path, 'gate')
 }
 
-function packedPathForQq(qq = '') {
-  if (qq) return path.join(gateDir(), 'packed', `yoyo-gate-${qq}.exe`)
-  return path.join(setting.path, TOOL_NAME)
+/** 按 QQ + 网络类型 打包的缓存文件名（带版本，便于区分） */
+function packedPathForQq(qq = '', net = 'wan') {
+  const netArg = net === 'lan' ? 'lan' : 'wan'
+  if (qq) return path.join(gateDir(), 'packed', buildGateFileName({ qq, net: netArg }))
+  return path.join(setting.path, getGachaToolFileName(netArg))
 }
 
 /**
  * 每次请求现场打包（不缓存）。按 QQ 注入 collect ?qq=，产物写到 gate/packed/。
  * @param {string|number} [qq] 请求者 QQ
+ * @param {'wan'|'lan'} [net] wan = 外网包（默认），lan = 内网包
  * @returns {Promise<string>} 绝对路径，失败 ''
  */
-export async function ensurePackedGachaTool(qq) {
+export async function ensurePackedGachaTool(qq, net = 'wan') {
   const qqKey = String(qq ?? '').trim()
-  const { stub, env, inner } = getGatePackPaths()
-  const outPath = packedPathForQq(qqKey)
+  const netKey = net === 'lan' ? 'lan' : 'wan'
+  const { stub, env, inner } = getGatePackPaths(netKey)
+  const outPath = packedPathForQq(qqKey, netKey)
 
   if (!fs.existsSync(stub) || !fs.existsSync(inner) || !fs.existsSync(env)) {
     logger?.warn?.(
@@ -89,15 +91,22 @@ export async function ensurePackedGachaTool(qq) {
 
   let inject
   try {
-    inject = await resolveGatePackInject({ qq: qqKey })
+    inject = await resolveGatePackInject({ qq: qqKey, net: netKey })
   } catch (err) {
     logger?.error?.(`[yoyo-plugin][gacha] 解析上传配置失败: ${err.message}`)
     return ''
   }
 
   try {
-    logger?.info?.(`[yoyo-plugin][gacha] 现场打包 yoyo-gate.exe → ${inject.serverUrl}`)
-    return packGateExe({ server: inject.serverUrl, token: inject.token, out: outPath })
+    logger?.info?.(
+      `[yoyo-plugin][gacha] 现场打包 yoyo-gate v${getGateVersion()} ${netKey} → ${inject.serverUrl}`,
+    )
+    return packGateExe({
+      server: inject.serverUrl,
+      token: inject.token,
+      net: netKey,
+      out: outPath,
+    })
   } catch (err) {
     logger?.error?.(`[yoyo-plugin][gacha] 打包失败: ${err.message}`)
     return ''
@@ -105,15 +114,15 @@ export async function ensurePackedGachaTool(qq) {
 }
 
 /** @deprecated */
-export function getGachaToolPath() {
+export function getGachaToolPath(net = 'wan') {
   return [
-    path.join(setting.path, TOOL_NAME),
-    path.join(gateDir(), TOOL_NAME),
+    path.join(setting.path, getGachaToolFileName(net)),
+    path.join(gateDir(), getGachaToolFileName(net)),
   ].find(p => fs.existsSync(p) && fs.statSync(p).isFile()) || ''
 }
 
-export function getGachaToolFileName() {
-  return TOOL_NAME
+export function getGachaToolFileName(net = 'wan') {
+  return buildGateFileName({ net: net === 'lan' ? 'lan' : 'wan' })
 }
 
 /**
@@ -131,55 +140,59 @@ async function sendGroupTempPrivateText(e, text) {
 }
 
 /**
- * 生成半小时有效的专属下载信息（链接单独发，方便复制）
- * @returns {Promise<{ error?: string, tip: string, urls: string[] }>}
+ * 生成半小时有效的专属下载信息（外网包 / 内网包各一个文件，链接单独发方便复制）
+ * @returns {Promise<{ error?: string, tip: string, wanUrls: string[], lanUrls: string[] }>}
  */
 async function buildImportDownloadPayload(qq, rulePrefix = getDisplayPrefix()) {
-  const filePath = await ensurePackedGachaTool(qq)
-  if (!filePath) {
+  const [wanPath, lanPath] = await Promise.all([
+    ensurePackedGachaTool(qq, 'wan'),
+    ensurePackedGachaTool(qq, 'lan'),
+  ])
+  if (!wanPath && !lanPath) {
     return {
       error: '打包失败：请确认 gate/build 有 inner exe 与 .env，并有 launcher stub。',
       tip: '',
-      urls: [],
+      wanUrls: [],
+      lanUrls: [],
     }
   }
 
   const { issueDownloadTicket } = await import('../gate/download-ticket.js')
   const { resolvePanelBaseUrls } = await import('./panel/panel-url.js')
-  const token = issueDownloadTicket({ filePath, qq })
-  const { custom, remote, all } = await resolvePanelBaseUrls()
-  const suffix = `/yoyo/download/yoyo-gate.exe?t=${encodeURIComponent(token)}`
+  const { custom, remote, local } = await resolvePanelBaseUrls()
 
-  const urls = []
-  const push = (bases) => {
-    if (!bases?.length) return
-    for (const base of bases) {
-      urls.push(`${String(base).replace(/\/$/, '')}${suffix}`)
-    }
-  }
-  // 只发可公网访问的地址，不展示内网
-  push(custom)
-  push(remote)
-  if (!urls.length) {
-    const fallback = custom[0] || remote[0] || all?.find(u => !/127\.0\.0\.1|localhost|192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\./i.test(u))
-    if (fallback) urls.push(`${String(fallback).replace(/\/$/, '')}${suffix}`)
+  /** 只把内网段当「内网地址」（本机 IP 可能是公网，如云服务器） */
+  const privateBases = local.filter((base) => {
+    const host = String(base).replace(/^https?:\/\//i, '').replace(/:\d+$/, '').replace(/^\[|\]$/g, '')
+    return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|169\.254\.)/.test(host) || /^(fc|fd|fe80)/i.test(host)
+  })
+
+  const urlFor = (filePath, bases) => {
+    if (!filePath || !bases?.length) return []
+    const t = encodeURIComponent(issueDownloadTicket({ filePath, qq }))
+    return bases.map(b => `${String(b).replace(/\/$/, '')}/yoyo/download/yoyo-gate.exe?t=${t}`)
   }
 
-  if (!urls.length) {
+  // 外网包配公网地址，内网包配局域网地址
+  const wanUrls = [...new Set(urlFor(wanPath, [...custom, ...remote]))]
+  const lanUrls = [...new Set(urlFor(lanPath, privateBases.length ? privateBases : local))]
+
+  if (!wanUrls.length && !lanUrls.length) {
     return {
-      error: '暂无可用公网下载地址，请检查 Yunzai HTTP / 面板域名配置',
+      error: '暂无可用下载地址，请检查 Yunzai HTTP / 面板域名配置',
       tip: '',
-      urls: [],
+      wanUrls: [],
+      lanUrls: [],
     }
   }
 
   const tip = [
-    '请复制地址到浏览器打开下载采集器（半小时内有效，勿转发）',
+    `采集器 v${getGateVersion()}（半小时内有效，勿转发）`,
     '1. 下载后右键管理员运行，等待数据采集完成',
     `2. ${rulePrefix}更新面板 / ${rulePrefix}抽卡记录`,
   ].join('\n')
 
-  return { tip, urls }
+  return { tip, wanUrls, lanUrls }
 }
 
 /**
@@ -198,7 +211,7 @@ export async function sendImportDataHelp(e, opts = {}) {
   }
 
   try {
-    const { error, tip, urls } = await buildImportDownloadPayload(e?.user_id, getDisplayPrefix())
+    const { error, tip, lanUrls, wanUrls } = await buildImportDownloadPayload(e?.user_id, getDisplayPrefix())
     if (error) {
       await e.reply(error)
       return true
@@ -210,9 +223,18 @@ export async function sendImportDataHelp(e, opts = {}) {
     }
 
     await sendPrivate(tip)
-    for (const url of urls) {
-      await sendPrivate(url)
+
+    // 链接单独成条：一条消息只有一个 URL，长按即可复制，不会和说明文字混在一起
+    const sendLinks = async (label, urls) => {
+      if (!urls.length) return
+      await sendPrivate(label)
+      for (const url of urls) {
+        await sendPrivate(url)
+      }
     }
+
+    await sendLinks('外网地址：', wanUrls)
+    await sendLinks('内网地址：', lanUrls)
 
     if (inGroup) {
       await e.reply('已发送地址，请查看私聊信息')
@@ -234,9 +256,12 @@ export const sendGachaHelp = sendImportDataHelp
 
 /** @deprecated 现改为临时下载链接文案 */
 export async function buildImportDataHelpMessages(rulePrefix = getDisplayPrefix(), qq = '') {
-  const { error, tip, urls } = await buildImportDownloadPayload(qq, rulePrefix)
+  const { error, tip, wanUrls, lanUrls } = await buildImportDownloadPayload(qq, rulePrefix)
   if (error) return [error]
-  return [tip, ...urls]
+  const lines = [tip]
+  if (wanUrls.length) lines.push('外网地址：', ...wanUrls)
+  if (lanUrls.length) lines.push('内网地址：', ...lanUrls)
+  return lines
 }
 
 /** @deprecated */

@@ -34,6 +34,7 @@ gate/packed/
 gate/.pack-stamp
 gate/.pack-stamp-*
 yoyo-gate.exe
+yoyo-gate-v*.exe
 
 
 # Chat Brain（yoyo-sauce）：独立仓库，由 #安装悠悠 克隆到 server/，勿提交进本插件

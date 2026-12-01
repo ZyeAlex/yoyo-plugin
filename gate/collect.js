@@ -4,6 +4,7 @@
  */
 import crypto from 'node:crypto'
 import setting from '#setting'
+import { GATE_NET } from './pack.js'
 import { resolvePanelBaseUrls } from '../utils/panel/panel-url.js'
 import { parseYoyoData, saveUidData } from '../utils/gacha/analyze.js'
 import { clearPanelCache } from '../utils/renderCache.js'
@@ -27,36 +28,56 @@ export function getGateUploadToken() {
   return String(setting.reloadConfig()?.chatGateUploadToken || '').trim()
 }
 
+/** 把基址或完整 URL 规范化成 collect URL */
+function toCollectUrl(raw) {
+  const value = String(raw || '').trim()
+  if (!value) return ''
+  if (/\/yoyo\/gate\/collect(\?|$)/i.test(value)) return value.replace(/\/$/, '')
+  return `${value.replace(/\/$/, '')}${GATE_COLLECT_PATH}`
+}
+
 /**
- * 解析打进 exe 的上传 URL（优先自定义/公网，再内网）
+ * 解析打进 exe 的上传 URL
+ *
+ * 外网包（wan）：chatGateUploadUrl 优先，否则自动探测公网基址
+ * 内网包（lan）：chatGateUploadUrlLan 优先，否则用局域网基址
+ *
+ * @param {{ net?: 'wan'|'lan' }} [opts]
  * @returns {Promise<string>}
  */
-export async function resolveGateCollectUrl() {
-  const override = String(setting.reloadConfig()?.chatGateUploadUrl || '').trim()
-  if (override) {
-    if (/\/yoyo\/gate\/collect(\?|$)/i.test(override)) return override.replace(/\/$/, '')
-    return `${override.replace(/\/$/, '')}${GATE_COLLECT_PATH}`
-  }
-  const { all } = await resolvePanelBaseUrls()
-  const base = (all && all[0]) || 'http://127.0.0.1:2536'
+export async function resolveGateCollectUrl(opts = {}) {
+  const net = opts.net === GATE_NET.LAN ? GATE_NET.LAN : GATE_NET.WAN
+  const cfg = setting.reloadConfig() || {}
+
+  const override = String(
+    net === GATE_NET.LAN ? cfg.chatGateUploadUrlLan || '' : cfg.chatGateUploadUrl || '',
+  ).trim()
+  if (override) return toCollectUrl(override)
+
+  const { custom, remote, local } = await resolvePanelBaseUrls()
+  const candidates = net === GATE_NET.LAN ? local : [...custom, ...remote]
+  const base = candidates.find(Boolean) || 'http://127.0.0.1:2536'
   return `${String(base).replace(/\/$/, '')}${GATE_COLLECT_PATH}`
 }
 
 /**
  * 打包注入参数（不写磁盘 .env）
- * @param {{ qq?: string|number }} [opts] 请求采集的 QQ；写入 collect URL 的 ?qq=，上传后自动绑定
- * @returns {Promise<{ serverUrl: string, token: string, qq: string }>}
+ * @param {{ qq?: string|number, net?: 'wan'|'lan' }} [opts]
+ *   qq：请求采集的 QQ，写入 collect URL 的 ?qq=，上传后自动绑定
+ *   net：wan = 外网包（默认），lan = 内网包
+ * @returns {Promise<{ serverUrl: string, token: string, qq: string, net: 'wan'|'lan' }>}
  */
 export async function resolveGatePackInject(opts = {}) {
   const token = ensureGateUploadToken()
-  let serverUrl = await resolveGateCollectUrl()
+  const net = opts.net === GATE_NET.LAN ? GATE_NET.LAN : GATE_NET.WAN
+  let serverUrl = await resolveGateCollectUrl({ net })
   const qq = String(opts.qq ?? '').trim()
   if (qq) {
     const u = new URL(serverUrl)
     u.searchParams.set('qq', qq)
     serverUrl = u.toString()
   }
-  return { serverUrl, token, qq }
+  return { serverUrl, token, qq, net }
 }
 
 function extractBearer(req) {

@@ -29,8 +29,10 @@ signExclude: [] # 签到排除群聊
 # 抽卡记录 / yoyo-gate 自动上传（POST /yoyo/gate/collect）
 # chatGateUploadToken 留空时首次打包会自动生成并写入 config
 chatGateUploadToken: ""
-# 可选：覆盖打进 exe 的上传基址或完整 URL；空则自动解析公网/内网（不改 build/.env）
+# 外网包用的上传基址 / 完整 URL；空则自动探测公网（不改 build/.env）
 chatGateUploadUrl: ""
+# 内网包用的上传基址 / 完整 URL；空则自动用局域网 IP
+chatGateUploadUrlLan: ""
 
 # 群聊 Chat Brain（#安装悠悠 → server/）
 chatEnabled: false

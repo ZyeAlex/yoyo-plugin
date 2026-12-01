@@ -103,7 +103,8 @@ function sendPanel(_req, res) {
 
 /** 把全局 express.json 限额抬高（默认 100kb，大号观测记录会 413） */
 function raiseExpressBodyLimit(app, limit = '64mb') {
-  const stack = app?.router?.stack || app?._router?.stack
+  // Express 4.x：禁止读 app.router（getter 会直接 throw deprecated）
+  const stack = app?._router?.stack
   if (!Array.isArray(stack)) return 0
   let n = 0
   for (const layer of stack) {
@@ -283,7 +284,8 @@ export function registerWebPanel() {
     }
   })
 
-  // 专属采集器：?t=票据（半小时）；无票据则现场打无 QQ 包（兼容旧直链）
+  // 专属采集器：?t=票据（半小时）优先；无票据则现场打包（兼容旧直链）
+  // ?net=lan 取内网包，默认外网包；下载文件名带版本与网络类型
   router.get('/download/yoyo-gate.exe', async (req, res) => {
     try {
       const ticket = String(req.query?.t || req.query?.token || '').trim()
@@ -293,7 +295,7 @@ export function registerWebPanel() {
         if (!rec?.filePath) {
           return res.status(404).type('text').send('download link expired or invalid')
         }
-        return res.download(rec.filePath, 'yoyo-gate.exe', err => {
+        return res.download(rec.filePath, path.basename(rec.filePath), err => {
           if (err && !res.headersSent) {
             logger?.warn?.(`[yoyo-plugin] 专属下载失败: ${err.message}`)
             res.status(500).type('text').send('download failed')
@@ -301,12 +303,13 @@ export function registerWebPanel() {
         })
       }
 
+      const net = String(req.query?.net || '').toLowerCase() === 'lan' ? 'lan' : 'wan'
       const { ensurePackedGachaTool } = await import('../user.js')
-      const target = await ensurePackedGachaTool()
+      const target = await ensurePackedGachaTool('', net)
       if (!target) {
-        return res.status(404).type('text').send('yoyo-gate.exe pack failed')
+        return res.status(404).type('text').send('yoyo-gate pack failed')
       }
-      res.download(target, 'yoyo-gate.exe', err => {
+      res.download(target, path.basename(target), err => {
         if (err && !res.headersSent) {
           logger?.warn?.(`[yoyo-plugin] 导出工具下载失败: ${err.message}`)
           res.status(500).type('text').send('download failed')
