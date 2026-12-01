@@ -114,24 +114,50 @@ test('enrichEquipment computes mainAttrs range or exact enhance value', () => {
   assert.equal(dualAttr.mainAttrs[1].value, '+9.0%')
 })
 
-test('buildCharacterGear places equipment into 6 slots including dual rings', () => {
+test('buildCharacterGear places equipment into 5 typed slots and counts active suits', () => {
+  const weapon = { ...accessories[0], id: '1100001', name: '检查武器', type: 1, typeName: '武器' }
   const gear = buildCharacterGear({
     item: { item_id: 10122, level: 50 },
     equipment: [
       { item_id: 1466011, level: 15 },
       { item_id: 1467111, level: 12 },
-      { item_id: 1466411, level: 15 },
+      { item_id: 1100001, level: 15 },
     ],
-  }, { spirits, accessories })
+  }, { spirits, accessories: [...accessories, weapon] })
 
-  assert.equal(gear.equipment.length, 6)
-  assert.equal(gear.equipment[0].empty, true) // 武器空
+  assert.equal(gear.equipment.length, 5)
+  assert.equal(gear.equipment[0].name, '检查武器') // 武器 type=1 → idx 0
   assert.equal(gear.equipment[2].name, '朝露之嬉') // 下装 type=3 → idx 2
-  assert.equal(gear.equipment[4].name, '青之生') // 戒指·Ⅰ → idx 4
-  assert.equal(gear.equipment[5].name, '涟漪不息') // 戒指·Ⅱ → idx 5
+  assert.equal(gear.equipment[4].name, '青之生') // 戒指 type=5 → idx 4
+  assert.equal(gear.equipment[4].slotLabel, '戒指')
   assert.equal(gear.suits.length, 2)
   assert.equal(gear.suits[0].count, 2)
   assert.equal(gear.suits[0].active2, true)
+})
+
+test('duplicate known types never fill an unrelated empty slot or activate a phantom suit', () => {
+  const gear = buildCharacterGear({ equipment: [
+    { item_id: 1466011 },
+    { item_id: 1467111 },
+    { item_id: 1466411 },
+  ] }, { accessories })
+  assert.equal(gear.equipment.length, 5)
+  assert.deepEqual(gear.equipment.filter(e => !e.empty).map(e => e.name), ['朝露之嬉', '青之生'])
+  assert.equal(gear.equipment[0].empty, true)
+  assert.ok(gear.suits.every(s => s.count === 1 && !s.active2))
+})
+
+test('all five slots retain type order and four-piece suit activation', () => {
+  const rows = [1, 2, 3, 4, 5].map(type => ({
+    id: String(1200000 + type), name: `装备${type}`, type,
+    suitName: type === 5 ? '另一套装' : '四件套装',
+    suitEffect2: '两件效果', suitEffect4: '四件效果',
+  }))
+  const gear = buildCharacterGear({ equipment: [...rows].reverse().map(row => ({ item_id: row.id })) }, { accessories: rows })
+  assert.deepEqual(gear.equipment.map(e => e.name), ['装备1', '装备2', '装备3', '装备4', '装备5'])
+  assert.deepEqual(gear.equipment.map(e => e.slotLabel), ['武器', '上装', '下装', '耳环', '戒指'])
+  assert.equal(gear.suits[0].count, 4)
+  assert.equal(gear.suits[0].active4, true)
 })
 
 test('missing wiki falls back to 装备#id string', () => {
@@ -187,7 +213,7 @@ test('buildCharacterGear reads legacy equipped spirit without polluting equipmen
   })
 
   assert.equal(gear.spirit.name, '黯星花')
-  assert.equal(gear.equipment.length, 6)
+  assert.equal(gear.equipment.length, 5)
   assert.equal(gear.equipment[0].empty, true)
   assert.equal(gear.equipment[2].name, '朝露之嬉')
 })

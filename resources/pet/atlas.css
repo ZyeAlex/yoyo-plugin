@@ -1,266 +1,673 @@
-.pet-atlas {
-  display: flex;
-  align-items: flex-end;
+/* ==========================================================================
+ * 蓝色星原：旅谣 · 星结奇波生态档案（Kibo Bio-Observation Dossier）
+ * 适配 Yunzai-Bot yoyo-plugin resources/pet/atlas.css (830px 渲染画板)
+ * ========================================================================== */
+
+:root {
+  --ap-navy-deep: #0f2547;
+  --ap-azur-primary: #2568d8;
+  --ap-ink: #122846;
+  --ap-ink-secondary: #3b5578;
+  --ap-ink-muted: #647d9e;
+  --ap-card-glass: rgba(255, 255, 255, 0.88);
+}
+
+html {
+  background: #dcebff !important;
+}
+
+body.yo-theme-light {
+  width: 830px;
+  color: var(--ap-ink);
+  background:
+    radial-gradient(ellipse 680px 420px at 18% 8%, rgba(110, 231, 183, 0.28) 0%, transparent 68%),
+    radial-gradient(ellipse 640px 380px at 88% 12%, rgba(125, 211, 252, 0.42) 0%, transparent 70%),
+    linear-gradient(180deg, #dcebff 0%, #eff6ff 38%, #f4f8ff 72%, #e2eeff 100%) !important;
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, transparent 40%);
-  overflow: visible;
-  padding-bottom: 10px;
+  overflow: hidden;
 }
 
-.pet-atlas .pet-main-img {
-  position: absolute;
-  left: 50%;
-  top: -50px;
-  display: block;
-  width: auto;
-  height: calc(100% + 100px);
-  max-width: none;
-  transform: translateX(-50%);
-  object-fit: contain;
-  object-position: center bottom;
+body.yo-theme-light > .background {
+  opacity: 0.16;
+  filter: blur(16px) saturate(1.1);
 }
 
-.pet-img {
-  width: 400px;
-  height: 500px;
-  position: relative;
-  z-index: 1;
-  overflow: visible;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  flex-shrink: 0;
-}
-
-.pet-img:has(> .pet-main-img) {
-  align-items: center;
-}
-
-.pet-img > .pet-illustration {
-  transform: scale(calc(500 / 700)) translateX(-100px);
-  transform-origin: 0% 100%;
-}
-
-.pet-info {
+.ap-pet-atlas {
   position: relative;
   z-index: 2;
-  flex: 1;
-  align-items: center;
-  padding: 24px 24px 0 12px;
+  padding: 22px 22px 10px;
   display: flex;
-  height: 100%;
-  min-height: 400px;
   flex-direction: column;
-  justify-content: space-around;
+  gap: 15px;
 }
 
-.pet-info .pet-name {
-  text-align: center;
+/* ========== 顶部：奇波立体生态观测舱 ========== */
+.ap-pet-showcase {
   position: relative;
-  font-size: 64px;
-  font-family: title01, "PingFang SC", sans-serif;
-  color: var(--yo-text);
-  font-weight: 800;
-  line-height: 1.1;
+  border-radius: 26px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.88) 100%);
+  border: 1.5px solid color-mix(in srgb, var(--pet-theme, #2568d8) 42%, rgba(96, 145, 218, 0.4));
+  box-shadow:
+    0 16px 38px rgba(18, 48, 96, 0.1),
+    inset 0 1px 0 #ffffff;
+  padding: 22px 24px 22px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
 }
 
-.pet-base {
+.ap-ps-pattern {
+  position: absolute;
+  right: -55px;
+  top: -65px;
+  width: 300px;
+  height: 300px;
+  object-fit: contain;
+  opacity: 0.055;
+  pointer-events: none;
+}
+
+.ap-ps-glow {
+  position: absolute;
+  left: -40px;
+  bottom: -40px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--pet-theme, #10b981) 28%, transparent) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* 左侧 3D 奇波卡牌舞台 */
+.ap-pet-stage {
+  position: relative;
+  z-index: 2;
+  width: 310px;
+  height: 410px;
+  flex-shrink: 0;
   display: flex;
+  align-items: flex-end;
   justify-content: center;
+  overflow: visible;
+}
+
+.ap-pet-3d-card {
+  position: relative;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  width: 700px;
+  height: 700px;
+  transform: scale(0.56) translateX(-36px) translateY(22px);
+  transform-origin: 0% 100%;
+  overflow: visible;
+}
+
+.ap-pet-3d-bg {
+  width: 300px;
+  height: 500px;
+  background-size: 100% 100%;
+  position: absolute;
+  right: 50px;
+  bottom: 70px;
+  transform: rotateY(-22deg) rotateZ(4deg);
+  z-index: 0;
+  border-radius: 14px;
+  box-shadow: 0 18px 38px rgba(15, 37, 71, 0.24);
+}
+
+.ap-pet-3d-bg img {
+  width: 320px;
+  height: 520px;
+  margin-top: -10px;
+  margin-left: -10px;
+}
+
+.ap-pet-3d-fg {
+  position: absolute;
+  transform: translateZ(100px);
+  width: 800px;
+  bottom: -50px;
+  right: -50px;
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.ap-pet-3d-creature {
+  position: absolute;
+  transform: translateX(-60%) translateZ(300px);
+  left: 400px;
+  bottom: 46px;
+  filter: drop-shadow(0 14px 24px rgba(15, 37, 71, 0.22));
+}
+
+.ap-pet-orb-fallback {
+  width: 260px;
+  height: 260px;
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, rgba(219, 234, 254, 0.75) 100%);
+  border: 2px dashed rgba(96, 145, 218, 0.45);
+  display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ap-pet-main-img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
+/* 右侧档案信息区 */
+.ap-pet-dossier {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ap-pet-eyebrow {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.pet-base .pet-battle-tag {
-  font-size: 24px;
+.ap-pet-no {
+  font-family: number01, text01, sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #163a70 0%, #2563eb 100%);
+  padding: 2.5px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.ap-pet-series {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ap-ink-muted);
+  letter-spacing: 0.04em;
+}
+
+.ap-pet-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ap-pet-title {
+  font-family: title01, "Noto Sans CJK SC", sans-serif;
+  font-size: 44px;
+  font-weight: 900;
+  color: var(--ap-navy-deep);
+  line-height: 1.08;
+  margin: 0;
+}
+
+.ap-pet-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ap-pet-elem {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.18));
+}
+
+.ap-pet-tag-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px 4px 6px;
-  margin: 4px;
+  gap: 5px;
+  padding: 4px 12px 4px 8px;
   border-radius: 999px;
-  color: var(--yo-text-secondary);
-  background-color: var(--yo-surface);
-  border: 1px solid var(--yo-border);
-  box-shadow: var(--yo-shadow);
-  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid rgba(96, 145, 218, 0.38);
+  box-shadow: 0 3px 10px rgba(15, 37, 71, 0.06);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ap-navy-deep);
 }
 
-.pet-base .pet-battle-tag > * {
-  vertical-align: middle;
+.ap-pet-tag-pill img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
-.pet-base-skills {
-  margin-top: 14px;
-  background: var(--yo-surface);
-  width: 100%;
-  border-radius: var(--yo-radius-sm);
+/* 三维指标条 */
+.ap-pet-metrics {
   display: flex;
-  color: var(--yo-text-muted);
   align-items: center;
-  padding: 10px 12px;
-  border: 1px solid var(--yo-border);
-  box-shadow: var(--yo-shadow);
-  box-sizing: border-box;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8fbff 0%, #edf4ff 100%);
+  border: 1px solid rgba(148, 184, 235, 0.36);
 }
 
-.pet-base-skills-title {
-  font-size: 22px;
-  flex: 0 0 auto;
-  margin-right: 8px;
-  font-weight: 700;
-  color: var(--yo-text-secondary);
+.ap-pm-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.ap-pm-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ap-ink-muted);
+}
+
+.ap-pm-val {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ap-navy-deep);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ap-pm-val.is-accent {
+  color: var(--ap-azur-primary);
+}
+
+.ap-size-chip {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  background: var(--ap-azur-primary);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.ap-pm-sep {
+  width: 1px;
+  height: 28px;
+  background: rgba(148, 184, 235, 0.45);
+}
+
+/* 家园工种与掉落速查 */
+.ap-pet-utility {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(148, 184, 235, 0.32);
+}
+
+.ap-util-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ap-util-label {
+  font-size: 12.5px;
+  font-weight: 800;
   white-space: nowrap;
 }
+.ap-util-label.is-job { color: #059669; }
+.ap-util-label.is-drop { color: #b45309; }
 
-.pet-base-skills-list {
+.ap-util-tags {
   display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ap-util-chip {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 7px;
+}
+
+.ap-util-chip.is-job {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.ap-util-chip.is-drop {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid rgba(245, 158, 11, 0.38);
+}
+
+/* 习性描述 */
+.ap-pet-lore {
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: rgba(239, 246, 255, 0.7);
+  border-left: 3.5px solid var(--pet-theme, #2568d8);
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--ap-ink-secondary);
+}
+
+/* ========== 通用面板（特性 / 进化） ========== */
+.ap-pet-panel {
+  padding: 16px 20px 18px;
+  border-radius: 20px;
+  background: var(--ap-card-glass);
+  border: 1px solid rgba(96, 145, 218, 0.32);
+  box-shadow: 0 10px 26px rgba(18, 48, 96, 0.07);
+}
+
+.ap-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(148, 184, 235, 0.25);
+}
+
+.ap-panel-pillar {
+  width: 5px;
+  height: 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #34d399, #059669);
+}
+
+.ap-panel-pillar.is-gold {
+  background: linear-gradient(180deg, #fcd34d, #d97706);
+}
+
+.ap-panel-title {
+  font-family: title01, "Noto Sans CJK SC", sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ap-navy-deep);
+}
+
+.ap-panel-sub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ap-ink-muted);
+  margin-left: auto;
+}
+
+.ap-traits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ap-trait-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #f5f3ff 0%, #ffffff 100%);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+}
+
+.ap-trait-badge {
+  flex-shrink: 0;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.ap-trait-desc {
+  font-size: 14.5px;
+  line-height: 1.52;
+  color: var(--ap-ink);
+  font-weight: 500;
+  padding-top: 2px;
+}
+
+.ap-trait-desc.is-muted {
+  color: var(--ap-ink-muted);
+}
+
+/* ========== 奇波技能卡片列表 ========== */
+.ap-pet-skills-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.ap-pskill-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 15px 18px;
+  border-radius: 20px;
+  background: var(--ap-card-glass);
+  border: 1px solid rgba(96, 145, 218, 0.3);
+  box-shadow: 0 8px 22px rgba(18, 48, 96, 0.06);
+}
+
+.ap-pskill-card.is-break-skill {
+  background: linear-gradient(135deg, rgba(255, 252, 240, 0.94) 0%, rgba(255, 255, 255, 0.9) 60%);
+  border-color: rgba(229, 162, 41, 0.5);
+}
+
+.ap-pskill-orb {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  flex-shrink: 0;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35) 0%, transparent 55%),
+    linear-gradient(145deg, color-mix(in srgb, var(--skill-color, #10b981) 88%, #0f172a) 0%, var(--skill-color, #10b981) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--skill-color, #10b981) 35%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.ap-pskill-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.ap-pskill-body {
   flex: 1;
   min-width: 0;
-  flex-wrap: nowrap;
+}
+
+.ap-pskill-head {
+  display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 10px;
-  overflow: hidden;
+  margin-bottom: 6px;
 }
 
-.pet-base-skill {
-  display: inline-block;
+.ap-pskill-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ap-pskill-name {
+  font-family: title01, "Noto Sans CJK SC", sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--ap-navy-deep);
+}
+
+.ap-pskill-kind {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
   border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0;
-  color: #fff;
-  white-space: nowrap;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.2;
+  color: #1e4b8f;
+  background: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.4);
 }
 
-.pet-base-skill:nth-child(3n + 1) {
-  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+.ap-pskill-kind.is-break {
+  color: #92400e;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-color: rgba(217, 119, 6, 0.45);
 }
 
-.pet-base-skill:nth-child(3n + 2) {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+.ap-pskill-lv {
+  font-family: number01, text01, sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ap-ink-secondary);
+  background: #eff5ff;
+  border: 1px solid rgba(148, 184, 235, 0.4);
+  padding: 2px 10px;
+  border-radius: 999px;
 }
 
-.pet-base-skill:nth-child(3n) {
+.ap-pskill-desc {
+  font-size: 15.5px;
+  line-height: 1.58;
+  color: var(--ap-ink-secondary);
+}
+
+/* ========== 居中流光进化谱系轨 ========== */
+.ap-evo-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 6px 10px 4px;
+}
+
+.ap-evo-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 116px;
+}
+
+.ap-evo-avatar {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #e2e8f0 100%);
+  border: 2px solid rgba(148, 184, 235, 0.6);
+  box-shadow: 0 6px 16px rgba(15, 37, 71, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.ap-evo-node.is-current .ap-evo-avatar {
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fef3c7 100%);
+  border: 2.5px solid #eab308;
+  box-shadow: 0 0 20px rgba(234, 179, 8, 0.28);
+}
+
+.ap-evo-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ap-evo-now {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(180, 83, 9, 0.35);
+}
+
+.ap-evo-stage {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--ap-navy-deep);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.ap-evo-node.is-current .ap-evo-stage {
   background: linear-gradient(135deg, #d97706, #b45309);
 }
 
-.pet-box {
-  background: var(--yo-surface-glass);
-  border-radius: var(--yo-radius-sm);
-  padding: 14px 16px;
-  margin-top: 14px;
-  border: 1px solid var(--yo-border);
-  box-shadow: var(--yo-shadow);
+.ap-evo-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ap-navy-deep);
 }
 
-.pet-tab {
-  display: flex;
-  justify-content: space-between;
-  color: var(--yo-text-secondary);
-  border-bottom: 1px dashed var(--yo-border-strong);
-  font-size: 22px;
-  width: 100%;
-  font-weight: 600;
-}
-
-.pet-tab > div {
-  text-align: center;
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-
-.pet-tab .pet-size {
-  border-radius: 50%;
-  min-width: 28px;
-  height: 28px;
-  line-height: 28px;
-  display: inline-block;
-  padding: 0 6px;
-  background: var(--yo-accent);
-  color: #fff;
-  font-size: 18px;
-  vertical-align: middle;
-}
-
-.pet-tab > div.line {
-  border-right: 1px solid var(--yo-border-strong);
-}
-
-.pet-desc {
-  margin-top: 14px;
-  font-size: 24px;
-  color: var(--yo-text-secondary);
-  text-indent: 2em;
-  line-height: 1.55;
-}
-
-.evolution-title {
-  font-size: 30px;
-  font-weight: 700;
-  margin: 20px 16px 16px;
-  text-align: center;
-  background: linear-gradient(90deg, #dbeafe 0%, #e0e7ff 50%, #fce7f3 100%);
-  color: var(--yo-text);
-  border-radius: var(--yo-radius);
-  padding: 12px 16px;
-  border: 1px solid var(--yo-border);
-  box-shadow: var(--yo-shadow);
-}
-
-.evolution {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 16px 20px;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.evolution-item {
+.ap-evo-connector {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: 4px;
+  min-width: 72px;
 }
 
-.evolution-pet-stage {
-  display: inline-block;
+.ap-evo-req {
+  font-family: number01, text01, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0284c7;
+  background: #e0f2fe;
+  padding: 1px 8px;
   border-radius: 999px;
-  background: var(--yo-text);
-  color: #fff;
-  padding: 4px 12px;
-  font-size: 22px;
-  font-weight: 600;
-  margin-top: 8px;
 }
 
-.evolution-arrow {
-  font-size: 28px;
+.ap-evo-line {
+  width: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #3b82f6;
+  font-size: 13px;
+}
+
+.ap-evo-line::before,
+.ap-evo-line::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.25), rgba(59, 130, 246, 0.8));
+}
+
+.copyright {
+  color: var(--ap-ink-muted);
+  font-size: 14px;
+  padding: 6px 20px 18px;
+}
+.copyright-value, .copyright .version {
+  color: var(--ap-azur-primary);
   font-weight: 700;
-  color: var(--yo-text-muted);
-  padding: 0 4px;
-}
-
-.evolution .evolution-pet-name {
-  text-align: center;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--yo-text);
-  margin-top: 6px;
-  max-width: 140px;
-  line-height: 1.25;
-}
-
-.evolution > :last-child {
-  display: none;
 }

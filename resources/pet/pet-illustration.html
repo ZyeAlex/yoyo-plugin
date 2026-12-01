@@ -1,57 +1,7 @@
-<style>
-    .pet-illustration {
-        position: relative;
-        transform-style: preserve-3d;
-        perspective: 1000px;
-        width: 700px;
-        height: 700px;
-        overflow: visible;
-    }
-
-    .pet-illustration-background {
-        width: 300px;
-        height: 500px;
-        background-size: 100% 100%;
-        position: absolute;
-        right: 50px;
-        bottom: 70px;
-        top: auto;
-        transform: rotateY(-25deg) rotateZ(5deg);
-        /* 3D旋转 */
-        z-index: 0;
-        border-radius: 12px;
-        overflow: visible;
-    }
-
-    .pet-illustration-background img {
-        width: 320px;
-        height: 520px;
-        margin-top: -10px;
-        margin-left: -10px;
-    }
-
-    .pet-illustration-foreground {
-        position: absolute;
-        transform: translateZ(100px);
-        width: 800px;
-        bottom: -50px;
-        right: -50px;
-        opacity: 0.8;
-    }
-
-    .pet-illustration-illustration {
-        position: absolute;
-        transform: translateX(-60%) translateZ(300px);
-        left: 400px;
-        bottom: 50px;
-    }
-</style>
-
-<div class="pet-illustration">
-    <div class="pet-illustration-background" style="background-image: url({{pluResPath}}/UI/{{kiboBoxCardIcon?.[2]}})">
-        <img src="{{pluResPath}}/common/pet/card/tex_pet_card_element_{{elements?.[0]?.id || element?.[0]?.id}}.png">
-    </div>
-    <img class="pet-illustration-foreground" src="{{pluResPath}}/UI/{{kiboBoxCardIcon?.[3]}}">
-    <img class="pet-illustration-illustration" src="{{pluResPath}}/UI/{{kiboBoxCardIcon?.[4]}}"
-        style="height:{{illustrationHeight}}px;">
+<div class="ap-pet-3d-card">
+  <div class="ap-pet-3d-bg" style="background-image: url({{pluResPath}}/UI/{{kiboBoxCardIcon?.[2]}})">
+    <img src="{{pluResPath}}/common/pet/card/tex_pet_card_element_{{elements?.[0]?.id || element?.[0]?.id || 4}}.png" alt="" onerror="this.style.display='none';" />
+  </div>
+  <img class="ap-pet-3d-fg" src="{{pluResPath}}/UI/{{kiboBoxCardIcon?.[3]}}" alt="" onerror="this.style.display='none';" />
+  <img class="ap-pet-3d-creature" src="{{pluResPath}}/UI/{{kiboBoxCardIcon?.[4]}}" style="height:{{illustrationHeight}}px;" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='{{pluResPath}}/UI/{{petIcon}}';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}" />
 </div>

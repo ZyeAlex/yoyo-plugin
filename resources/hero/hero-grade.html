@@ -1,12 +1,12 @@
-<div class="hero-grade">
-    <div class="hero-grade-mark">
-        {{if iconSrc}}
-        <img class="hero-grade-img" src="{{iconSrc}}" onerror="this.style.display='none'">
-        {{/if}}
-        <div class="hero-grade-no">定弦 {{gradeIndex}}</div>
-    </div>
-    <div class="hero-grade-body">
-        <div class="hero-grade-name">{{title}}</div>
-        <div class="hero-grade-desc">{{@descHtml}}</div>
-    </div>
+<div class="ap-hgrade-card">
+  <div class="ap-hgrade-mark">
+    {{if iconSrc}}
+    <img class="ap-hgrade-img" src="{{iconSrc}}" onerror="this.style.display='none'" alt="" />
+    {{/if}}
+    <div class="ap-hgrade-no">定弦 {{gradeIndex}}</div>
+  </div>
+  <div class="ap-hgrade-body">
+    <div class="ap-hgrade-name">{{title}}</div>
+    <div class="ap-hgrade-desc">{{@descHtml}}</div>
+  </div>
 </div>

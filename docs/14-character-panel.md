@@ -5,7 +5,7 @@
 > UI 通用约定：[05-render-ui-styles.md](./05-render-ui-styles.md) · 抽卡/星临视觉语言：`resources/gacha/index.css`  
 > Wiki / YAML：[04-wiki-data-and-cache.md](./04-wiki-data-and-cache.md)
 
-**状态**：2026-11-30 v2 已落地（立绘 + 10 属性 + 灵子宽卡 + 6 槽装备矩阵）。改面板前先读本文。
+**状态**：2026-12-01 已接入 760px 角色本色画报面板（官方立绘 + 10 属性 + 1 灵子与 5 装备六宫格）。改面板前先读本文。
 
 ---
 
@@ -30,7 +30,7 @@
 | 字段 | 含义 |
 |------|------|
 | `characters[].item` | 灵子：单对象或 `null`（`item_id` 5 位） |
-| `characters[].equipment` | 身上装备数组 0~6（`item_id` 7 位、`set_id`、`affix`、强化等级等） |
+| `characters[].equipment` | 身上装备数组通常 0~5，兼容旧采集数组（`item_id` 7 位、`set_id`、`affix`、强化等级等） |
 | 顶层 `items` | 灵子背包 |
 | 顶层 `equipment` | 装备全量（可含 `equipped_on === instance_id`） |
 
@@ -40,33 +40,30 @@
 
 1. 灵子：`item` → 旧 `equipped[0]`
 2. 装备：`equipment[]` → 顶层 `equipment` 按 `equipped_on` → 旧 `equip_slots` + `itemsByIndex`
-3. **护栏**：旧 `equip_slots` 里若解析出 5 位灵子 ID / `spirits` 命中，**不得**塞进装备 6 槽（会把「黯星花」误画成戒指）
+3. **护栏**：旧 `equip_slots` 里若解析出 5 位灵子 ID / `spirits` 命中，**不得**塞进装备槽（会把「黯星花」误画成戒指）
 
 后续优化抓包字段时，优先扩 `characters[].equipment` / `item.level`，不要删双读。
 
 ---
 
-## 3. UI 结构（v2 长竖卡）
+## 3. UI 结构（760px 角色本色画报）
 
-画板 **830px**，主题复用抽卡页 `ap-*`（破晓冰晶蔚蓝 + 忆痕金），模板自管背景（`utils/render.js` 白名单含 `panel/character`）。
+`html` / `body` 画板均为 **760px**。继承 `common/layout.html`，保留标准页脚与官方 Logo；背景由角色半身像柔光、元素色和薄雾叠层组成，页面继续自管背景。
 
 ```
-{{extend layout}}（继承 common/layout.html，自动输出底部标准 .copyright）
-┌─ ap-masthead（common/theme/logo_c.png + 角色面板胶囊 + 昵称/UID/Lv/时间）
-└─ ap-overview-shell（与 ~面板 / ~抽卡记录 同源骨架）
-    ├─ Act1  ap-hero-viewport.ap-cp-viewport（深邃苍穹视窗）
-    │   ├ 左：官方竖版半身立绘 tex_icon_hero_l_{id}.png（518×615 无遮挡全高融底）
-    │   └ 右：英文名/官名/星级/Lv + 芯片条 + 5 技能胶囊条 + 10 项属性磨砂舱
-    └─ ap-overview-body.ap-cp-body（清透星晶画廊）
-        ├ Act2  ap-cp-spirit-bar（灵子独立单层宽卡）
-        └ Act3  ap-gallery-box（六槽装备 3×2 网格 + 套装共鸣条）
+ap-editorial-panel
+├ ap-ed-topbar：Logo、角色面板、昵称 / UID / 等级 / 时间
+├ ap-ed-hero：官方半身立绘、角色身份、双元素、技能圆徽、10 项属性
+├ ap-ed-section-bar：灵子 / 装备实装数量
+├ ap-ed-hex-grid：3×2 六宫格（灵子首格 + 武器 / 上装 / 下装 / 耳环 / 戒指）
+└ ap-ed-suits：套装数量与 2 / 4 件激活效果
 ```
 
-### 3.1 立绘与外框硬约束
+### 3.1 官方立绘与身份信息
 
-- **必须 `{{extend layout}}`**：顶栏使用 `common/theme/logo_c.png` + `.ap-masthead` 原生类名，页脚交给 `layout.html` 的 `{{@sys.copyright}}`（禁止手写野生 `<footer>` 或不存在的 `UI/tex_logo.png` / `tex_bag_rarity_tips_bg_*.png`）。
-- **立绘使用官方竖版半身像 `hero.headIcon`（`tex_icon_hero_l_{id}.png`，约 `518×615`）**：全角色 24/24 构图统一、头肩饱满居中，右侧与底侧用 `mask-image` 羽化融入深蓝星穹视窗；5 技能移至右侧身份下方，不遮挡左侧立绘主体。
-- **禁止**用 `resources/img/hero/` 社区同人图覆盖；也避免把 `2600×1900` 横屏抽卡图 `tex_icon_hero_get_*` 硬塞进左窄列（会导致特殊构图如洛卿只剩腿或裁头）。
+- 半身像优先 `hero.headIcon`，回退至公测头像、官方立绘和默认图。构建面板时将旧缓存的 `tex_hero_head_big_*` 替换为现行 `tex_icon_hero_l_*`；资源下载器同时收集现行半身像。
+- 完整显示 `wiki.elements` 的双元素，并兼容历史 `elementsData` / `elementData`；星临者使用无属性文字和银蓝主题。
+- 技能等级沿用 `characters[].skills` / `slots`；保留职业、武器、阵营、等级与星脉信息。正文不使用社区同人图替代官方立绘。
 
 ### 3.2 基础属性取舍（对照 biligame「洛卿」等角色页）
 
@@ -84,34 +81,26 @@ Wiki 角色属性表项很多；面板只留 **10 项核心**（5 行 × 2 列�
 
 当前 Gate 多数只给 `hp`；其余一律填 `0` / `0.0%`，**不要**再写 `—`。
 
-### 3.3 灵子宽卡
+### 3.3 六宫格首格：灵子
 
-对齐 miao 星铁光锥 / ZZZ 音擎宽卡：
+- 首格展示浮雕图标、星级、谐振阶、等级、最多 4 项属性和完整 `skillDesc`；特殊属性以强调色区分。
+- 有等级时线性插值到当前级，否则展示 Lv.1 ~ 100 的区间；缺失图标回退至卡面和默认图。
+- 空灵子仍保留格位。数字强调前转义描述正文，避免原始文本被当作 HTML。
 
-- 图标 + 星级 + 谐振阶 + `Lv`（有等级显示当前，否则 `Lv.1 ~ 100`）
-- 最多 4 条属性胶囊（攻/生/防 + 专属属性；第 4 条 `isSpecial` 金色强调）
-- **完整** `skillDesc`，不要截断到 30 字
+### 3.4 五个装备槽
 
-数值来源：`spirit.yaml` 的 `attrs[].lv1` / `lv100`（或 `max`）。有 `level` 时线性插值到当前级。
+| type | 槽位标签 | 六宫格位置（首格为灵子） |
+|------|----------|------------------------|
+| 1 | 武器 | (1,2) |
+| 2 | 上装 | (1,3) |
+| 3 | 下装 | (2,1) |
+| 4 | 耳环 | (2,2) |
+| 5 | 戒指 | (2,3) |
 
-### 3.4 六槽装备矩阵
-
-Wiki 类型映射（`Template:装备图鉴/三测`）：
-
-| type | 槽位标签 | 网格位置 |
-|------|----------|----------|
-| 1 | 武器 | (1,1) |
-| 2 | 上装 | (1,2) |
-| 3 | 下装 | (1,3) |
-| 4 | 耳环 | (2,1) |
-| 5 | 戒指·Ⅰ / 戒指·Ⅱ | (2,2) / (2,3) |
-
-- CSS：`grid-template-columns: repeat(3, minmax(0, 1fr))`（每行 3 个 × 2 行）
-- 套装同名可多件；`type===5` 按出现顺序填入戒指·Ⅰ、Ⅱ
-- 卡片内容：稀有度顶条、`tex_bag_rarity_tips_bg_{rarityClass}.png` 框、强化角标、主属性高亮、副词条、空槽斜纹
-- 套装汇总：`summarizeActiveSuits` → 2 件 / 4 件激活态
-
-参考：[朝露之嬉](https://wiki.biligame.com/ap/朝露之嬉)、[青之生](https://wiki.biligame.com/ap/青之生)。
+- `EQUIP_SLOTS_SPEC` 固定五槽；已知类型只能放入对应槽，重复的旧戒指数据不会占用武器等空槽，也不会重复计入套装数量。未知类型仍保留原位置 / 空位回退。
+- 旧版六槽模板输入会隐藏空的「戒指·Ⅱ」；新构建器只输出五个装备格，配合灵子组成 `repeat(3, minmax(0, 1fr))` 两行布局。
+- 卡片包含浮雕图标、稀有度、强化等级或区间、完整主 / 副属性与套装名；空槽保留待装配提示。
+- `summarizeActiveSuits` 继续从实际放入的装备统计同名套装，展示 2 / 4 件激活态。
 
 ---
 
@@ -149,9 +138,9 @@ YAML：`data/game/spirit.yaml`（约 75 个）。有角色佩戴 `level` 时按 
 
 | 路径 | 职责 |
 |------|------|
-| `utils/panel/character-gear.js` | 灵子/6 槽装备 enrichment、双读、套装汇总 |
+| `utils/panel/character-gear.js` | 灵子/5 槽装备 enrichment、双读、套装汇总 |
 | `utils/panel/character-panel.js` | `buildCharacterPanel` / 路由护栏 / 10 项属性 / 官方立绘 |
-| `resources/panel/character.html` + `character.css` | v2 长竖卡模板 |
+| `resources/panel/character.html` + `character.css` | 760px 角色本色画报模板 |
 | `apps/account.js` | `showCharacterPanel` |
 | `api/wiki/normalize/accessory.js` / `spirit.js` | CN3 公式 → YAML |
 | `utils/panel/__tests__/character-*.test.mjs` | 单测（改公式/槽位必跑） |
@@ -177,8 +166,8 @@ YAML：`data/game/spirit.yaml`（约 75 个）。有角色佩戴 `level` 时按 
 
 1. `node --test utils/panel/__tests__/*.test.mjs`  
 2. 清 `data/cache/render/panel` 后重启 Yunzai  
-3. `~忒拉拉面板`：官方透明立绘、10 属性、灵子宽卡、6 空/实槽（灵子不会出现在装备格）  
-4. 满配角色：3×2 装备矩阵 + 套装 2pc/4pc 文案  
+3. `~忒拉拉面板`：760px 官方立绘、10 属性、1 灵子 + 5 空/实装备槽（灵子不会出现在装备格）
+4. 满配角色：3×2 六宫格 + 双元素 + 套装 2pc/4pc 文案
 5. `#刻晴面板` 等他服指令不被本插件抢走  
 
-改 CSS 时保持与 `gacha/index.css` 的 `ap-*` 变量一致；不要把角色面板做成深色 ZZZ 克隆，也不要退回「五条白杠空槽」旧版。
+面板样式在 `character.css` 内覆盖共享的 `gacha/index.css` 基础样式；维护时同时核对 760px 画板、真实五槽、完整描述和缺图回退。图鉴页维持自己的 830px 画板。

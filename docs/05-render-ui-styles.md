@@ -5,7 +5,7 @@
 > 数据与缓存：[04-wiki-data-and-cache.md](./04-wiki-data-and-cache.md)  
 > 单角色面板 v2（星临 `ap-*` 长竖卡，勿与图鉴头部样式混改）：[14-character-panel.md](./14-character-panel.md)
 
-**状态**：2025-06 样式迭代已完成；改样式前必读本文，避免 HTML/CSS 不同步或被误覆盖。
+**状态**：角色详情、奇波详情与列表于 2026-11-30 按用户明确要求改版；改样式前必读本文，避免 HTML/CSS 与参考快照不同步。
 
 ---
 
@@ -23,71 +23,43 @@
 
 ## 2. 角色图鉴 [`hero/atlas.html` + `atlas.css`]
 
-> **🔒 已定稿锁定（2026-06）**  
+> **🔒 已定稿锁定（2026-12-01 版）**
 > **AI / 开发者：除非用户明确要求改角色图鉴头部样式，否则禁止修改 `resources/hero/atlas.html` 与 `resources/hero/atlas.css`。**  
 > 修其他页面（图片列表、装备、灵子等）时**不得**顺带 `Write` / 整文件覆盖这两个文件。  
 > 曾三次因 HTML/CSS 不同步或误覆盖导致右侧上半部崩坏（最近一次：`43f77fc` 灵子提交回退 CSS 至 247 行旧版）。
 
-### 2.1 右侧 `.hero-base`（与 BWIKI「信息」区对齐）
+### 2.1 角色立绘与身份档案
 
-自上而下：
+- `.ap-hero-dossier` 为左右双栏档案舱：左侧 `.ap-hd-portrait-col` 宽 340px，立绘内框绝对定位、不参与增高；右侧 `.ap-hd-info-col` 可随信息扩展。
+- `.ap-hd-portrait-inner` 使用天体星环、顶部溢出与右侧渐隐；肖像依次回退到公测头像、`headIcon` 与默认图，并在回退时居中构图。缺失阵营水印隐藏。
+- `.ap-hd-identity` 展示英文名、角色名、星级、完整双元素与职业徽章；长英文名允许换行。星临者使用无属性徽章与银蓝主题，无阵营显示自由旅人，带问号的生日显示未公开。
+- `.ap-hd-meta-grid` 为两列六项档案，长字段使用省略号；短台词位于 `.ap-hd-quote`。
+- 长传记仍由 `intro && showIntro` 控制，单独放在“星临者小传”面板。
 
-1. **`.hero-identity` → `.hero-name-stack`**
-   - 势力大图 `.hero-group-img`：**240px** 高
-   - `.hero-name-block` 叠在图下方：`margin-top: -120px`（无势力图时 `margin-top: 0`）
-   - `.hero-english-name` 小字 + `.hero-name` 主标题（54px）
-2. **`.hero-badges`**：元素图标 + 星级 + 职业图标，横排居中
-3. **`table.hero-meta`**：**3 行 × 2 列**（元素/职业、阵营/种族、生日/武器）
-   - 浅底表格、`th` 蓝灰底、`td:nth-child(2)` 列间竖线
-4. **`.hero-desc`**：短台词（Wiki `desc`），左对齐；**长传记 `intro` 不在头部**，在下方 `.hero-profile.main`
+### 2.2 技能、星赐、语音与别名
 
-### 2.2 左侧立绘
+- 沿用 `type` 选择内容；`.ap-skills-section` 展示全部传入技能，包含主动作与固有天赋。
+- `hero-skill.html` 保留富文本与 `special`，为【普攻】等机制标记添加样式，并以深色底座展示白色技能线稿；依据技能标记、图标及顺序识别类型，展示实际属性表等级（含 Lv.12）或固有天赋 MAX。
+- `.ap-talents-wrap` 按罗马数字星赐等级排列，每阶按 3 / 4 / 5 列等高显示全部节点；子项使用 `hero-talent.html`，保留完整描述与数值强调。图标依次尝试原始名称、规范化名称和默认图。
+- 语音支持 `voices` 及旧版战斗 / 探索语音，别名和无别名提示保留。
+- `hero-grade.html` 同步为定弦卡片，并兼容传入 `grades` 的模板上下文；当前 Wiki 归一化与命令路由尚未提供独立定弦数据 / 查询，不能据此宣称新增了定弦指令。
+- 修改 `atlas.html`、`atlas.css` 或技能 / 星赐子模板时，应核对对应类名与内容区，避免只更新一半。
 
-| 选择器 | 规则 |
-|--------|------|
-| `.hero-portrait` | 宽 **400px**，`align-self: stretch`，高度**跟随右侧**，不设固定 420/830px |
-| `.hero-portrait-inner` | `top: -100px`，`height: calc(100% + 100px)`，absolute 不参与 flex 增高 |
-| mask | 右侧 **10%** 透明渐变 `linear-gradient(to right, #000 90%, transparent)` |
-| `.hero-portrait-img` | `height: 100%`，`width: auto`，`object-position: right bottom` |
+### 2.3 当前参考快照
 
-图片：详情用 `portraitIcon`（`tex_icon_hero_get_{id}.png`）；列表/抽卡大头用 `headIcon`（`tex_icon_hero_l_{id}.png`，与 BWIKI 首页一致）。失败可回退 `avatarIcon`（`tex_icon_hero_m_*`）。
-
-### 2.3 文件与校验
-
-- CSS **必须 348 行**，含 `.hero-identity` / `.hero-badges` / `.hero-meta` / `.hero-desc` 等**全部**新类名
-- HTML **131 行**，头部结构见 §2.1（含 `.hero-name-stack`、`.hero-badges`、`table.hero-meta`）
-- **禁止**回退到旧版（缺上述类名、`.hero-name { margin-top: -56px }`、`.hero-rarity-img { position: absolute }`、立绘固定 `height: 420px`）
-
-### 2.4 100% 还原（必读）
-
-**权威快照**（优先使用，不依赖 git 历史）：
-
-```
-docs/reference/hero-atlas.html   → resources/hero/atlas.html
-docs/reference/hero-atlas.css    → resources/hero/atlas.css
-```
+2026-12-01 的明确改版请求替代了旧的 131 / 348 行版式限制。当前恢复基准为：
 
 | 文件 | 行数 | MD5 |
 |------|------|-----|
-| `hero-atlas.css` | 348 | `1d17086d05f0019bb8891795f2549151` |
-| `hero-atlas.html` | 131 | `47345dfcbcd055e8da212d6d7bdec45b` |
+| `hero-atlas.html` | 243 | `39dfa604fb71250eccf0cc94df38072f` |
+| `hero-atlas.css` | 793 | `b9c8da21e8b4366cf6bafcab122170c1` |
 
-还原后执行 `md5sum resources/hero/atlas.css resources/hero/atlas.html` 核对；再 `#更新图鉴数据` 或删 `data/cache/render/atlas/` 清渲染缓存。
+### 2.4 恢复与更新约束
 
-**Git 备选**（快照与仓库一致时等价）：
-
-```shell
-git show 4a8c624:resources/hero/atlas.css  > resources/hero/atlas.css
-git show 4a8c624:resources/hero/atlas.html > resources/hero/atlas.html
-```
-
-**崩坏特征（说明 CSS 已是旧版，立即按上表还原）**：
-
-- `atlas.css` 仅 ~247 行，且无 `.hero-identity` / `.hero-meta`
-- 存在 `.hero-name { margin-top: -56px }` 或 `.hero-rarity-img { position: absolute }`
-- 右侧：名字/星级错位、属性表无样式、徽章挤成一团
-
-**更新快照规则**：仅当**用户明确要求**修改角色图鉴头部样式且验收通过后，才同步覆盖 `docs/reference/hero-atlas.*` 并更新本节 MD5/行数。
+- 参考副本：`docs/reference/hero-atlas.html` / `hero-atlas.css`；说明见 `docs/reference/README.md`。
+- 恢复时同时恢复 HTML 和 CSS，并核对 `hero-skill.html`、`hero-talent.html` 的类名；无需回退其他页面。
+- 仅在用户明确要求修改角色详情样式且渲染验收通过后，才同步参考副本与上表校验值。
+- 页面有 atlas 磁盘缓存，发布新版后需刷新角色图鉴数据或清理 `data/cache/render/atlas/hero/`。
 
 ---
 
@@ -101,28 +73,34 @@ git show 4a8c624:resources/hero/atlas.html > resources/hero/atlas.html
 
 ---
 
+### 2.6 角色图片画廊
+
+- `resources/hero/imgs.html` / `imgs.css` 使用 830px 画板、四列 3:4 图片卡、顺序编号和收录数量，沿用 `apps/img.js` 提供的 `heroImgs`。
+- 保留获取单图、上传投稿和删除图片的现有指令提示；缺图时使用默认图，不改变图片来源和权限逻辑。
+
+---
+
 ## 3. 奇波图鉴 [`pet/atlas.html` + `atlas.css`]
 
-### 3.1 特性条 `.pet-base-skills`
+### 3.1 生态档案与特性
 
-- **单行**：左侧「特性」标题，右侧 tag 列表
-- `.pet-base-skills-list`：`flex-wrap: nowrap`，`justify-content: center`，tag 在右侧区域**居中**
-- tag 紧凑：`padding: 3px 8px`，`font-size: 18px`
+- `.ap-pet-showcase` 使用左侧卡牌舞台与右侧生态档案：显示编号、名称、元素、战斗职能、种族、阶段、身高和体型。
+- 有卡牌立绘时使用 `pet-illustration.html` 的 3D 叠层；缺失资源逐级回退 / 隐藏，普通头像使用默认图兜底。
+- `.ap-pet-utility` 展示家园工种和掉落；`.ap-traits-panel` 展示每项特性的名称和完整描述，缺少描述时显示提示。
 
-### 3.2 技能描述
+### 3.2 技能与进化谱系
 
-- 模板：[`pet/pet-skill.html`](../resources/pet/pet-skill.html)
-- **只展示最高等级**描述（与角色技能一致）
-- 标题行右侧：`lv.{{skill.level}}`
-- 数据：[`api/wiki/parser.js`](../api/wiki/parser.js)
-  - `parseKiboSkillDesc` → `descLevels[]`、`level`、`descHtml`
-  - `buildKiboSkillDescHtml` 取 `descLevels` 最后一级
-  - 旧 yaml 仅有合并多行 `desc` 时，`parseLegacyMergedKiboDesc` 兜底
-- 刷新数据：`#更新奇波数据` 后 yaml 应含 `descLevels`；改 CSS/模板后需 `#更新图鉴数据` 或重发图鉴清 atlas 缓存
+- `pet-skill.html` 分别标注固有特技、主动战技、星结合击；沿用 `enrichPetAtlasSkills`，只展示最高等级描述和 Wiki 颜色。
+- `.ap-evo-track` 保留传入的进化顺序与等级要求，以 ID 高亮当前形态；缺失进化数据时隐藏该面板。
+- 模板中的工种拆分和 ID 比较避免依赖未注入的全局构造函数。
 
-### 3.3 区块卡片
+### 3.3 奇波列表与职能图标
 
-- `.pet-box`：`var(--yo-surface-glass)`，与签到历史卡、技能 `.main` 风格一致
+- `pet/list.html` / `list.css` 使用阶段计数、超限 / 完全体精选和全量图鉴列表；精选是重复展示的摘要，全量区保留 `getPublicPets()` 传入的全部奇波与编号顺序。
+- 列表仍遵从调用方对剧情特殊奇波的过滤，不改变数据查询规则。
+- `lookupKiboTag` 兼容输出 / 独猎、击破 / 侵扰、守护、恢复与辅助。模板同时兼容旧缓存的职能图标；缺图时隐藏图标并保留文字。
+- `utils/UI.js` 将五种战斗职能图标加入下载队列，避免列表图例依赖当前数据是否正好包含对应职能。下载器允许 Wiki 星赐文件名中的空格、保留原始大小写，并额外收集现行 `tex_icon_hero_l_*` 半身像，以兼容旧缓存中失效的 `tex_hero_head_big_*`。
+- 发布后刷新奇波图鉴数据与 UI 资源，或清理 `data/cache/render/atlas/pet/` 后重新查看。
 
 ---
 

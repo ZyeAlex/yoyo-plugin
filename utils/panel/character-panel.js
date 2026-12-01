@@ -22,11 +22,14 @@ export function findOwnedCharacter(uidData, heroId) {
 }
 
 function normalizeElements(wiki = {}) {
-  const list = Array.isArray(wiki.elementsData) && wiki.elementsData.length
-    ? wiki.elementsData
-    : wiki.elementData
-      ? [wiki.elementData]
-      : []
+  // 兼容 normalizeHero 输出的 wiki.elements 与历史 wiki.elementsData，避免双属性角色漏显第二元素
+  const list = Array.isArray(wiki.elements) && wiki.elements.length
+    ? wiki.elements
+    : Array.isArray(wiki.elementsData) && wiki.elementsData.length
+      ? wiki.elementsData
+      : wiki.elementData
+        ? [wiki.elementData]
+        : []
 
   return list
     .filter(Boolean)
@@ -106,7 +109,7 @@ function buildCombatStats(character = {}) {
 }
 
 /**
- * 构建单角色详情面板渲染上下文（长竖卡：立绘+10项属性 → 灵子宽卡 → 6件装备 3×2 网格 → 套装激活）
+ * 构建单角色详情面板渲染上下文（官方立绘与10项属性 → 灵子+5件装备六宫格 → 套装激活）
  * @param {object} uidData 归一化后的 UID 档案
  * @param {string|number} heroId 目标角色 ID
  * @param {{ heroMap?: object, heroes?: object, spirits?: object, accessories?: array|object }} [gameMaps]
@@ -132,9 +135,11 @@ export function buildCharacterPanel(uidData, heroId, gameMaps = {}) {
     ? Math.min(4, Math.max(0, stars - 1))
     : (Number.isFinite(rarityClass) ? rarityClass : 3)
 
-  // 强制使用官方透明通道立绘 tex_icon_hero_get_{id}.png，杜绝社区同人白底图破坏排版
   const portraitIcon = wiki?.portraitIcon || `tex_icon_hero_get_${wantId}.png`
-  const headIcon = wiki?.headIcon || wiki?.cardIcon || `tex_icon_hero_l_${wantId}.png`
+  const wikiHeadIcon = wiki?.headIcon || wiki?.cardIcon || ''
+  const headIcon = wikiHeadIcon && !wikiHeadIcon.startsWith('tex_hero_head_big_')
+    ? wikiHeadIcon
+    : `tex_icon_hero_l_${wantId}.png`
 
   const elements = normalizeElements(wiki)
   const primaryElement = elements[0] || {

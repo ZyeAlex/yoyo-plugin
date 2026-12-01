@@ -1,13 +1,42 @@
-<div class="hero-skill">
-    <div class="hero-skill-title">
-        <img class="hero-skill-img" src="{{pluResPath}}/UI/{{skill.icon}}">
-        <div class="hero-skill-name" style="color:{{elemColor}}">
-            {{skill.name}}
-        </div>
-        <div>lv.10</div>
+<%
+  const rawHtml = skill.descHtml || ('' + (skill.desc || '')).replace(/\n/g, '<br/>');
+  const enrichedHtml = rawHtml.replace(/【([^】]{1,8})】/g, '<span class="ap-mech-tag">$1</span>');
+  const iconStr = '' + (skill.icon || '');
+
+  let slotLabel = '固有天赋';
+  if (rawHtml.includes('【普攻】') || /_00\.png$/i.test(iconStr)) slotLabel = '常态攻击';
+  else if (rawHtml.includes('【星鸣技】') || /_03\.png$/i.test(iconStr)) slotLabel = '星鸣技';
+  else if (rawHtml.includes('【星决技】') || /_01\.png$/i.test(iconStr)) slotLabel = '星决技 · 终结';
+  else if (rawHtml.includes('【星携技】') || /_0[47]\.png$/i.test(iconStr)) slotLabel = '星携技 · 协战';
+  else if (typeof skillIdx === 'number' && skillIdx === 0) slotLabel = '常态攻击';
+  else if (typeof skillIdx === 'number' && skillIdx === 1) slotLabel = '星鸣技';
+  else if (typeof skillIdx === 'number' && skillIdx === 2) slotLabel = '星决技 · 终结';
+  else if (typeof skillIdx === 'number' && skillIdx === 3) slotLabel = '星携技 · 协战';
+
+  const lvCount = skill.attrLevels && skill.attrLevels.length ? skill.attrLevels.length : 0;
+  const isPassive = slotLabel === '固有天赋' || (lvCount === 1 && typeof skillIdx === 'number' && skillIdx >= 4);
+  const lvLabel = isPassive ? 'MAX' : ('Lv.' + (lvCount > 1 ? lvCount : 10));
+%>
+<article class="ap-hskill-card" style="--sk-color: {{elemColor}};">
+  <div class="ap-hskill-head">
+    <div class="ap-hskill-icon-box">
+      <img src="{{pluResPath}}/UI/{{skill.icon}}" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" alt="{{skill.name}}" />
     </div>
-    <div>{{@skill.descHtml || skill.desc.replace(/\n/g, '<br/>')}}</div>
-    {{if skill.special}}
-    <div class="hero-skill-special">「{{skill.special}}」</div>
-    {{/if}}
-</div>
+    <div class="ap-hskill-titles">
+      <div class="ap-hskill-name-row">
+        <span class="ap-hskill-name">{{skill.name}}</span>
+        <span class="ap-hskill-slot"><%= slotLabel %></span>
+      </div>
+    </div>
+    <span class="ap-hskill-lv <%= isPassive ? 'is-passive' : '' %>"><%= lvLabel %></span>
+  </div>
+
+  <div class="ap-hskill-desc"><%- enrichedHtml %></div>
+
+  {{if skill.special}}
+  <div class="ap-hskill-whisper">
+    <span class="ap-whisper-star">✦</span>
+    <span>「{{skill.special}}」</span>
+  </div>
+  {{/if}}
+</article>

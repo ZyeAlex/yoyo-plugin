@@ -5,29 +5,171 @@
 {{/block}}
 
 {{block 'main'}}
-<div class="head">
-    <div class="title">奇波图鉴 <span class="label">共{{length}}个</span></div>
-</div>
-<div class="nav">
-    <div class="item">发送 <mark>{{rulePrefix}}菜鸡图鉴</mark> 查看奇波图鉴</div>
-</div>
-<div class="main">
-<div class="yo-catalog-grid">
-    {{each pets pet}}
-    <div class="yo-catalog-card yo-catalog-card--pet"
-        style="--yo-card-accent: {{pet?.elements?.[0]?.elementColor||'#94a3b8'}};">
-        <div class="yo-catalog-media">
-            <img src="{{pluResPath}}/UI/{{pet.petIcon}}" alt="{{pet.name}}">
-            {{if pet.tagData}}
-            <img class="yo-catalog-tag" src="{{pluResPath}}/UI/{{pet.tagData.battle}}" alt="">
-            {{/if}}
-            {{if pet.stage}}<div class="yo-catalog-stage">{{pet.stage}}</div>{{/if}}
+<%
+  const allPets = (pets && pets.length) ? pets : [];
+  const elitePets = allPets.filter(p => p.stage === '超限体' || p.stage === '完全体');
+  const stageCounts = { ultra: 0, mature: 0, growth: 0, baby: 0 };
+  for (let i = 0; i < allPets.length; i++) {
+    const st = allPets[i].stage || '';
+    if (st === '超限体' || st === '完全体') stageCounts.ultra++;
+    else if (st === '成熟期') stageCounts.mature++;
+    else if (st === '成长期') stageCounts.growth++;
+    else stageCounts.baby++;
+  }
+  const resolveTagIcon = (tag, fallback) => {
+    const map = {
+      '输出': 'tex_battle_tag_kibo_1.png',
+      '独猎': 'tex_battle_tag_kibo_1.png',
+      '击破': 'tex_battle_tag_kibo_2.png',
+      '侵扰': 'tex_battle_tag_kibo_2.png',
+      '守护': 'tex_battle_tag_kibo_3.png',
+      '恢复': 'tex_battle_tag_kibo_4.png',
+      '辅助': 'tex_battle_tag_kibo_5.png',
+    };
+    return map[tag] || fallback || 'tex_battle_tag_kibo_1.png';
+  };
+  const resolveStageClass = (st) => {
+    if (st === '超限体') return 'st-ultra';
+    if (st === '完全体') return 'st-ultimate';
+    if (st === '成熟期') return 'st-mature';
+    if (st === '成长期') return 'st-growth';
+    return 'st-baby';
+  };
+%>
+<div class="ap-kibolist-page">
+  <!-- 顶部：星结奇波生态总览横幅 -->
+  <header class="ap-kibolist-hero">
+    <img class="ap-kh-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+    <img class="ap-kh-runes" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_zuoxia_14.png" alt="" />
+    <img class="ap-kh-dust" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_light_lingzi_gold_05.png" alt="" />
+    <span class="ap-corner ap-corner-tl"></span>
+    <span class="ap-corner ap-corner-tr"></span>
+    <span class="ap-corner ap-corner-bl"></span>
+    <span class="ap-corner ap-corner-br"></span>
+
+    <div class="ap-kh-main">
+      <div class="ap-kh-left">
+        <div class="ap-kh-eyebrow">
+          <img class="ap-kh-logo" src="{{pluResPath}}/common/theme/logo_c.png" alt="蓝色星原：旅谣" />
+          <span class="ap-kh-sep">|</span>
+          <span class="ap-kh-en">PROMILIA KIBO ECOLOGY COMPENDIUM</span>
         </div>
-        <div class="yo-catalog-name">
-            <span class="yo-catalog-name-fit">{{pet.name}}</span>
+        <div class="ap-kh-title-row">
+          <h1 class="ap-kh-title">奇波图鉴</h1>
+          <span class="ap-kh-total">共收录 <b>{{length || allPets.length}}</b> 只生态奇波</span>
         </div>
+        <div class="ap-kh-stages">
+          <span class="ap-st-pill is-gold"><i>✦</i> 超限/完全体 <b><%= stageCounts.ultra %></b></span>
+          <span class="ap-st-pill is-purple">成熟期 <b><%= stageCounts.mature %></b></span>
+          <span class="ap-st-pill is-blue">成长期 <b><%= stageCounts.growth %></b></span>
+          <span class="ap-st-pill is-green">幼年期 <b><%= stageCounts.baby %></b></span>
+        </div>
+      </div>
+
+      <div class="ap-kh-cmd">
+        <div class="ap-kh-cmd-head">✦ 星结生态检索</div>
+        <div class="ap-kh-cmd-row">
+          <span>奇波详情与进化</span>
+          <code>{{rulePrefix}}菜鸡图鉴</code>
+        </div>
+        <div class="ap-kh-cmd-note">支持查看技能、特性、家园工种与掉落</div>
+      </div>
     </div>
-    {{/each}}
-</div>
+  </header>
+
+  <!-- 荣耀精选分卷：超限体与完全体终极奇波 -->
+  <% if (elitePets.length) { %>
+  <section class="ap-kibo-section is-elite-sec">
+    <div class="ap-sec-header">
+      <div class="ap-sec-title-group">
+        <span class="ap-sec-pillar is-gold"></span>
+        <span class="ap-sec-title">星脉终极形态 · 超限与完全体</span>
+        <span class="ap-sec-badge is-gold">高阶奇波</span>
+      </div>
+      <span class="ap-sec-count">共 <b><%= elitePets.length %></b> 只</span>
+    </div>
+
+    <div class="ap-kibo-grid">
+      <% for (let i = 0; i < elitePets.length; i++) { const pet = elitePets[i]; const accent = pet?.elements?.[0]?.elementColor || '#eab308'; const stCls = resolveStageClass(pet.stage); const tagIcon = resolveTagIcon(pet.tag || pet.tagData?.title, pet.tagData?.battle); %>
+      <article class="ap-kibo-card is-elite <%= stCls %>" style="--kibo-accent: <%= accent %>;">
+        <div class="ap-kibo-art">
+          <% if (pet.elements && pet.elements.length) { %>
+          <div class="ap-kibo-elems">
+            <% for (let j = 0; j < pet.elements.length; j++) { const el = pet.elements[j]; if (el.petElem && el.name !== '无') { %>
+            <img src="{{pluResPath}}/UI/<%= el.petElem %>" alt="<%= el.name %>" />
+            <% } } %>
+          </div>
+          <% } %>
+
+          <% if (pet.tag || pet.tagData) { %>
+          <div class="ap-kibo-tag" title="<%= pet.tag %>">
+            <img src="{{pluResPath}}/UI/<%= tagIcon %>" alt="<%= pet.tag %>" onerror="this.style.display='none';this.parentElement.style.display='none';" />
+          </div>
+          <% } %>
+
+          <img class="ap-kibo-img" src="{{pluResPath}}/UI/<%= pet.petIcon %>" alt="<%= pet.name %>" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" />
+          <% if (pet.stage) { %>
+          <span class="ap-kibo-stage <%= stCls %>"><%= pet.stage %></span>
+          <% } %>
+        </div>
+        <div class="ap-kibo-namebar">
+          <span class="ap-kibo-name"><%= pet.name %></span>
+        </div>
+      </article>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- 全生态进化谱系（按图鉴编号连贯排列，保留完整进化链相邻关系） -->
+  <section class="ap-kibo-section">
+    <div class="ap-sec-header">
+      <div class="ap-sec-title-group">
+        <span class="ap-sec-pillar is-emerald"></span>
+        <span class="ap-sec-title">普罗米利亚 · 全生态进化谱系</span>
+        <span class="ap-sec-badge">按图鉴编号陈列</span>
+      </div>
+      <span class="ap-sec-count">共收录 <b><%= allPets.length %></b> 只</span>
+    </div>
+
+    <div class="ap-kibo-grid">
+      <% for (let i = 0; i < allPets.length; i++) { const pet = allPets[i]; const accent = pet?.elements?.[0]?.elementColor || '#64748b'; const stCls = resolveStageClass(pet.stage); const tagIcon = resolveTagIcon(pet.tag || pet.tagData?.title, pet.tagData?.battle); %>
+      <article class="ap-kibo-card <%= stCls %>" style="--kibo-accent: <%= accent %>;">
+        <div class="ap-kibo-art">
+          <% if (pet.elements && pet.elements.length) { %>
+          <div class="ap-kibo-elems">
+            <% for (let j = 0; j < pet.elements.length; j++) { const el = pet.elements[j]; if (el.petElem && el.name !== '无') { %>
+            <img src="{{pluResPath}}/UI/<%= el.petElem %>" alt="<%= el.name %>" />
+            <% } } %>
+          </div>
+          <% } %>
+
+          <% if (pet.tag || pet.tagData) { %>
+          <div class="ap-kibo-tag" title="<%= pet.tag %>">
+            <img src="{{pluResPath}}/UI/<%= tagIcon %>" alt="<%= pet.tag %>" onerror="this.style.display='none';this.parentElement.style.display='none';" />
+          </div>
+          <% } %>
+
+          <img class="ap-kibo-img" src="{{pluResPath}}/UI/<%= pet.petIcon %>" alt="<%= pet.name %>" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" />
+          <% if (pet.stage) { %>
+          <span class="ap-kibo-stage <%= stCls %>"><%= pet.stage %></span>
+          <% } %>
+        </div>
+        <div class="ap-kibo-namebar">
+          <span class="ap-kibo-name"><%= pet.name %></span>
+        </div>
+      </article>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- 底部五大奇波战斗职能图例 -->
+  <footer class="ap-kibo-legend">
+    <span class="ap-kl-item"><i class="ap-kl-icon"><img src="{{pluResPath}}/UI/tex_battle_tag_kibo_1.png" alt="" onerror="this.style.display='none';this.parentElement.style.display='none';" /></i><b>输出</b> 主力伤害</span>
+    <span class="ap-kl-item"><i class="ap-kl-icon"><img src="{{pluResPath}}/UI/tex_battle_tag_kibo_5.png" alt="" onerror="this.style.display='none';this.parentElement.style.display='none';" /></i><b>辅助</b> 协同增益</span>
+    <span class="ap-kl-item"><i class="ap-kl-icon"><img src="{{pluResPath}}/UI/tex_battle_tag_kibo_4.png" alt="" onerror="this.style.display='none';this.parentElement.style.display='none';" /></i><b>恢复</b> 生命治愈</span>
+    <span class="ap-kl-item"><i class="ap-kl-icon"><img src="{{pluResPath}}/UI/tex_battle_tag_kibo_2.png" alt="" onerror="this.style.display='none';this.parentElement.style.display='none';" /></i><b>击破/侵扰</b> 削韧干扰</span>
+    <span class="ap-kl-item"><i class="ap-kl-icon"><img src="{{pluResPath}}/UI/tex_battle_tag_kibo_3.png" alt="" onerror="this.style.display='none';this.parentElement.style.display='none';" /></i><b>守护</b> 护盾承伤</span>
+  </footer>
 </div>
 {{/block}}
