@@ -2,7 +2,7 @@ import plugin from '#plugin'
 import user, { sendImportDataHelp, resolveTargetQq } from '#user'
 import setting from '#setting'
 import game from '#game'
-import render, { buildPanelKey, clearPanelCache } from '#render'
+import render, { clearPanelCache } from '#render'
 import { loadUidData } from '../utils/gacha/analyze.js'
 import { buildUidList, buildUidPanel } from '../utils/panel/uid-panel.js'
 import { buildCharacterPanel, normalizePanelHeroQuery } from '../utils/panel/character-panel.js'
@@ -112,10 +112,8 @@ async function showPanel(e) {
   if (/更新面板/.test(String(e.msg || ''))) clearPanelCache(uid)
 
   const view = buildUidPanel(uidData, { heroMap: game.heros, spirits: game.spirits })
-  return await render(e, 'panel/index', view, {
-    cache: 'panel',
-    cacheKey: buildPanelKey(uid, 'panel/index'),
-  })
+  // 面板不缓存：每次现场渲染，改 UI / 数据后立即可见
+  return await render(e, 'panel/index', view)
 }
 
 async function showCharacterPanel(e, nameRaw) {
@@ -164,10 +162,8 @@ async function showCharacterPanel(e, nameRaw) {
     return true
   }
 
-  return await render(e, 'panel/character', view, {
-    cache: 'panel',
-    cacheKey: `${uid}/char/${heroId}`,
-  })
+  // 面板不缓存：每次现场渲染
+  return await render(e, 'panel/character', view)
 }
 
 // 查看 / 切换已绑定 UID；@他人时仅查看对方，不可改对方 active

@@ -9,9 +9,6 @@
 <%
   const rawElemColor = '' + (hero.elementColor || '');
   const elemTheme = (!rawElemColor || rawElemColor === '#888888' || hero.element === '无') ? '#4f7bd9' : rawElemColor;
-  const formattedGroup = ('' + (hero.group || '')).replace(/-/g, ' · ');
-  const rawBday = '' + (hero.birthday || '');
-  const formattedBirthday = (!rawBday || rawBday.includes('?') || rawBday.includes('？')) ? '未公开' : rawBday;
   const isNeutral = hero.element === '无';
   const resolvedHead = hero.headIcon || ('tex_icon_hero_l_' + hero.id + '.png');
   const resolvedFallbackM = 'tex_icon_hero_m_' + hero.id + '.png';
@@ -46,6 +43,7 @@
   for (let i = 0; i < fiveEquipment.length; i++) {
     if (!fiveEquipment[i].empty) realEquipped++;
   }
+  const activeSuits = (suits || []).filter((s) => s && s.count >= 2);
 %>
 <div class="ap-editorial-panel <%= hero.isFiveStar ? 'is-five-star' : 'is-four-star' %>" style="--hero-accent: <%= elemTheme %>;">
   <!-- 动态角色本色背景层：角色立绘柔光景深扩散 + 亮透晨雾薄纱（一人一色，彻底告别死板深蓝盒） -->
@@ -103,6 +101,19 @@
             alt="{{hero.name}}"
           />
         </div>
+
+        <!-- 立绘正下方：定弦 6 阶图标（已解锁高亮，未解锁半灰透明） -->
+        {{if hero.grades && hero.grades.length}}
+        <div class="ap-ed-grade-strip">
+          <% for (let i = 0; i < hero.grades.length; i++) { const g = hero.grades[i]; %>
+          <div class="ap-ed-grade-slot <%= g.unlocked ? 'is-on' : 'is-off' %>" title="定弦 <%= g.grade %> · <%= g.title %>">
+            <% if (g.icon) { %>
+            <img src="{{pluResPath}}/common/hero/<%= g.icon %>" onerror="this.parentElement.style.display='none'" alt="定弦<%= g.grade %>" />
+            <% } %>
+          </div>
+          <% } %>
+        </div>
+        {{/if}}
       </div>
 
       <!-- 右：身份归档 + 技能圆徽 + 十维属性 -->
@@ -118,7 +129,7 @@
 
           <div class="ap-ed-name-row">
             <h1 class="ap-ed-hero-name">{{hero.name}}</h1>
-            <img class="ap-ed-rarity" src="{{pluResPath}}/common/rarity/rarity-{{hero.rarityClass || 3}}.png" alt="{{hero.stars}}星" />
+            <img class="ap-ed-rarity" src="{{pluResPath}}/common/rarity/rarity-<%= hero.rarityIndex != null ? hero.rarityIndex : 3 %>.png" alt="{{hero.stars}}星" />
             <div class="ap-ed-lv-group">
               <span class="ap-ed-lv-prefix">Lv.</span>
               <span class="ap-ed-lv-num">{{hero.level}}</span>
@@ -155,32 +166,24 @@
             </span>
             {{/if}}
 
-            {{if hero.rank > 0}}
-            <span class="ap-ed-rank-pill">星脉 {{hero.rank}} 阶</span>
+            <!-- 定弦：参考 miao 命座卡片，显示已解锁阶数 -->
+            {{if hero.grades && hero.grades.length}}
+            <span class="ap-ed-cons-card is-<%= hero.grade > 0 ? (hero.grade >= hero.grades.length ? 'max' : 'on') : 'off' %>">
+              {{if hero.grades[hero.grade - 1] && hero.grades[hero.grade - 1].icon}}
+              <img class="ap-ed-cons-ico" src="{{pluResPath}}/common/hero/<%= hero.grades[hero.grade - 1].icon %>" onerror="this.style.display='none'" alt="" />
+              {{/if}}
+              <span class="ap-ed-cons-txt">定弦 <b><%= hero.grade || 0 %></b> / <%= hero.grades.length %></span>
+            </span>
             {{/if}}
-          </div>
-        </div>
 
-        <!-- 六维档案星晶网格 -->
-        <div class="ap-ed-meta-grid">
-          {{if hero.element}}
-          <div class="ap-meta-cell"><span class="ap-mk">元素</span><span class="ap-mv">{{hero.element === '无' ? '无属性' : hero.element}}</span></div>
-          {{/if}}
-          {{if hero.profession}}
-          <div class="ap-meta-cell"><span class="ap-mk">职业</span><span class="ap-mv">{{hero.profession}}</span></div>
-          {{/if}}
-          {{if hero.group}}
-          <div class="ap-meta-cell"><span class="ap-mk">阵营</span><span class="ap-mv"><%= formattedGroup || '自由旅人' %></span></div>
-          {{/if}}
-          {{if hero.race}}
-          <div class="ap-meta-cell"><span class="ap-mk">种族</span><span class="ap-mv">{{hero.race}}</span></div>
-          {{/if}}
-          {{if hero.birthday}}
-          <div class="ap-meta-cell"><span class="ap-mk">生日</span><span class="ap-mv"><%= formattedBirthday %></span></div>
-          {{/if}}
-          {{if hero.weaponType}}
-          <div class="ap-meta-cell"><span class="ap-mk">武器</span><span class="ap-mv">{{hero.weaponType}}</span></div>
-          {{/if}}
+            <!-- 好感度：采集数据存在时展示 -->
+            <% if (hero.favorability && hero.favorability.level !== null && hero.favorability.level !== undefined) { const favLv = +hero.favorability.level || 0; %>
+            <span class="ap-ed-fav-card is-<%= favLv > 0 ? 'on' : 'off' %>">
+              <img class="ap-ed-fav-ico" src="{{pluResPath}}/panel/ui/tex_icon_currency_herofavor.png" onerror="this.style.display='none'" alt="" />
+              <span class="ap-ed-fav-txt">好感 <b><%= favLv %></b></span>
+            </span>
+            <% } %>
+          </div>
         </div>
 
         <!-- 技能圆徽 -->
@@ -330,18 +333,16 @@
           <% } %>
         </div>
 
+        <% if (eq.subAttrs && eq.subAttrs.length) { %>
         <div class="ap-ed-eq-subs">
-          <% if (eq.subAttrs && eq.subAttrs.length) { %>
-            <% for (let k = 0; k < eq.subAttrs.length; k++) { const sa = eq.subAttrs[k]; const rare = isRareSub(sa.name); %>
-            <div class="ap-ed-sub-line <%= rare ? 'is-rare' : '' %>">
-              <span class="ap-ed-sk"><%= sa.name %></span>
-              <span class="ap-ed-sv"><%= sa.value %></span>
-            </div>
-            <% } %>
-          <% } else { %>
-            <div class="ap-ed-sub-hint">强化 +0 → +<%= eq.maxLevel %> 线性成长</div>
+          <% for (let k = 0; k < eq.subAttrs.length; k++) { const sa = eq.subAttrs[k]; const rare = isRareSub(sa.name); %>
+          <div class="ap-ed-sub-line <%= rare ? 'is-rare' : '' %>">
+            <span class="ap-ed-sk"><%= sa.name %></span>
+            <span class="ap-ed-sv"><%= sa.value %></span>
+          </div>
           <% } %>
         </div>
+        <% } %>
       <% } else { %>
         <div class="ap-ed-empty-card">
           <span class="ap-ed-tag is-ghost"><%= displaySlotLabel %></span>
@@ -352,15 +353,15 @@
     <% } %>
   </section>
 
-  <!-- 第三幕：Liquid Glass 套装共鸣条 -->
-  {{if suits && suits.length}}
+  <!-- 第三幕：Liquid Glass 套装共鸣条（仅展示已激活 2 件及以上的套装） -->
+  <% if (activeSuits.length) { %>
   <section class="ap-ed-suits">
-    <% for (let i = 0; i < suits.length; i++) { const s = suits[i]; %>
+    <% for (let i = 0; i < activeSuits.length; i++) { const s = activeSuits[i]; %>
     <div class="ap-ed-suit-card <%= s.active4 ? 'is-active-4' : (s.active2 ? 'is-active-2' : '') %>">
       <div class="ap-ed-suit-head">
         <span class="ap-ed-suit-name"><%= s.name %></span>
         <span class="ap-ed-suit-pill <%= s.active4 ? 'is-4pc' : (s.active2 ? 'is-2pc' : '') %>">
-          <%= s.count %> 件 · <%= s.active4 ? '四件共鸣' : (s.active2 ? '二件激活' : '未激活') %>
+          <%= s.count %> 件 · <%= s.active4 ? '四件共鸣' : '二件激活' %>
         </span>
       </div>
       <div class="ap-ed-suit-effs">
@@ -380,6 +381,6 @@
     </div>
     <% } %>
   </section>
-  {{/if}}
+  <% } %>
 </div>
 {{/block}}

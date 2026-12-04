@@ -9,6 +9,21 @@ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 const DEFAULT_CONCURRENCY = 5
 
 /**
+ * 定弦阶位图标文件名
+ *
+ * 所有角色的定弦图标都是同一套（按阶位 1~6 区分），已下载到
+ * resources/common/hero/tex_icon_hero_grade_{阶}.webp，渲染时无需访问 promilia.wiki。
+ * （resources/UI 专放在线拉取的图标，本地固定资源放 common/）
+ * 若本地文件缺失，模板的 onerror 会隐藏图标，不影响文字。
+ * @param {number} grade
+ * @returns {string}
+ */
+export function gradeIconName(grade) {
+  const lv = Number(grade) || 0
+  return lv >= 1 && lv <= 6 ? `tex_icon_hero_grade_${lv}.webp` : ''
+}
+
+/**
  * @param {unknown} grades
  * @returns {{ id: string, grade: number, title: string, description: string, icon: string, cost: string }[]}
  */
@@ -19,7 +34,8 @@ export function normalizePromiliaGrades(grades) {
     grade: Number(row?.grade) || 0,
     title: row?.title || '',
     description: row?.description || '',
-    icon: row?.icon?.url || (typeof row?.icon === 'string' ? row.icon : '') || '',
+    // 用本地统一图标，不依赖源站 CDN（图标按阶位复用，非角色专属）
+    icon: gradeIconName(row?.grade),
     cost: row?.cost || '',
   })).filter(row => row.grade > 0)
 }

@@ -5,6 +5,7 @@ import { normalizeKibo } from './normalize/kibo.js'
 import { normalizeSpirit } from './normalize/spirit.js'
 import { normalizeAccessory } from './normalize/accessory.js'
 import { normalizeItem } from './normalize/item.js'
+import { attachPromiliaGrades } from './promiliaGrades.js'
 
 const CATALOGS = {
   Hero: {
@@ -86,6 +87,14 @@ export async function fetchCatalog(type) {
       logger.error(`[yoyo-plugin][wiki] 解析 ${smwRow.page} 失败:`, error)
     }
   }
+  // 定弦 grades 暂由 promilia.wiki 补充（BWIKI 尚未提供）。
+  // 单角色失败不阻断整次更新，失败时该角色 grades=[]。
+  if (type === 'Hero') {
+    const withGrades = await attachPromiliaGrades(result)
+    logger.info(`[yoyo-plugin][wiki] Hero 拉取完成，共 ${withGrades.length} 条（含定弦）`)
+    return withGrades
+  }
+
   logger.info(`[yoyo-plugin][wiki] ${type} 拉取完成，共 ${result.length} 条`)
   return result
 }

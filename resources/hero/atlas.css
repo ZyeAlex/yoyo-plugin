@@ -694,65 +694,28 @@ body.yo-theme-light > .background {
 }
 
 .ap-htalent-card {
-  padding: 11px 9px 12px;
-  border-radius: 14px;
+  display: contents;
+}
+
+/* 星赐名胶囊：现行 Wiki 只有名称，无图标与逐条描述 */
+.ap-htalent-chip {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 10px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(243, 248, 255, 0.88) 100%);
   border: 1px solid rgba(148, 184, 235, 0.36);
-  box-shadow: 0 3px 10px rgba(18, 48, 96, 0.04);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 5px;
-}
-
-.ap-htalent-orb {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #dbeafe 72%, #bfdbfe 100%);
-  border: 1px solid rgba(147, 197, 253, 0.65);
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
-  padding: 5px;
-}
-
-.ap-talent-grid.cols-5 .ap-htalent-orb {
-  width: 48px;
-  height: 48px;
-  padding: 4px;
-}
-
-.ap-htalent-orb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.ap-htalent-name {
-  font-size: 13.5px;
+  box-shadow: 0 2px 8px rgba(18, 48, 96, 0.04);
+  font-size: 13px;
   font-weight: 800;
   color: var(--ap-navy-deep);
-  line-height: 1.25;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-.ap-talent-grid.cols-5 .ap-htalent-name {
-  font-size: 12.5px;
-}
-
-.ap-htalent-desc {
+.ap-talent-grid.cols-5 .ap-htalent-chip {
   font-size: 12px;
-  line-height: 1.45;
-  color: var(--ap-ink-secondary);
-}
-
-.ap-talent-grid.cols-5 .ap-htalent-desc {
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.ap-ht-num {
-  color: #1d4ed8;
-  font-weight: 800;
+  padding: 6px 8px;
 }
 
 /* ========== 角色语音 ========== */

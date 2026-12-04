@@ -81,7 +81,7 @@ export const Atlas = plugin({
             fnc: spiritHeroAtlas
         },
         {
-            reg: `^#?(.{1,10}?)((?:技能|星赐|台词|语音|文本)[\n+,，、]?)+(图鉴)?$`,
+            reg: `^#?(.{1,10}?)((?:技能|星赐|定弦|命座|台词|语音|文本)[\n+,，、]?)+(图鉴)?$`,
             fnc: heroInfo
         },
         {
@@ -164,6 +164,7 @@ async function heroInfo(e, name) {
     let type = []
     if (e.msg.includes('技能')) type.push('skill')
     if (e.msg.includes('星赐')) type.push('talent')
+    if (e.msg.includes('定弦')||e.msg.includes('命座')) type.push('grade')
     if (e.msg.includes('语音') || e.msg.includes('台词') || e.msg.includes('文本')) type.push('voice')
     await heroAtlas(e, heroId, type)
 }

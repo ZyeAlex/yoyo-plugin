@@ -41,42 +41,27 @@
         <span class="ap-doc-sub">普罗米利亚 · 角色档案</span>
       </div>
     </div>
-
-    <div class="ap-user-card">
-      <div class="ap-user-top">
-        {{if nickname}}<span class="ap-nickname">{{nickname}}</span>{{/if}}
-        <span class="ap-uid">UID {{uid}}</span>
-      </div>
-      <div class="ap-user-sub">
-        <span>冒险等级 Lv.{{level}}</span>
-        {{if updatedAt}}
-        <span class="ap-dot-sep">·</span>
-        <span class="ap-updated">{{updatedAt}}</span>
-        {{/if}}
-      </div>
-    </div>
   </header>
 
   <section class="ap-overview-shell">
     <div class="ap-hero-viewport">
       <img class="ap-viewport-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
-      <img class="ap-viewport-runes" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_zuoxia_14.png" alt="" />
-      <img class="ap-viewport-dust" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_light_lingzi_gold_05.png" alt="" />
-      <span class="ap-corner ap-corner-tl"></span>
-      <span class="ap-corner ap-corner-tr"></span>
-      <span class="ap-corner ap-corner-bl"></span>
-      <span class="ap-corner ap-corner-br"></span>
+      <div class="ap-viewport-glow" aria-hidden="true"></div>
 
       <div class="ap-hero-left">
         <div class="ap-eyebrow">
-          <span class="ap-eyebrow-diamond">❖</span>
-          <span>PROMILIA TRAVELER DOSSIER · 星临者档案</span>
+          <span class="ap-eyebrow-diamond">✦</span>
+          <span>STARBORN · 星临者档案</span>
         </div>
-        <h1 class="ap-luck-title">{{pageTitle}}</h1>
-        <p class="ap-luck-sub">{{pageSubtitle}}</p>
-        <div class="ap-highlight-prism">
-          <img class="ap-gem-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_role4.png" alt="" />
-          <span class="ap-highlight-text">{{highlightText}}</span>
+        <h1 class="ap-luck-title">{{nickname || '星临者'}}</h1>
+        <div class="ap-user-meta">
+          <span class="ap-user-meta-item">UID <b>{{uid}}</b></span>
+          <span class="ap-user-meta-sep">·</span>
+          <span class="ap-user-meta-item">冒险等级 <b>Lv.{{level}}</b></span>
+          {{if updatedAt}}
+          <span class="ap-user-meta-sep">·</span>
+          <span class="ap-user-meta-item">{{updatedAt}}</span>
+          {{/if}}
         </div>
         {{if hasCharacters}}
         <div class="ap-badges">
@@ -86,56 +71,25 @@
         {{/if}}
       </div>
 
-      <div class="ap-hero-stage">
-        <div class="ap-astrolabe-wrap {{if !featured}}is-empty{{/if}}">
-          <svg class="ap-astrolabe-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="100" cy="100" r="92" stroke="rgba(186, 230, 253, 0.35)" stroke-width="1" stroke-dasharray="4 5" />
-            <circle cx="100" cy="100" r="82" stroke="url(#stageGold)" stroke-width="1.8" />
-            <ellipse cx="100" cy="100" rx="96" ry="38" transform="rotate(-24 100 100)" stroke="url(#stageCyan)" stroke-width="1.3" opacity="0.82" />
-            <path d="M100 2 L103 14 L100 20 L97 14 Z" fill="#FDE68A" />
-            <path d="M100 180 L103 186 L100 198 L97 186 Z" fill="#BAE6FD" />
-            <path d="M2 100 L14 97 L20 100 L14 103 Z" fill="#BAE6FD" />
-            <path d="M180 100 L186 97 L198 100 L186 103 Z" fill="#FDE68A" />
-            <defs>
-              <linearGradient id="stageGold" x1="20" y1="15" x2="180" y2="185" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FFF7D6" />
-                <stop offset="50%" stop-color="#F5BD41" />
-                <stop offset="100%" stop-color="#7DD3FC" />
-              </linearGradient>
-              <linearGradient id="stageCyan" x1="0" y1="60" x2="200" y2="140" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.2" />
-                <stop offset="50%" stop-color="#E0F2FE" stop-opacity="0.95" />
-                <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.3" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div class="ap-stage-disc">
-            {{if featured}}
-            <img
-              class="ap-stage-portrait"
-              src="{{pluResPath}}/UI/{{featured.headIcon}}"
-              onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';"
-              alt="{{featured.name}}"
-            />
-            {{else}}
-            <div class="ap-stage-empty-q">✦</div>
-            {{/if}}
-          </div>
-          {{if featured}}
-          <div class="ap-stage-stars">
-            <img src="{{pluResPath}}/common/rarity/rarity-{{featured.rarityIndex}}.png" alt="{{featured.stars}}星" />
-          </div>
-          {{/if}}
+      {{if featured}}
+      <div class="ap-hero-stage {{if featured.isFive}}is-five{{/if}}">
+        <div class="ap-stage-disc">
+          <img
+            class="ap-stage-portrait"
+            src="{{pluResPath}}/UI/{{featured.avatarIcon}}"
+            onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/{{featured.headIcon}}';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+            alt="{{featured.name}}"
+          />
         </div>
-        <div class="ap-latest-plaque">
-          {{if featured}}
-          <span class="ap-plaque-tag">当前培养</span>
-          <span class="ap-plaque-name">Lv.{{featured.level}}</span>
-          {{else}}
-          <span class="ap-plaque-tag">等待启程</span>
-          {{/if}}
+        <div class="ap-stage-info">
+          <span class="ap-plaque-tag">✦ 当前培养</span>
+          <div class="ap-stage-main">
+            <span class="ap-plaque-name">{{featured.name}}</span>
+            <span class="ap-plaque-lv">Lv.{{featured.level}}</span>
+          </div>
         </div>
       </div>
+      {{/if}}
     </div>
 
     <div class="ap-overview-body">
@@ -176,7 +130,9 @@
           <div class="ap-char-card {{if hero.isFive}}is-limited{{/if}}">
             <div class="ap-char-frame">
               <div class="ap-uid-art">
-                <span class="ap-char-count ap-uid-lv">{{hero.level}}</span>
+                {{if hero.grade > 0}}
+                <span class="ap-char-grade grade-{{hero.grade}}">{{hero.grade}}</span>
+                {{/if}}
                 <img
                   class="ap-uid-portrait"
                   src="{{pluResPath}}/UI/{{hero.avatarIcon}}"
@@ -184,7 +140,10 @@
                   alt="{{hero.name}}"
                 />
               </div>
-              <div class="ap-char-namebar">{{hero.name}}</div>
+              <div class="ap-char-namebar">
+                <span class="ap-char-name-txt">{{hero.name}}</span>
+                <span class="ap-char-lv-txt">Lv.{{hero.level}}</span>
+              </div>
             </div>
           </div>
           {{/each}}
@@ -202,7 +161,7 @@
   <footer class="ap-legend-bar">
     <span class="ap-legend-item"><i class="ap-legend-gem tier-good"></i>金框五星</span>
     <span class="ap-legend-item"><i class="ap-legend-gem tier-mid"></i>蓝框四星</span>
-    <span class="ap-legend-rule">· 右上角为等级{{if lastLoginAt}} · 最近登录 {{lastLoginAt}}{{/if}}</span>
+    <span class="ap-legend-rule">· 右上角为定弦阶数{{if lastLoginAt}} · 最近登录 {{lastLoginAt}}{{/if}}</span>
   </footer>
 </div>
 {{/block}}

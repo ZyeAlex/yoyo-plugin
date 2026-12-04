@@ -52,28 +52,25 @@
 | `gate/packed/yoyo-gate-v<版本>[-lan]-<qq>.exe` | ❌ 产物 | 按人现场打包；`?qq=` 写入上传地址，私聊下发 |
 | `yoyo-gate-v<版本>[-lan].exe` | ❌ | 公共下载兜底（无 QQ） |
 
-### 4.1.1 版本与外网/内网两套包
+### 4.1.1 版本与唯一网络自动判定
 
 版本号由 yoyo-gate 写在 `build/.env` 的 `YOYO_GATE_VERSION`，插件只读取：
 
-- 产物名 `yoyo-gate-v0.99-beta.1[-lan][-<qq>].exe`
-- `~导入数据` 分「外网地址」和「内网地址」两段下发，分别对应外网包与内网包
-- 两个包只有注入的 `YOYO_GATE_SERVER` 不同
+- 产物名 `yoyo-gate-v0.99-beta.1[-<qq>].exe`
+- `~导入数据` 与 `#悠悠登录` 统一通过 `resolvePrimaryPanelBase()` 选出**唯一可达基址**，只打包单个采集器、下发单条链接：
+  1. 配置了 `yoyoPanelPublicUrl` → 直接采用自定义地址
+  2. 公网 IP 经 `GET /yoyo/gate/probe` 一次性挑战自回环探测可达 → 采用外网地址
+  3. 非公网（公网探测不通或无出口 IP） → 回退采用内网局域网地址
 
-| 包 | 上传地址来源 | 下载地址来源 |
-|---|---|---|
-| 外网包 | `yoyoPanelPublicUrl` → 自动探测公网 IP | 自定义 / 公网基址 |
-| 内网包 | 局域网 IP | 局域网 IP |
-
-下载路由仍是 `/yoyo/download/yoyo-gate.exe`（旧链接不失效）；无票据时用 `?net=lan` 取内网包，默认外网包。
+下载路由仍是 `/yoyo/download/yoyo-gate.exe`（旧链接不失效）；无票据时默认按唯一网络现场打包（亦兼容 `?net=lan` 手动指定内网）。
 
 ### 4.2 注入规则（不改模板 `.env`）
 
 机器人发工具前：
 
 1. 读配置 `yoyoGateUploadToken`（不在默认配置里，首次打包自动生成并写入 `config/config.yaml`）
-2. 按网络类型解析上传 URL：外网包用 `yoyoPanelPublicUrl`（空则探测公网），内网包用局域网 IP
-3. 调用纯 Node `packGateExe({ server, token, net })`（`gate/pack.js`）拼 SFX
+2. 按唯一可达基址生成上传 URL（`yoyoPanelPublicUrl` → 公网可达 → 内网局域网 IP）
+3. 调用纯 Node `packGateExe({ server, token })`（`gate/pack.js`）拼 SFX
 
 只改产物内嵌的 `.env` 的 `YOYO_GATE_SERVER` / `YOYO_GATE_TOKEN`，**磁盘上的 `gate/build/.env` 保持可提交模板**（含 yoyo-gate 写入的 `YOYO_GATE_VERSION`）；运行时不需要 Python / MinGW。
 
@@ -90,9 +87,12 @@ Content-Type: application/json
 - HTTP 2xx = 成功，落盘 `data/uid/<uid>/data.json`
 - 挂载于 Yunzai HTTP `:2536` 的 `/yoyo` 面板路由（见 `utils/panel/web-panel.js`）
 
-### 4.4 帮助文案
+### 4.4 帮助文案（合并转发下发）
 
-合集标题「悠悠导入数据帮助」：附带 `yoyo-gate.exe` → `1. 管理员运行采集器` → `2. ~更新面板 / ~抽卡记录`。
+在当前会话直接以**合并转发消息**（`utils.makeForwardMsg`）发送，不再走群临时私聊（避免触发 QQ 风控），内含 3 条独立聊天记录：
+1. 说明与专属声明（需用采集器查数据、仅供请求者 QQ 本人使用勿用他人采集器、链接半小时内有效、采集器可长期使用后续启动游戏前打开即可）
+2. 专属下载链接（单独一条聊天记录，方便复制/点击）
+3. 使用步骤与指令提示（`~更新面板` / `~抽卡记录`）
 
 ## 5. 配置项
 

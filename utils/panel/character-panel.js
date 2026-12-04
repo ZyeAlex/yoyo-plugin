@@ -64,6 +64,33 @@ function buildSkillBadges(wiki = {}, character = {}) {
   })
 }
 
+/**
+ * 构建定弦列表
+ *
+ * 解锁阶数来自 Gate 采集的 hero_grade（0 = 尚未解锁）；
+ * 条目内容（名称/描述/图标）来自 Wiki，已按阶位映射到本地图标。
+ * 未获得 Wiki 数据时返回空数组，模板不渲染该区块。
+ *
+ * @param {object} wiki
+ * @param {object} character
+ * @returns {{ grade: number, title: string, description: string, icon: string, unlocked: boolean }[]}
+ */
+function buildGradeList(wiki = {}, character = {}) {
+  const list = Array.isArray(wiki?.grades) ? wiki.grades : []
+  if (!list.length) return []
+  const unlocked = Number(character?.hero_grade ?? 0) || 0
+  return list.map((g) => {
+    const grade = Number(g?.grade) || 0
+    return {
+      grade,
+      title: g?.title || '',
+      description: g?.description || '',
+      icon: g?.icon || '',
+      unlocked: grade > 0 && grade <= unlocked,
+    }
+  })
+}
+
 function formatStatNum(val, fallback = '—', suffix = '') {
   if (val === undefined || val === null || val === '') return fallback
   const n = Number(val)
@@ -184,13 +211,13 @@ export function buildCharacterPanel(uidData, heroId, gameMaps = {}) {
       stars,
       isFiveStar: stars >= 5 || rarityIndex >= 4,
       rarityIndex,
-      rank: Number(found.hero_grade ?? found.cons ?? found.rank ?? 0) || 0,
-      cons: found.hero_grade ?? found.cons ?? null,
+      // hero_grade 是定弦（resonance grade）阶数，不是「星脉」
+      grade: Number(found.hero_grade ?? 0) || 0,
       ascension: found.ascension ?? null,
       favorability: {
-        level: found.favorability_level ?? null,
-        exp: found.favorability_exp ?? null,
-        fightExp: found.fight_favorability_exp ?? null,
+        level: found.favorability_level ?? found.native?.favorability_lv ?? null,
+        exp: found.favorability_exp ?? found.native?.favorability_exp ?? null,
+        fightExp: found.fight_favorability_exp ?? found.native?.fight_favorability_exp ?? null,
       },
       statsObservation: found.stats_observation ?? null,
       element: primaryElement.name,
@@ -199,16 +226,15 @@ export function buildCharacterPanel(uidData, heroId, gameMaps = {}) {
       elements,
       profession: wiki?.profession || '',
       professionIcon: wiki?.professionData?.icon?.[0] || '',
-      weaponType: wiki?.weapon || '',
       group: wiki?.group || '',
       groupIcon: wiki?.groupData?.icon?.[2] || wiki?.groupData?.icon?.[0] || '',
-      race: wiki?.race || '',
-      birthday: wiki?.birthday || '',
       rarityClass: rarityIndex + 1,
       portraitIcon,
       headIcon,
       skills: buildSkillBadges(wiki, found),
       stats: statList,
+      // 定弦：解锁阶数来自 Gate 的 hero_grade，条目内容来自 Wiki
+      grades: buildGradeList(wiki, found),
     },
     statList,
     stats: {

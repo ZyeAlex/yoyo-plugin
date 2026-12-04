@@ -454,6 +454,7 @@ export function summarizeActiveSuits(equipment = []) {
     map.set(eq.suitName, prev)
   }
   return [...map.values()]
+    .filter((s) => s.count >= 2)
     .sort((a, b) => b.count - a.count)
     .map((s) => ({
       ...s,

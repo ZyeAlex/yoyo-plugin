@@ -139,3 +139,32 @@ test('兼容模式：旧键迁移后 token 值保持不变（避免已下发采�
   const out = migrateLegacyToken({ [LEGACY_TOKEN_KEY]: token })
   assert.equal(out[NEW_TOKEN_KEY], token)
 })
+
+test('formatImportForwardMessages 生成合并转发：含专属 QQ 警告，且下载链接单独成一条记录', async () => {
+  const { formatImportForwardMessages } = await import('../../utils/user.js')
+  const url = 'http://1.2.3.4:2536/yoyo/download/yoyo-gate.exe?t=abcdef'
+  const { title, messages } = formatImportForwardMessages({
+    qq: '3265046126',
+    nick: '幻梦',
+    version: '0.99-beta.4',
+    url,
+    rulePrefix: '~',
+  })
+
+  assert.equal(title, '蓝色星原采集器（v0.99-beta.4）')
+  assert.equal(messages.length, 3)
+  assert.equal(
+    messages[0],
+    [
+      '蓝色星原需要使用采集器才能查数据',
+      '- 仅供 幻梦(3265046126) 本人使用，勿使用他人采集器',
+      '- 链接半小时内有效，请复制到浏览器下载',
+      '- 采集器可长期使用，后续更新数据仅需在启动游戏前打开采集器即可',
+    ].join('\n'),
+  )
+  // 第 2 条记录必须严格只是纯 URL，不夹带任何说明文字
+  assert.equal(messages[1], url)
+  assert.match(messages[2], /~寒悠悠面板/)
+  assert.match(messages[2], /~抽卡记录/)
+  assert.doesNotMatch(messages[2], /~更新面板/)
+})

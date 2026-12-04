@@ -66,6 +66,8 @@ function buildCharacter(character, heroMap, spiritMap) {
   const element = String(elementData?.name || hero?.element || '').trim()
   const profession = String(hero?.profession || '').trim()
   const level = Number(character?.level) || 0
+  // 定弦阶数（等同 miao 的 cons / 命座），0 = 未解锁
+  const grade = Math.min(6, Math.max(0, Number(character?.hero_grade ?? 0) || 0))
   // data.json v2：不读采集 name，只用 id 查本地图鉴
   const name = pickDisplayName(character?.id, hero?.name) || '未知角色'
   return {
@@ -82,6 +84,7 @@ function buildCharacter(character, heroMap, spiritMap) {
     profession,
     weapon: weapon?.name || '',
     weaponStars: weapon?.stars || 0,
+    grade,
     headIcon: resolveHeroHeadIcon(character?.id, heroMap),
     avatarIcon: hero?.avatarIcon || `tex_icon_hero_m_${character?.id}.png`,
   }

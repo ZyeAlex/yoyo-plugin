@@ -9,7 +9,7 @@ import express from 'express'
 import path from 'path'
 import fs from 'fs'
 import { pathToFileURL } from 'url'
-import { getYoyoPanelUrl } from './panel-url.js'
+import { GATE_PROBE_SUBPATH, getYoyoPanelUrl, handleGateProbe } from './panel-url.js'
 import { extractPanelToken, verifyPanelToken } from './panel-auth.js'
 import setting from '../setting.js'
 
@@ -160,6 +160,9 @@ export function registerWebPanel() {
 
   const router = express.Router()
 
+  // 公网可达性自回环探测（一次性随机挑战应答，免鉴权）
+  router.get(GATE_PROBE_SUBPATH, handleGateProbe)
+
   // yoyo-gate 自动上传（不走面板登录；Bearer = yoyoGateUploadToken）
   router.post(
     '/gate/collect',
@@ -303,7 +306,7 @@ export function registerWebPanel() {
         })
       }
 
-      const net = String(req.query?.net || '').toLowerCase() === 'lan' ? 'lan' : 'wan'
+      const net = String(req.query?.net || '').toLowerCase() === 'lan' ? 'lan' : undefined
       const { ensurePackedGachaTool } = await import('../user.js')
       const target = await ensurePackedGachaTool('', net)
       if (!target) {

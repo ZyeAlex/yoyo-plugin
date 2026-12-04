@@ -150,7 +150,7 @@ export async function saveRender(e, p, url, renderData = {}, ...args) {
   await registerOriginalPicture(msgRes, url)
 }
 
-export { CACHE_SCOPE, buildAtlasKey, clearRenderCache, clearPanelCache, buildPanelKey } from './renderCache.js'
+export { CACHE_SCOPE, buildAtlasKey, clearRenderCache, clearPanelCache } from './renderCache.js'
 
 const style = (style = {}) => {
   let styleStr = ''

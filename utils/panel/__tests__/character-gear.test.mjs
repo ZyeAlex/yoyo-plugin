@@ -130,7 +130,8 @@ test('buildCharacterGear places equipment into 5 typed slots and counts active s
   assert.equal(gear.equipment[2].name, '朝露之嬉') // 下装 type=3 → idx 2
   assert.equal(gear.equipment[4].name, '青之生') // 戒指 type=5 → idx 4
   assert.equal(gear.equipment[4].slotLabel, '戒指')
-  assert.equal(gear.suits.length, 2)
+  assert.equal(gear.suits.length, 1)
+  assert.equal(gear.suits[0].name, '愈伤的慈悲')
   assert.equal(gear.suits[0].count, 2)
   assert.equal(gear.suits[0].active2, true)
 })
@@ -144,7 +145,7 @@ test('duplicate known types never fill an unrelated empty slot or activate a pha
   assert.equal(gear.equipment.length, 5)
   assert.deepEqual(gear.equipment.filter(e => !e.empty).map(e => e.name), ['朝露之嬉', '青之生'])
   assert.equal(gear.equipment[0].empty, true)
-  assert.ok(gear.suits.every(s => s.count === 1 && !s.active2))
+  assert.deepEqual(gear.suits, [])
 })
 
 test('all five slots retain type order and four-piece suit activation', () => {
@@ -156,6 +157,7 @@ test('all five slots retain type order and four-piece suit activation', () => {
   const gear = buildCharacterGear({ equipment: [...rows].reverse().map(row => ({ item_id: row.id })) }, { accessories: rows })
   assert.deepEqual(gear.equipment.map(e => e.name), ['装备1', '装备2', '装备3', '装备4', '装备5'])
   assert.deepEqual(gear.equipment.map(e => e.slotLabel), ['武器', '上装', '下装', '耳环', '戒指'])
+  assert.equal(gear.suits.length, 1)
   assert.equal(gear.suits[0].count, 4)
   assert.equal(gear.suits[0].active4, true)
 })

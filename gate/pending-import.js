@@ -109,7 +109,7 @@ async function sendUidPanelAfterImport(rec, uid) {
   const [
     { default: setting },
     { default: game },
-    { default: render, buildPanelKey },
+    { default: render },
     { loadUidData },
     { buildUidPanel },
   ] = await Promise.all([
@@ -133,10 +133,8 @@ async function sendUidPanelAfterImport(rec, uid) {
     heroMap: game.heros,
     spirits: game.spirits,
   })
-  await render(e, 'panel/index', view, {
-    cache: 'panel',
-    cacheKey: buildPanelKey(uidText, 'panel/index'),
-  })
+  // 面板不缓存：每次现场渲染
+  await render(e, 'panel/index', view)
   return true
 }
 

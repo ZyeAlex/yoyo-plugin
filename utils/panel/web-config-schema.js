@@ -136,7 +136,7 @@ export const WEB_FIELDS = [
     label: '外网访问地址',
     type: 'text',
     span: 2,
-    help: 'CF Tunnel / 反代 / 自定义域名，如 https://yoyo.example.com。配置后外网链接都用它，不再显示探测到的公网 IP；留空则自动探测（需固定公网 IP）',
+    help: 'CF Tunnel / 反代 / 自定义域名，如 https://yoyo.example.com。配置后唯一使用该地址；留空则自动探测公网可达性（公网通则用外网地址，否则回退内网地址）',
   },
   {
     key: 'chatBufferSize',

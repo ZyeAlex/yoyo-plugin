@@ -1,70 +1,38 @@
 import os from 'os'
 import cfg from '../../../../lib/config/config.js'
 import setting from '../setting.js'
+import {
+  GATE_PROBE_SUBPATH,
+  consumeProbeChallenge,
+  extractLocalIpsFromInterfaces,
+  isLoopbackHost,
+  joinRemoteIp,
+  normalizeBase,
+  selectPrimaryPanelBase,
+} from './panel-url-core.js'
+
+export { GATE_PROBE_SUBPATH, normalizeBase }
 
 const REMOTE_IP_CACHE_KEY = 'yoyo:panel:remote-ips'
-const REMOTE_IP_TTL = 86400
+const REMOTE_IP_TTL = 3600
 
-function isLoopbackHost(hostname) {
-  const h = String(hostname || '').toLowerCase()
-  return h === 'localhost' || h === '127.0.0.1' || h === '::1'
+function isPrivateHost(hostname) {
+  const h = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '')
+  return (
+    isLoopbackHost(h) ||
+    /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[0-1])\.|169\.254\.|198\.1[89]\.)/.test(h) ||
+    /^(fc|fd|fe80)/.test(h)
+  )
 }
 
-/**
- * 规范化基址
- *
- * @param {string} urlOrHost 完整 URL 或裸主机名
- * @param {number} [port] 仅在「裸主机名」或非默认端口时补端口；
- *   显式写了协议（如 CF Tunnel 的 https://yoyo.example.com）则按标准端口处理，
- *   不再补本地端口——CF 会把 443 映射到本地 2536。
- */
-function normalizeBase(urlOrHost, port) {
-  const raw = String(urlOrHost || '').trim()
-  if (!raw) return null
-
-  const hasScheme = /^https?:\/\//i.test(raw)
-  let base = hasScheme ? raw : `http://${raw}`
-  base = base.replace(/\/+$/, '')
-  try {
-    const u = new URL(base)
-    const defaultPort = u.protocol === 'https:' ? '443' : '80'
-    // 保留路径（反代常带子路径，如 https://a.com/yoyo）
-    const pathPart = u.pathname && u.pathname !== '/' ? u.pathname.replace(/\/+$/, '') : ''
-
-    // 显式协议 + 未写端口：视为标准端口（CF Tunnel / 反代场景，不补本地端口）
-    if (hasScheme && !u.port) return `${u.protocol}//${u.host}${pathPart}`
-    if (!u.port && port) return `${u.protocol}//${u.hostname}:${port}${pathPart}`
-    if (u.port === defaultPort) return `${u.protocol}//${u.hostname}${pathPart}`
-    return `${u.protocol}//${u.host}${pathPart}`
-  } catch {
-    return null
-  }
-}
-
-/** 本机可用 IP（参考锅巴 getLocalIps） */
+/** 本机可用局域网 IP（优先真实网卡与 RFC1918 私网 IPv4） */
 export function getLocalIps(port) {
-  const ips = []
-  const portSuffix = port ? `:${port}` : ''
   try {
-    const networks = os.networkInterfaces()
-    for (const [name, wlans] of Object.entries(networks)) {
-      if (!wlans) continue
-      for (const wlan of wlans) {
-        if (name === 'lo' || name === 'docker0') continue
-        if (wlan.address.slice(0, 2) === 'fe' || wlan.address.slice(0, 2) === 'fc') continue
-        if (['127.0.0.1', '::1'].includes(wlan.address)) continue
-        if (wlan.family === 'IPv6') {
-          ips.push(`[${wlan.address}]${portSuffix}`)
-        } else {
-          ips.push(`${wlan.address}${portSuffix}`)
-        }
-      }
-    }
+    return extractLocalIpsFromInterfaces(os.networkInterfaces(), port)
   } catch (err) {
     logger?.debug?.(`[yoyo-plugin] 获取本机 IP 失败: ${err.message}`)
+    return [`127.0.0.1${port ? `:${port}` : ''}`]
   }
-  if (!ips.length) ips.push(`127.0.0.1${portSuffix}`)
-  return ips
 }
 
 async function fetchRemoteIps() {
@@ -79,13 +47,26 @@ async function fetchRemoteIps() {
   const ips = []
   try {
     const res = await fetch('http://v4.ip.zxinc.org/info.php?type=json', {
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(4000),
     })
     if (res.ok) {
       const body = await res.json()
-      if (body?.code === 0 && body?.data?.myip) ips.push(body.data.myip)
+      const ip = String(body?.data?.myip || '').trim()
+      if (body?.code === 0 && ip) ips.push(ip)
     }
   } catch {}
+
+  if (!ips.length) {
+    try {
+      const res = await fetch('https://4.ipw.cn', {
+        signal: AbortSignal.timeout(3000),
+      })
+      if (res.ok) {
+        const ip = (await res.text()).trim()
+        if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip)) ips.push(ip)
+      }
+    } catch {}
+  }
 
   if (ips.length) {
     try {
@@ -93,14 +74,6 @@ async function fetchRemoteIps() {
     } catch {}
   }
   return ips
-}
-
-function joinRemoteIp(ip, port) {
-  if (/^https?:\/\//i.test(ip)) return ip.replace(/\/$/, '')
-  if (ip.includes(':') && !ip.startsWith('[')) {
-    return `http://[${ip}]${port ? `:${port}` : ''}`
-  }
-  return `http://${ip}${port ? `:${port}` : ''}`
 }
 
 /**
@@ -113,14 +86,14 @@ function joinRemoteIp(ip, port) {
  */
 function getConfiguredPublicBase(port) {
   try {
-    const cfg = setting.reloadConfig() || {}
+    const pluginCfg = setting.reloadConfig() || {}
 
     // 兼容模式：旧键迁移（读到旧键就迁移，无论新键是否存在）
-    const legacy = String(cfg.chatPanelPublicUrl ?? '').trim()
+    const legacy = String(pluginCfg.chatPanelPublicUrl ?? '').trim()
     if (legacy) {
-      const current = String(cfg.yoyoPanelPublicUrl ?? '').trim()
+      const current = String(pluginCfg.yoyoPanelPublicUrl ?? '').trim()
       if (!current) {
-        cfg.yoyoPanelPublicUrl = legacy
+        pluginCfg.yoyoPanelPublicUrl = legacy
         logger?.info?.(
           '[yoyo-plugin] 兼容模式：已把 chatPanelPublicUrl 迁移为 yoyoPanelPublicUrl（下个版本将移除兼容）',
         )
@@ -130,13 +103,13 @@ function getConfiguredPublicBase(port) {
         )
       }
       // 无论哪种情况都删掉旧键，避免残留
-      delete cfg.chatPanelPublicUrl
-      setting.config = cfg
-      setting.setData('config/config', cfg)
+      delete pluginCfg.chatPanelPublicUrl
+      setting.config = pluginCfg
+      setting.setData('config/config', pluginCfg)
       // 不要在迁移后立刻 reloadConfig：会把刚删的旧键从旧磁盘内容读回来
     }
 
-    const raw = String(cfg.yoyoPanelPublicUrl || '').trim()
+    const raw = String(pluginCfg.yoyoPanelPublicUrl || '').trim()
     if (!raw) return ''
     return normalizeBase(raw, port) || ''
   } catch {
@@ -145,70 +118,87 @@ function getConfiguredPublicBase(port) {
 }
 
 /**
- * 解析面板基址
- *
- * 优先级：
- *   1. 插件配置 yoyoPanelPublicUrl（外网自定义域名，配了就只用它）
- *   2. 云崽 server.url / https.url（非回环）
- *   3. 自动探测的公网 IP
- *   4. 局域网 IP
- *
- * @returns {Promise<{ custom: string[], local: string[], remote: string[], all: string[] }>}
+ * Express 处理：GET /yoyo/gate/probe?n=<nonce>
+ * 用于服务端自回环检测本机公网 IP:端口 是否真实映射到当前进程
  */
-export async function resolvePanelBaseUrls() {
-  const server = cfg?.server || {}
-  const port = Number(server.port) || 2536
-  const configured = normalizeBase(server.url, port)
-
-  const custom = []
-  const local = []
-  const remote = []
-
-  // 插件自己的外网域名优先级最高；配了就不再显示探测到的公网 IP
-  const publicBase = getConfiguredPublicBase(port)
-  if (publicBase) {
-    custom.push(publicBase)
-  } else {
-    if (configured && !isLoopbackHost(new URL(configured).hostname)) {
-      custom.push(configured)
-    }
-    if (server.https?.url) {
-      const httpsBase = normalizeBase(server.https.url, server.https.port || port)
-      if (httpsBase && !isLoopbackHost(new URL(httpsBase).hostname)) {
-        custom.push(httpsBase)
-      }
-    }
+export function handleGateProbe(req, res) {
+  const echo = consumeProbeChallenge(req.query?.n)
+  if (!echo) {
+    res.status(404).type('json').send({ ok: false })
+    return
   }
-
-  for (const ip of getLocalIps(port)) {
-    local.push(`http://${ip}`.replace('http://http://', 'http://'))
-  }
-
-  // 已配置自定义域名时，不再探测公网 IP（家用宽带下 IP 会变，显示出来只会误导）
-  if (!publicBase) {
-    for (const ip of await fetchRemoteIps()) {
-      remote.push(joinRemoteIp(ip, port))
-    }
-  }
-
-  const all = []
-  const seen = new Set()
-  for (const list of [custom, remote, local]) {
-    for (const base of list) {
-      if (!base || seen.has(base)) continue
-      seen.add(base)
-      all.push(base)
-    }
-  }
-
-  if (!all.length) {
-    all.push(configured || `http://127.0.0.1:${port}`)
-  }
-
-  return { custom, local, remote, all }
+  res.status(200).type('json').send({ ok: true, echo })
 }
 
-/** Yunzai HTTP 上的 yoyo 配置面板地址（同步，不含外网探测） */
+let inflightPrimaryPromise = null
+
+/**
+ * 解析唯一可用网络基址：
+ *   1. 配置了 yoyoPanelPublicUrl → 直接用它（kind = 'custom'）
+ *   2. 公网自回环探测可达 → 用外网地址（kind = 'wan'）
+ *   3. 非公网 → 用内网地址（kind = 'lan'）
+ *
+ * @returns {Promise<{ baseUrl: string, kind: 'custom' | 'wan' | 'lan' }>}
+ */
+export async function resolvePrimaryPanelBase() {
+  if (inflightPrimaryPromise) return inflightPrimaryPromise
+  inflightPrimaryPromise = (async () => {
+    const server = cfg?.server || {}
+    const port = Number(server.port) || 2536
+
+    const publicBase = getConfiguredPublicBase(port)
+    if (publicBase) {
+      return { baseUrl: publicBase, kind: 'custom' }
+    }
+
+    const remoteBases = []
+    const pushRemoteCandidate = (candidate) => {
+      if (!candidate) return
+      try {
+        const host = new URL(candidate).hostname
+        if (isPrivateHost(host)) return
+        if (!remoteBases.includes(candidate)) remoteBases.push(candidate)
+      } catch {}
+    }
+
+    if (server.https?.url) {
+      pushRemoteCandidate(normalizeBase(server.https.url, server.https.port || port))
+    }
+    if (server.url) {
+      pushRemoteCandidate(normalizeBase(server.url, port))
+    }
+    for (const ip of await fetchRemoteIps()) {
+      pushRemoteCandidate(joinRemoteIp(ip, port))
+    }
+
+    const localBases = getLocalIps(port).map(ip => `http://${ip}`.replace('http://http://', 'http://'))
+
+    return selectPrimaryPanelBase({
+      publicBase: '',
+      remoteBases,
+      localBases,
+      port,
+    })
+  })().finally(() => {
+    inflightPrimaryPromise = null
+  })
+  return inflightPrimaryPromise
+}
+
+/**
+ * 解析面板基址（兼容旧调用签名，只返回唯一选中的有效网络地址）
+ *
+ * @returns {Promise<{ custom: string[], local: string[], remote: string[], all: string[], primary: string, kind: 'custom'|'wan'|'lan' }>}
+ */
+export async function resolvePanelBaseUrls() {
+  const { baseUrl, kind } = await resolvePrimaryPanelBase()
+  const custom = kind === 'custom' ? [baseUrl] : []
+  const remote = kind === 'wan' ? [baseUrl] : []
+  const local = kind === 'lan' ? [baseUrl] : []
+  return { custom, local, remote, all: [baseUrl], primary: baseUrl, kind }
+}
+
+/** Yunzai HTTP 上的 yoyo 配置面板地址（同步启动日志用，不含异步外网探测） */
 export function getYoyoPanelUrl() {
   const server = cfg?.server || {}
   const port = Number(server.port) || 2536
@@ -222,37 +212,22 @@ export function getYoyoPanelUrl() {
     return `${configured}/yoyo/basic`
   }
 
-  const local = getLocalIps(port).map((ip) => `http://${ip}`)
+  const local = getLocalIps(port).map(ip => `http://${ip}`)
   if (local.length) return `${local[0]}/yoyo/basic`
 
   return `${configured || `http://127.0.0.1:${port}`}/yoyo/basic`
 }
 
-/** #悠悠登录：生成带 token 的地址列表文案 */
-export async function buildPanelLoginUrlLines(token) {
-  const { custom, local, remote, all } = await resolvePanelBaseUrls()
-  const suffix = `?token=${encodeURIComponent(token)}`
-  const lines = []
-
-  const pushSection = (title, bases) => {
-    if (!bases?.length) return
-    lines.push(`${title}：`)
-    for (const base of bases) {
-      lines.push(`${base.replace(/\/$/, '')}/yoyo/basic${suffix}`)
-    }
-  }
-
-  // 配了自定义域名时，custom 就是外网地址，避免出现两个标题
+/** 获取首选局域网基址（供内网直连兜底） */
+export function resolveLocalPanelBase() {
   const port = Number(cfg?.server?.port) || 2536
-  const publicBase = getConfiguredPublicBase(port)
-  pushSection(publicBase ? '外网地址' : '自定义地址', custom)
-  if (!publicBase) pushSection('外网地址', remote)
-  pushSection('内网地址', local)
+  const ip = getLocalIps(port)[0]
+  return ip ? `http://${ip}`.replace('http://http://', 'http://') : `http://127.0.0.1:${port}`
+}
 
-  if (!lines.length) {
-    lines.push('登录地址：')
-    lines.push(`${all[0].replace(/\/$/, '')}/yoyo/basic${suffix}`)
-  }
-
-  return lines
+/** #悠悠登录：按唯一网络基址生成单条带 token 的登录地址 */
+export async function buildPanelLoginUrlLines(token) {
+  const { baseUrl } = await resolvePrimaryPanelBase()
+  const suffix = `?token=${encodeURIComponent(token)}`
+  return [`${baseUrl.replace(/\/$/, '')}/yoyo/basic${suffix}`]
 }

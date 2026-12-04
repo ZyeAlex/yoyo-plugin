@@ -47,6 +47,7 @@ test('buildUidPanel features the highest level and lists five stars first', () =
         level: 1,
         stars: null,
         hp: 200,
+        hero_grade: 0,
         item: null,
       },
       {
@@ -55,6 +56,7 @@ test('buildUidPanel features the highest level and lists five stars first', () =
         level: 27,
         stars: null,
         hp: 1876,
+        hero_grade: 3,
         item: { item_id: 190, name: '190', stars: null },
       },
     ],
@@ -65,12 +67,15 @@ test('buildUidPanel features the highest level and lists five stars first', () =
   assert.equal(view.level, 41)
   assert.equal(view.featured.name, '枫糖')
   assert.equal(view.featured.level, 27)
+  assert.equal(view.featured.grade, 3)
   assert.equal(view.featured.weapon, '今日风平浪静')
   assert.equal(view.featured.element, '火')
   assert.equal(view.pageTitle, '枫糖')
   assert.equal(view.characters[0].name, '西芙')
   assert.equal(view.characters[0].isFive, true)
+  assert.equal(view.characters[0].grade, 0)
   assert.equal(view.characters[1].name, '枫糖')
+  assert.equal(view.characters[1].grade, 3)
   assert.equal(view.fiveStarCount, 1)
   assert.equal(view.fourStarCount, 1)
   assert.equal(view.avgLevel, 14)

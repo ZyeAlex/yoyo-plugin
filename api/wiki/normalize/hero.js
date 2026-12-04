@@ -28,20 +28,34 @@ function parseSkills(params) {
   return skills
 }
 
+/**
+ * 解析星赐共鸣
+ *
+ * Wiki 现行格式（1~10 阶）：
+ * - `星赐{阶}名=` 五个星赐名，顿号分隔
+ * - `星赐{阶}升阶=` 该阶带来的属性提升
+ *
+ * 旧格式（`星赐{阶}数` + 图/名/描述 逐条）已废弃，不再解析；
+ * 遇到旧页面时该角色不展示星赐，需等 Wiki 更新。
+ */
 function parseTalents(params) {
   const talents = []
-  for (let level = 1; level <= 7; level++) {
-    const count = Number(params[`星赐${level}数`] || 0)
-    if (!count) continue
-    const items = []
-    for (let i = 1; i <= count; i++) {
-      items.push({
-        icon: params[`星赐${level}图${i}`] || '',
-        name: params[`星赐${level}名${i}`] || '',
-        desc: stripHtml(params[`星赐${level}描述${i}`] || ''),
-      })
-    }
-    if (items.length) talents.push({ level, items })
+  for (let level = 1; level <= 10; level++) {
+    const namesRaw = params[`星赐${level}名`]
+    if (!namesRaw) continue
+
+    const names = String(namesRaw)
+      .split(/[、,，]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+    if (!names.length) continue
+
+    const upgrade = stripHtml(params[`星赐${level}升阶`] || '').trim()
+    talents.push({
+      level,
+      upgrade,
+      items: names.map((name) => ({ name, icon: '', desc: upgrade })),
+    })
   }
   return talents
 }

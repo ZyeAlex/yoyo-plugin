@@ -60,6 +60,37 @@
 
 .ap-uid-page .ap-char-namebar {
   position: relative;
+  height: 25px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1;
+}
+
+.ap-uid-page .ap-char-name-txt {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ap-uid-page .ap-char-lv-txt {
+  flex-shrink: 0;
+  font-family: number01, text01, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(219, 234, 254, 0.78);
+  transform: translateY(0.5px);
+}
+
+.ap-uid-page .ap-char-card.is-limited .ap-char-lv-txt {
+  color: rgba(254, 243, 199, 0.84);
 }
 
 .ap-uid-elem {
@@ -73,6 +104,23 @@
   filter: drop-shadow(0 1px 2px rgba(15, 37, 71, 0.45));
 }
 
+/* 等级：对齐 miao avatar-card，贴在立绘左下（名字条上方） */
+.ap-uid-page .ap-uid-lv {
+  top: auto;
+  right: auto;
+  left: 5px;
+  bottom: 5px;
+  min-width: 0;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(15, 37, 71, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 11.5px;
+  box-shadow: 0 1px 4px rgba(15, 37, 71, 0.28);
+}
+
 .ap-uid-lv::before {
   content: "Lv";
   margin-right: 1px;
@@ -80,6 +128,35 @@
   font-weight: 700;
   letter-spacing: 0;
 }
+
+/* 定弦：对齐 miao avatar-card 的 cons，右上角数字 + 分阶配色；0 不渲染 */
+.ap-uid-page .ap-char-grade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 0 0 0 8px;
+  font-family: number01, text01, sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 0 0 1px #000, 1px 1px 2px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 1px 4px rgba(15, 37, 71, 0.22);
+}
+
+/* 配色参考 miao-plugin common.less .cons(1~6) */
+.ap-uid-page .ap-char-grade.grade-1 { background: #5cbac2; }
+.ap-uid-page .ap-char-grade.grade-2 { background: #339d61; }
+.ap-uid-page .ap-char-grade.grade-3 { background: #3e95b9; }
+.ap-uid-page .ap-char-grade.grade-4 { background: #3955b7; }
+.ap-uid-page .ap-char-grade.grade-5 { background: #531ba9; }
+.ap-uid-page .ap-char-grade.grade-6 { background: #ff5722; }
 
 .ap-uid-weapon {
   margin-top: 5px;
@@ -255,4 +332,285 @@
   border: 1px solid rgba(251, 191, 36, 0.42);
   padding: 1.5px 8px;
   border-radius: 6px;
+}
+
+/* ==========================================================================
+ * 顶部档案舱：对齐「角色图鉴」新风格（浅色玻璃卡 + 元素色描边）
+ * 覆盖 gacha/index.css 的深蓝星穹视窗，仅作用于 ~面板 页
+ * ========================================================================== */
+.ap-uid-page .ap-hero-viewport {
+  position: relative;
+  padding: 24px 28px;
+  border-radius: 26px 26px 0 0;
+  color: #0f2547;
+  background:
+    radial-gradient(circle at 84% 42%, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 54%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 247, 255, 0.92) 100%);
+  border-bottom: 1px solid rgba(148, 184, 235, 0.38);
+  overflow: hidden;
+}
+
+/* 去掉深色视窗的金线内框与底部金边 */
+.ap-uid-page .ap-hero-viewport::after {
+  content: none;
+}
+
+/* 装饰底纹：浅淡的几何纹，替代金色折角 */
+.ap-uid-page .ap-viewport-pattern {
+  position: absolute;
+  right: -70px;
+  top: -80px;
+  width: 340px;
+  height: 340px;
+  object-fit: contain;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.ap-uid-page .ap-viewport-glow {
+  position: absolute;
+  left: -40px;
+  bottom: -60px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* 眉标：浅蓝小字 */
+.ap-uid-page .ap-eyebrow {
+  position: relative;
+  z-index: 2;
+  color: #2568d8;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11.5px;
+}
+
+.ap-uid-page .ap-eyebrow-diamond {
+  color: #2568d8;
+  font-size: 11px;
+}
+
+/* 主标题：深蓝实色大字，去掉金色渐变 */
+.ap-uid-page .ap-luck-title {
+  position: relative;
+  z-index: 2;
+  font-size: 42px;
+  font-weight: 900;
+  color: #0f2547;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  filter: none;
+  margin: 4px 0 0;
+}
+
+/* 副标题：中灰蓝 */
+.ap-uid-page .ap-luck-sub {
+  position: relative;
+  z-index: 2;
+  color: #647d9e;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* 高亮胶囊：白底 + 浅蓝描边，对齐图鉴信息格 */
+.ap-uid-page .ap-highlight-prism {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(96, 145, 218, 0.36);
+  box-shadow: 0 2px 8px rgba(15, 37, 71, 0.05);
+  border-radius: 999px;
+  padding: 5px 14px 5px 9px;
+}
+
+.ap-uid-page .ap-highlight-text {
+  color: #0f2547;
+  font-weight: 800;
+}
+
+/* 徽章：浅底 + 描边（去掉深色高对比） */
+.ap-uid-page .ap-badge {
+  position: relative;
+  z-index: 2;
+}
+
+.ap-uid-page .ap-badge-gold {
+  color: #b45309;
+  background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%);
+  border: 1px solid rgba(229, 162, 41, 0.5);
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.1);
+}
+
+.ap-uid-page .ap-badge-cyan {
+  color: #1d4ed8;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(96, 145, 218, 0.38);
+  box-shadow: 0 2px 8px rgba(15, 37, 71, 0.05);
+}
+
+/* 右翼：星盘圆盘改浅色玻璃 */
+.ap-uid-page .ap-hero-stage {
+  position: relative;
+  z-index: 2;
+}
+
+.ap-uid-page .ap-stage-disc {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.96) 0%, rgba(226, 240, 255, 0.9) 68%, rgba(203, 227, 255, 0.85) 100%);
+  border-color: rgba(148, 184, 235, 0.6);
+  box-shadow:
+    0 10px 28px rgba(18, 48, 96, 0.12),
+    inset 0 1px 0 #ffffff;
+}
+
+.ap-uid-page .ap-latest-plaque {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(96, 145, 218, 0.4);
+  box-shadow: 0 3px 12px rgba(15, 37, 71, 0.08);
+}
+
+.ap-uid-page .ap-plaque-tag {
+  color: #647d9e;
+}
+
+.ap-uid-page .ap-plaque-name {
+  color: #0f2547;
+}
+
+/* ==========================================================================
+ * 顶部档案舱优化：左=用户信息，右=当前培养角色（矮一些）
+ * ========================================================================== */
+.ap-uid-page .ap-hero-viewport {
+  padding: 20px 26px;
+  align-items: center;
+  min-height: 0;
+}
+
+/* 左侧用户信息块 */
+.ap-uid-page .ap-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+/* 用户元信息行：UID / 冒险等级 / 采集时间 */
+.ap-uid-page .ap-user-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #647d9e;
+}
+
+.ap-uid-page .ap-user-meta b {
+  font-family: number01, text01, sans-serif;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #0f2547;
+}
+
+.ap-uid-page .ap-user-meta-sep {
+  color: rgba(148, 184, 235, 0.8);
+}
+
+/* 右侧当前培养角色：精致小巧琉璃胶囊铭牌 */
+.ap-uid-page .ap-hero-stage {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin-right: 0;
+  padding: 6px 14px 6px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(148, 184, 235, 0.45);
+  box-shadow:
+    0 6px 18px rgba(18, 48, 96, 0.07),
+    inset 0 1px 0 #ffffff;
+}
+
+.ap-uid-page .ap-hero-stage.is-five {
+  background: linear-gradient(135deg, rgba(255, 253, 245, 0.94) 0%, rgba(255, 255, 255, 0.9) 100%);
+  border-color: rgba(229, 162, 41, 0.48);
+  box-shadow:
+    0 6px 18px rgba(180, 110, 12, 0.09),
+    inset 0 1px 0 #ffffff;
+}
+
+.ap-uid-page .ap-stage-disc {
+  width: 48px;
+  height: 48px;
+  border-width: 1.5px;
+  border-color: rgba(148, 184, 235, 0.65);
+  background: radial-gradient(circle at 50% 38%, #ffffff 0%, #e6f0ff 70%, #cfe3ff 100%);
+  box-shadow:
+    0 3px 10px rgba(18, 48, 96, 0.1),
+    inset 0 1px 0 #ffffff;
+}
+
+.ap-uid-page .ap-hero-stage.is-five .ap-stage-disc {
+  border-color: rgba(229, 162, 41, 0.72);
+  background: radial-gradient(circle at 50% 36%, #ffffff 0%, #fff6db 68%, #fde49e 100%);
+}
+
+.ap-uid-page .ap-stage-portrait {
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 14%;
+  filter: none;
+}
+
+.ap-uid-page .ap-stage-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ap-uid-page .ap-plaque-tag {
+  font-size: 10px;
+  font-weight: 700;
+  color: #647d9e;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+
+.ap-uid-page .ap-stage-main {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ap-uid-page .ap-plaque-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0f2547;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ap-uid-page .ap-plaque-lv {
+  font-family: number01, text01, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #2568d8;
+  background: rgba(37, 104, 216, 0.09);
+  padding: 1px 6px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+
+.ap-uid-page .ap-hero-stage.is-five .ap-plaque-lv {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
 }

@@ -5,7 +5,7 @@
 import crypto from 'node:crypto'
 import setting from '#setting'
 import { GATE_NET } from './pack.js'
-import { resolvePanelBaseUrls } from '../utils/panel/panel-url.js'
+import { resolveLocalPanelBase, resolvePrimaryPanelBase } from '../utils/panel/panel-url.js'
 import { parseYoyoData, saveUidData } from '../utils/gacha/analyze.js'
 import { clearPanelCache } from '../utils/renderCache.js'
 
@@ -86,32 +86,37 @@ export function getGateUploadToken() {
 /**
  * 解析打进 exe 的上传 URL
  *
- * 外网包（wan）：yoyoPanelPublicUrl（含云崽配置 / 公网探测兜底）
- * 内网包（lan）：局域网地址
+ * 默认自动判定唯一网络：
+ *   1. yoyoPanelPublicUrl
+ *   2. 公网自回环探测可达 → 外网地址
+ *   3. 非公网 → 内网地址
  *
- * @param {{ net?: 'wan'|'lan' }} [opts]
+ * @param {{ net?: 'wan'|'lan', baseUrl?: string }} [opts]
  * @returns {Promise<string>}
  */
 export async function resolveGateCollectUrl(opts = {}) {
-  const net = opts.net === GATE_NET.LAN ? GATE_NET.LAN : GATE_NET.WAN
-
-  const { custom, remote, local } = await resolvePanelBaseUrls()
-  const candidates = net === GATE_NET.LAN ? local : [...custom, ...remote]
-  const base = candidates.find(Boolean) || 'http://127.0.0.1:2536'
-  return `${String(base).replace(/\/$/, '')}${GATE_COLLECT_PATH}`
+  let base = String(opts.baseUrl || '').trim()
+  if (!base) {
+    if (opts.net === GATE_NET.LAN) {
+      base = resolveLocalPanelBase()
+    } else {
+      const resolved = await resolvePrimaryPanelBase()
+      base = resolved.baseUrl
+    }
+  }
+  return `${String(base || 'http://127.0.0.1:2536').replace(/\/$/, '')}${GATE_COLLECT_PATH}`
 }
 
 /**
  * 打包注入参数（不写磁盘 .env）
- * @param {{ qq?: string|number, net?: 'wan'|'lan' }} [opts]
+ * @param {{ qq?: string|number, net?: 'wan'|'lan', baseUrl?: string }} [opts]
  *   qq：请求采集的 QQ，写入 collect URL 的 ?qq=，上传后自动绑定
- *   net：wan = 外网包（默认），lan = 内网包
  * @returns {Promise<{ serverUrl: string, token: string, qq: string, net: 'wan'|'lan' }>}
  */
 export async function resolveGatePackInject(opts = {}) {
   const token = ensureGateUploadToken()
   const net = opts.net === GATE_NET.LAN ? GATE_NET.LAN : GATE_NET.WAN
-  let serverUrl = await resolveGateCollectUrl({ net })
+  let serverUrl = await resolveGateCollectUrl({ net: opts.net, baseUrl: opts.baseUrl })
   const qq = String(opts.qq ?? '').trim()
   if (qq) {
     const u = new URL(serverUrl)

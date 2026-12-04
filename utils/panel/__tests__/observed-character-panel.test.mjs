@@ -4,7 +4,7 @@ import { buildCharacterPanel } from '../character-panel.js'
 import { enrichSpirit, enrichEquipment } from '../character-gear.js'
 
 test('observed gate values feed all ten stats with percentage points', () => {
-  const character = { id: 108001, level: 60, cons: 2, ascension: 6,
+  const character = { id: 108001, level: 60, hero_grade: 2, ascension: 6,
     favorability_level: 3, favorability_exp: 104, fight_favorability_exp: 22,
     stats_observation: { status: 'observed', observed_at: 100 },
     stats: { hp: 1250, atk: 120, def: 25, dmg_bonus: 10, crit_rate: 5,
@@ -16,8 +16,8 @@ test('observed gate values feed all ten stats with percentage points', () => {
   assert.deepEqual(panel.statList.map((s) => s.value),
     ['1250', '120', '25', '10.0%', '5.0%', '150.0%', '120', '375', '4.0%', '0.0%'])
   assert.deepEqual(panel.hero.favorability, { level: 3, exp: 104, fightExp: 22 })
-  assert.equal(panel.hero.cons, 2)
-  assert.equal(panel.hero.rank, 2)
+  // hero_grade 是定弦阶数
+  assert.equal(panel.hero.grade, 2)
   assert.equal(panel.hero.ascension, 6)
   assert.deepEqual(panel.hero.skills.map((s) => s.level), [4, 3, 2, 4, 1])
 })
@@ -35,11 +35,10 @@ test('partial and unsupported observations do not display stale stats', () => {
 test('zero affection and zero grade survive without inventing a value when missing', () => {
   const panel = buildCharacterPanel({ characters: [{ id: 108001, hero_grade: 0,
     ascension: 6, favorability_level: 0, favorability_exp: 0, fight_favorability_exp: 0 }] }, 108001)
-  assert.equal(panel.hero.cons, 0)
-  assert.equal(panel.hero.rank, 0)
+  assert.equal(panel.hero.grade, 0)
   assert.deepEqual(panel.hero.favorability, { level: 0, exp: 0, fightExp: 0 })
   const absent = buildCharacterPanel({ characters: [{ id: 108001 }] }, 108001)
-  assert.equal(absent.hero.cons, null)
+  assert.equal(absent.hero.grade, 0)
   assert.equal(absent.hero.favorability.level, null)
 })
 

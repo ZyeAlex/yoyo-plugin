@@ -1,20 +1,5 @@
 <%
-  const rawIcon = ('' + (icon || '')).trim();
-  const lowerIcon = rawIcon.toLowerCase().replace(/\s+/g, '_');
-  const cleanedDesc = ('' + (desc || ''))
-    .replace(/^在星赐中赐予后，可获得以下提升：\s*/g, '')
-    .trim()
-    .replace(/\+([0-9.]+%?)/g, '<b class="ap-ht-num">+$1</b>')
-    .replace(/\n/g, '<br/>');
+  // 星赐单项：现行 Wiki 格式只有名称，图标/逐条描述已废弃
+  const nameText = ('' + (name || '')).trim();
 %>
-<div class="ap-htalent-card">
-  <div class="ap-htalent-orb">
-    <img
-      src="{{pluResPath}}/UI/<%= rawIcon %>"
-      onerror="if(!this.dataset.fbl){this.dataset.fbl=1;this.src='{{pluResPath}}/UI/<%= lowerIcon %>';}else if(!this.dataset.fbd){this.dataset.fbd=1;this.src='{{pluResPath}}/UI/tex_icon_item_equipmaterial15.png';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
-      alt="{{name}}"
-    />
-  </div>
-  <div class="ap-htalent-name">{{name}}</div>
-  <div class="ap-htalent-desc"><%- cleanedDesc %></div>
-</div>
+<span class="ap-htalent-chip">{{nameText}}</span>
