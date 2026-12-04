@@ -10,6 +10,8 @@
   const rawElemColor = '' + (hero.elementColor || '');
   const elemTheme = (!rawElemColor || rawElemColor === '#888888' || hero.element === '无') ? '#4f7bd9' : rawElemColor;
   const formattedGroup = ('' + (hero.group || '')).replace(/-/g, ' · ');
+  const rawBday = '' + (hero.birthday || '');
+  const formattedBirthday = (!rawBday || rawBday.includes('?') || rawBday.includes('？')) ? '未公开' : rawBday;
   const isNeutral = hero.element === '无';
   const resolvedHead = hero.headIcon || ('tex_icon_hero_l_' + hero.id + '.png');
   const resolvedFallbackM = 'tex_icon_hero_m_' + hero.id + '.png';
@@ -79,103 +81,144 @@
     </div>
   </header>
 
-  <!-- 第一幕：开放式全幅画报主视觉（无外框盒子、无科技折角） -->
+  <!-- 第一幕：星临共鸣档案舱（与 ~角色图鉴 头部统一） -->
   <section class="ap-ed-hero">
-    <!-- 背后巨幅柔和阵营纹章与角色大名艺术底纹 -->
-    {{if hero.groupIcon}}
-    <img class="ap-ed-faction-wm" src="{{pluResPath}}/UI/{{hero.groupIcon}}" onerror="this.style.display='none';" alt="" />
-    {{/if}}
-    <div class="ap-ed-name-wm" aria-hidden="true">{{hero.name}}</div>
+    <div class="ap-ed-dossier">
+      <img class="ap-ed-dossier-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+      <div class="ap-ed-dossier-glow"></div>
 
-    <!-- 左翼：无边框修长舒展的官方半身立绘 -->
-    <div class="ap-ed-art-col">
-      <div class="ap-ed-art-halo" aria-hidden="true"></div>
-      <div class="ap-ed-art-wrap">
-        <img
-          class="ap-ed-art-img"
-          src="{{pluResPath}}/UI/<%= resolvedHead %>"
-          onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/<%= resolvedFallbackM %>';}else if(!this.dataset.fb2){this.dataset.fb2=1;this.src='{{pluResPath}}/UI/<%= resolvedPortrait %>';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
-          alt="{{hero.name}}"
-        />
-      </div>
-    </div>
+      <!-- 左：天体星环大立绘舞台 -->
+      <div class="ap-ed-portrait-col">
+        <svg class="ap-ed-rings" viewBox="0 0 360 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="170" cy="185" r="145" stroke="rgba(59, 130, 246, 0.24)" stroke-width="1.2" stroke-dasharray="5 6" />
+          <circle cx="170" cy="185" r="120" stroke="rgba(234, 179, 8, 0.32)" stroke-width="1.4" />
+          <ellipse cx="170" cy="185" rx="162" ry="64" transform="rotate(-20 170 185)" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.2" />
+        </svg>
 
-    <!-- 右翼：画报式身份排版 + 琉璃技能圆徽 + Liquid Glass 10项属性面板 -->
-    <div class="ap-ed-info-col">
-      <div class="ap-ed-title-block">
-        <div class="ap-ed-title-row">
-          <h1 class="ap-ed-hero-name">{{hero.name}}</h1>
-          <div class="ap-ed-lv-group">
-            <span class="ap-ed-lv-prefix">Lv.</span>
-            <span class="ap-ed-lv-num">{{hero.level}}</span>
-          </div>
+        <div class="ap-ed-portrait-inner">
+          <img
+            class="ap-ed-portrait-img"
+            src="{{pluResPath}}/UI/<%= resolvedHead %>"
+            onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.parentElement.classList.add('is-fallback-m');this.src='{{pluResPath}}/UI/<%= resolvedFallbackM %>';}else if(!this.dataset.fb2){this.dataset.fb2=1;this.parentElement.classList.remove('is-fallback-m');this.parentElement.classList.add('is-fallback-head');this.src='{{pluResPath}}/UI/<%= resolvedPortrait %>';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+            alt="{{hero.name}}"
+          />
         </div>
+      </div>
 
-        <div class="ap-ed-sub-strip">
-          <span class="ap-ed-stars <%= hero.isFiveStar ? 'is-five' : 'is-four' %>">
-            <% for (let i = 0; i < (hero.stars || 4); i++) { %>★<% } %>
-          </span>
-          {{if hero.rank > 0}}
-          <span class="ap-ed-rank">星脉 {{hero.rank}} 阶</span>
+      <!-- 右：身份归档 + 技能圆徽 + 十维属性 -->
+      <div class="ap-ed-info-col">
+        {{if hero.groupIcon}}
+        <img class="ap-ed-faction-wm" src="{{pluResPath}}/UI/{{hero.groupIcon}}" onerror="this.style.display='none';" alt="" />
+        {{/if}}
+
+        <div class="ap-ed-identity">
+          {{if hero.englishName}}
+          <div class="ap-ed-en">✦ {{hero.englishName}}</div>
           {{/if}}
-          <span class="ap-ed-slash">/</span>
 
-          {{if hero.elements && hero.elements.length}}
-            {{each hero.elements el}}
-            <span class="ap-ed-el-inline">
-              {{if el.icon}}<img src="{{pluResPath}}/UI/{{el.icon}}" onerror="this.style.display='none';" alt="{{el.name}}" />{{/if}}
-              <span>{{el.name === '无' ? '无属性' : el.name}}</span>
+          <div class="ap-ed-name-row">
+            <h1 class="ap-ed-hero-name">{{hero.name}}</h1>
+            <img class="ap-ed-rarity" src="{{pluResPath}}/common/rarity/rarity-{{hero.rarityClass || 3}}.png" alt="{{hero.stars}}星" />
+            <div class="ap-ed-lv-group">
+              <span class="ap-ed-lv-prefix">Lv.</span>
+              <span class="ap-ed-lv-num">{{hero.level}}</span>
+            </div>
+          </div>
+
+          <!-- 元素 / 职业 胶囊 -->
+          <div class="ap-ed-badges">
+            {{if hero.elements && hero.elements.length}}
+              {{each hero.elements el}}
+                {{if el.name === '无'}}
+                <span class="ap-ed-elem-pill is-neutral">
+                  {{if el.icon}}<img src="{{pluResPath}}/UI/{{el.icon}}" onerror="this.style.display='none';" alt="无" />{{else}}<i class="ap-neutral-star">✦</i>{{/if}}
+                  <span>无属性</span>
+                </span>
+                {{else}}
+                <span class="ap-ed-elem-pill">
+                  {{if el.icon}}<img src="{{pluResPath}}/UI/{{el.icon}}" alt="{{el.name}}" />{{/if}}
+                  <span>{{el.name}}</span>
+                </span>
+                {{/if}}
+              {{/each}}
+            {{else if isNeutral}}
+              <span class="ap-ed-elem-pill is-neutral">
+                <i class="ap-neutral-star">✦</i>
+                <span>无属性</span>
+              </span>
+            {{/if}}
+
+            {{if hero.profession}}
+            <span class="ap-ed-prof-pill">
+              {{if hero.professionIcon}}<i class="ap-ed-prof-icon"><img src="{{pluResPath}}/UI/{{hero.professionIcon}}" alt="" /></i>{{/if}}
+              <span>{{hero.profession}}</span>
             </span>
-            {{/each}}
-          {{else if isNeutral}}
-            <span class="ap-ed-el-inline">无属性</span>
-          {{/if}}
+            {{/if}}
 
+            {{if hero.rank > 0}}
+            <span class="ap-ed-rank-pill">星脉 {{hero.rank}} 阶</span>
+            {{/if}}
+          </div>
+        </div>
+
+        <!-- 六维档案星晶网格 -->
+        <div class="ap-ed-meta-grid">
+          {{if hero.element}}
+          <div class="ap-meta-cell"><span class="ap-mk">元素</span><span class="ap-mv">{{hero.element === '无' ? '无属性' : hero.element}}</span></div>
+          {{/if}}
           {{if hero.profession}}
-          <span class="ap-ed-slash">/</span>
-          <span class="ap-ed-meta-txt">{{hero.profession}}</span>
+          <div class="ap-meta-cell"><span class="ap-mk">职业</span><span class="ap-mv">{{hero.profession}}</span></div>
           {{/if}}
-
+          {{if hero.group}}
+          <div class="ap-meta-cell"><span class="ap-mk">阵营</span><span class="ap-mv"><%= formattedGroup || '自由旅人' %></span></div>
+          {{/if}}
+          {{if hero.race}}
+          <div class="ap-meta-cell"><span class="ap-mk">种族</span><span class="ap-mv">{{hero.race}}</span></div>
+          {{/if}}
+          {{if hero.birthday}}
+          <div class="ap-meta-cell"><span class="ap-mk">生日</span><span class="ap-mv"><%= formattedBirthday %></span></div>
+          {{/if}}
           {{if hero.weaponType}}
-          <span class="ap-ed-dot">·</span>
-          <span class="ap-ed-meta-txt">{{hero.weaponType}}</span>
-          {{/if}}
-
-          {{if hero.group && hero.group !== '无阵营'}}
-          <span class="ap-ed-slash">/</span>
-          <span class="ap-ed-meta-txt is-group"><%= formattedGroup %></span>
+          <div class="ap-meta-cell"><span class="ap-mk">武器</span><span class="ap-mv">{{hero.weaponType}}</span></div>
           {{/if}}
         </div>
-      </div>
 
-      <!-- 5 枚白玉琉璃技能圆徽（无黑底方盒，纯净圆盘 + 悬浮等级徽标） -->
-      {{if hero.skills && hero.skills.length}}
-      <div class="ap-ed-skills">
-        <% for (let i = 0; i < hero.skills.length; i++) { const sk = hero.skills[i]; const skLv = sk.level || 1; %>
-        <div class="ap-ed-sk-item <%= skLv >= 4 ? 'is-high' : '' %>">
-          <div class="ap-ed-sk-orb">
-            <% if (sk.icon) { %>
-            <img src="{{pluResPath}}/UI/<%= sk.icon %>" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" alt="<%= sk.shortKind %>" />
-            <% } %>
-            <span class="ap-ed-sk-lv"><%= skLv %></span>
-          </div>
-          <span class="ap-ed-sk-label"><%= sk.shortKind %></span>
+        {{if hero.desc}}
+        <div class="ap-ed-quote">
+          <span class="ap-quote-mark">“</span>
+          <span class="ap-quote-text">{{hero.desc}}</span>
         </div>
-        <% } %>
-      </div>
-      {{/if}}
+        {{/if}}
 
-      <!-- Liquid Glass 10 项核心属性白玉玻璃面板（极简发丝分隔，告别 10 个黑框格子） -->
-      <div class="ap-ed-stats-glass">
-        {{each statList st}}
-        <div class="ap-ed-stat-row {{st.active ? 'is-active' : 'is-zero'}}">
-          <div class="ap-ed-stat-k">
-            <img class="ap-ed-stat-ico" src="{{pluResPath}}/panel/ui/{{st.icon}}" alt="" />
-            <span>{{st.label}}</span>
+        <!-- 技能圆徽 -->
+        {{if hero.skills && hero.skills.length}}
+        <div class="ap-ed-skills">
+          <% for (let i = 0; i < hero.skills.length; i++) { const sk = hero.skills[i]; const skLv = sk.level || 1; %>
+          <div class="ap-ed-sk-item <%= skLv >= 4 ? 'is-high' : '' %>">
+            <div class="ap-ed-sk-orb">
+              <% if (sk.icon) { %>
+              <img src="{{pluResPath}}/UI/<%= sk.icon %>" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" alt="<%= sk.shortKind %>" />
+              <% } %>
+              <span class="ap-ed-sk-lv"><%= skLv %></span>
+            </div>
+            <span class="ap-ed-sk-label"><%= sk.shortKind %></span>
           </div>
-          <span class="ap-ed-stat-v">{{st.value}}</span>
+          <% } %>
         </div>
-        {{/each}}
+        {{/if}}
+
+        <!-- 十维核心属性 -->
+        <div class="ap-ed-stats-glass">
+          {{each statList st}}
+          <div class="ap-ed-stat-row {{st.active ? 'is-active' : 'is-zero'}}">
+            <div class="ap-ed-stat-k">
+              <img class="ap-ed-stat-ico" src="{{pluResPath}}/panel/ui/{{st.icon}}" alt="" />
+              <span>{{st.label}}</span>
+            </div>
+            <span class="ap-ed-stat-v">{{st.value}}</span>
+          </div>
+          {{/each}}
+        </div>
       </div>
     </div>
   </section>
