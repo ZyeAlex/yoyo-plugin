@@ -2,12 +2,9 @@
 
 *云崽 QQ 机器人的「蓝色星原：旅谣」插件*
 
-  
-
-
-![Dynamic JSON Badge](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitee.com%2Fyoyo-plugin%2Fyoyo-plugin%2Fraw%2Fmaster%2Fpackage.json&query=%24.version&label=最新版本)
+![version](https://img.shields.io/badge/version-0.99--beta.7-blue)
 ![](https://img.shields.io/badge/插件交流群-991709221-blue)
-![](https://gitee.com/yoyo-plugin/yoyo-plugin/badge/star.svg)
+[![GitHub stars](https://img.shields.io/github/stars/ZyeAlex/yoyo-plugin?style=flat)](https://github.com/ZyeAlex/yoyo-plugin)
 
 ![](https://api.moedog.org/count/@ZyeAlex:yoyo-plugin?theme=asoul)
 
@@ -15,7 +12,9 @@
 
 ## 简介
 
-`yoyo-plugin` 用于在 Yunzai 机器人中查询《蓝色星原：旅谣》图鉴、角色信息、账号抽卡记录与部分娱乐功能。数据主要来自 [BWIKI](https://wiki.biligame.com/ap/)，支持本地缓存与图鉴渲染缓存；账号数据可通过 `yoyo-gate` 采集后自动上传。
+> `yoyo-plugin` 用于在 Yunzai 机器人中查询《蓝色星原：旅谣》图鉴、角色信息、账号抽卡记录与部分娱乐功能。
+> Wiki数据来自 [BWIKI](https://wiki.biligame.com/ap/) 和 [promilia.wiki](https://promilia.wiki/)，支持本地缓存与图鉴渲染缓存。
+> 账号数据通过 `yoyo-gate` 采集后自动上传。
 
 安装后发送 `悠悠帮助` 或 `#帮助` 可查看完整指令列表（默认前缀以配置为准，下文用 `#` 占位）。
 
@@ -27,14 +26,13 @@
 
 | 功能 | 示例指令 | 说明 |
 |------|----------|------|
-| 导入数据 | `#导入数据` / `#导入帮助` / `#抽卡帮助` | 下发 `yoyo-gate.exe` + 采集说明；采集完成后自动上传 |
-| 面板 | `#面板` / `#更新面板` | 待开发 |
+| 导入数据 | `#导入数据`  | 下发 `yoyo-gate.exe` + 采集说明；采集完成后自动上传 |
+| 面板 | `#面板`  | UID 角色总览（可 @ 他人） |
+| 单角色面板 | `#寒悠悠面板` | 立绘 / 属性 / 灵子 / 装备（可换角色名） |
 | 抽卡记录 | `#抽卡记录` | 角色池 + 灵子池分析图；无数据时引导导入 |
 | UID | `#UID` | 查看 / 切换当前账号 |
 
-采集工具由插件 **纯 Node 打包**（`gate/` 预编译 stub + 注入上传地址/Token），不依赖 Python。详见 [docs/13-gacha-record.md](./docs/13-gacha-record.md)、[gate/README.md](./gate/README.md)。
-
-### 图鉴（BWIKI 数据）
+### 图鉴
 
 | 功能 | 示例指令 | 说明 |
 |------|----------|------|
@@ -124,6 +122,4 @@
 
 感谢以下贡献者对本项目做出的贡献
 
-![](https://gitee.com/ZyeAlex.png "ZyeAlex")
-
-[查看全部贡献者 →](https://gitee.com/yoyo-plugin/yoyo-plugin/contributors)
+[![Contributors](https://contrib.rocks/image?repo=ZyeAlex/yoyo-plugin)](https://github.com/ZyeAlex/yoyo-plugin/graphs/contributors)
