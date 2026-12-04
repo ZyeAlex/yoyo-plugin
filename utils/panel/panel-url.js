@@ -105,12 +105,38 @@ function joinRemoteIp(ip, port) {
 
 /**
  * 读取插件配置里的外网访问地址（CF Tunnel / 反代 / 自定义域名）
+ *
+ * 兼容模式：旧键 chatPanelPublicUrl 读到后自动迁移到 yoyoPanelPublicUrl 并落盘。
+ * TODO(v1.0): 下个正式版删除旧键兼容（见 docs/13-gacha-record.md §5.2）
+ *
  * @returns {string} 规范化后的基址，未配置返回 ''
  */
 function getConfiguredPublicBase(port) {
   try {
-    // 每次读最新配置，面板改完无需重启
-    const raw = String(setting.reloadConfig()?.chatPanelPublicUrl || '').trim()
+    const cfg = setting.reloadConfig() || {}
+
+    // 兼容模式：旧键迁移（读到旧键就迁移，无论新键是否存在）
+    const legacy = String(cfg.chatPanelPublicUrl ?? '').trim()
+    if (legacy) {
+      const current = String(cfg.yoyoPanelPublicUrl ?? '').trim()
+      if (!current) {
+        cfg.yoyoPanelPublicUrl = legacy
+        logger?.info?.(
+          '[yoyo-plugin] 兼容模式：已把 chatPanelPublicUrl 迁移为 yoyoPanelPublicUrl（下个版本将移除兼容）',
+        )
+      } else {
+        logger?.warn?.(
+          '[yoyo-plugin] 检测到旧键 chatPanelPublicUrl 与新键并存，已删除旧键并保留 yoyoPanelPublicUrl',
+        )
+      }
+      // 无论哪种情况都删掉旧键，避免残留
+      delete cfg.chatPanelPublicUrl
+      setting.config = cfg
+      setting.setData('config/config', cfg)
+      // 不要在迁移后立刻 reloadConfig：会把刚删的旧键从旧磁盘内容读回来
+    }
+
+    const raw = String(cfg.yoyoPanelPublicUrl || '').trim()
     if (!raw) return ''
     return normalizeBase(raw, port) || ''
   } catch {
@@ -122,7 +148,7 @@ function getConfiguredPublicBase(port) {
  * 解析面板基址
  *
  * 优先级：
- *   1. 插件配置 chatPanelPublicUrl（外网自定义域名，配了就只用它）
+ *   1. 插件配置 yoyoPanelPublicUrl（外网自定义域名，配了就只用它）
  *   2. 云崽 server.url / https.url（非回环）
  *   3. 自动探测的公网 IP
  *   4. 局域网 IP

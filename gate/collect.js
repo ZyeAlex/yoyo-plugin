@@ -11,48 +11,89 @@ import { clearPanelCache } from '../utils/renderCache.js'
 
 export const GATE_COLLECT_PATH = '/yoyo/gate/collect'
 
-/** 读取或生成并持久化上传 Token */
-export function ensureGateUploadToken() {
-  const cfg = setting.reloadConfig()
-  let token = String(cfg.chatGateUploadToken || '').trim()
-  if (token) return token
-  token = crypto.randomBytes(24).toString('hex')
-  cfg.chatGateUploadToken = token
+/** 新键名 */
+export const GATE_TOKEN_KEY = 'yoyoGateUploadToken'
+/**
+ * @deprecated 兼容模式：旧键名，读到后自动迁移到 {@link GATE_TOKEN_KEY}
+ * TODO(v1.0): 下个正式版删除此兼容逻辑（见 docs/13-gacha-record.md §5.2）
+ */
+const LEGACY_TOKEN_KEY = 'chatGateUploadToken'
+
+/**
+ * 把旧键 chatGateUploadToken 迁移到 yoyoGateUploadToken 并落盘
+ *
+ * 只要读到旧键就迁移（即使新键已存在），避免旧键长期残留。
+ * 新键已有值时优先保留新值，仅删除旧键。
+ *
+ * @param {Record<string, any>} cfg
+ * @returns {{ migrated: boolean, keptNew: boolean }}
+ */
+function migrateLegacyToken(cfg) {
+  const legacy = String(cfg[LEGACY_TOKEN_KEY] ?? '').trim()
+  if (!legacy) return { migrated: false, keptNew: false }
+
+  const current = String(cfg[GATE_TOKEN_KEY] ?? '').trim()
+  if (current) {
+    // 新键已有值：保留新值，只清掉旧键
+    delete cfg[LEGACY_TOKEN_KEY]
+    setting.config = cfg
+    setting.setData('config/config', cfg)
+    logger?.warn?.(
+      `[yoyo-plugin][gate] 检测到旧键 ${LEGACY_TOKEN_KEY} 与新键并存，已删除旧键并保留 ${GATE_TOKEN_KEY}`,
+    )
+    return { migrated: true, keptNew: true }
+  }
+
+  cfg[GATE_TOKEN_KEY] = legacy
+  delete cfg[LEGACY_TOKEN_KEY]
   setting.config = cfg
   setting.setData('config/config', cfg)
-  logger?.info?.('[yoyo-plugin][gate] 已生成 chatGateUploadToken')
-  return token
+  logger?.info?.(
+    `[yoyo-plugin][gate] 兼容模式：已把 ${LEGACY_TOKEN_KEY} 迁移为 ${GATE_TOKEN_KEY}（下个版本将移除兼容）`,
+  )
+  return { migrated: true, keptNew: false }
+}
+
+/**
+ * 读取或生成并持久化上传 Token
+ *
+ * 旧版键名 chatGateUploadToken 会自动迁移到 yoyoGateUploadToken，
+ * 避免升级后已下发的采集器因 token 变化而 401。
+ */
+export function ensureGateUploadToken() {
+  const cfg = setting.reloadConfig()
+
+  // 兼容模式：先迁移旧键（无论新键是否存在）
+  migrateLegacyToken(cfg)
+
+  const token = String(cfg[GATE_TOKEN_KEY] || '').trim()
+  if (token) return token
+
+  const fresh = crypto.randomBytes(24).toString('hex')
+  cfg[GATE_TOKEN_KEY] = fresh
+  setting.config = cfg
+  setting.setData('config/config', cfg)
+  logger?.info?.(`[yoyo-plugin][gate] 已生成 ${GATE_TOKEN_KEY}`)
+  return fresh
 }
 
 export function getGateUploadToken() {
-  return String(setting.reloadConfig()?.chatGateUploadToken || '').trim()
-}
-
-/** 把基址或完整 URL 规范化成 collect URL */
-function toCollectUrl(raw) {
-  const value = String(raw || '').trim()
-  if (!value) return ''
-  if (/\/yoyo\/gate\/collect(\?|$)/i.test(value)) return value.replace(/\/$/, '')
-  return `${value.replace(/\/$/, '')}${GATE_COLLECT_PATH}`
+  const cfg = setting.reloadConfig() || {}
+  // 兼容模式：迁移尚未发生（没打包过）时也要能校验旧值，否则刚升级会 401
+  return String(cfg[GATE_TOKEN_KEY] || cfg[LEGACY_TOKEN_KEY] || '').trim()
 }
 
 /**
  * 解析打进 exe 的上传 URL
  *
- * 外网包（wan）：chatGateUploadUrl > 插件配置 chatPanelPublicUrl > 自动探测公网基址
- * 内网包（lan）：chatGateUploadUrlLan > 局域网基址
+ * 外网包（wan）：yoyoPanelPublicUrl（含云崽配置 / 公网探测兜底）
+ * 内网包（lan）：局域网地址
  *
  * @param {{ net?: 'wan'|'lan' }} [opts]
  * @returns {Promise<string>}
  */
 export async function resolveGateCollectUrl(opts = {}) {
   const net = opts.net === GATE_NET.LAN ? GATE_NET.LAN : GATE_NET.WAN
-  const cfg = setting.reloadConfig() || {}
-
-  const override = String(
-    net === GATE_NET.LAN ? cfg.chatGateUploadUrlLan || '' : cfg.chatGateUploadUrl || '',
-  ).trim()
-  if (override) return toCollectUrl(override)
 
   const { custom, remote, local } = await resolvePanelBaseUrls()
   const candidates = net === GATE_NET.LAN ? local : [...custom, ...remote]

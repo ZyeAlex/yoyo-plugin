@@ -160,7 +160,7 @@ export function registerWebPanel() {
 
   const router = express.Router()
 
-  // yoyo-gate 自动上传（不走面板登录；Bearer = chatGateUploadToken）
+  // yoyo-gate 自动上传（不走面板登录；Bearer = yoyoGateUploadToken）
   router.post(
     '/gate/collect',
     express.json({ limit: '64mb' }),

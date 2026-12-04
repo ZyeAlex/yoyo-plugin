@@ -18,8 +18,8 @@
 
 | 包 | 文件名 | 上传地址来源 | 下发给用户的地址 |
 |---|---|---|---|
-| 外网包 | `yoyo-gate-v<版本>.exe` | `chatGateUploadUrl` → 自动探测公网 IP | 外网地址 |
-| 内网包 | `yoyo-gate-v<版本>-lan.exe` | `chatGateUploadUrlLan` → 局域网 IP | 内网地址 |
+| 外网包 | `yoyo-gate-v<版本>.exe` | `yoyoPanelPublicUrl` → 自动探测公网 IP | 外网地址 |
+| 内网包 | `yoyo-gate-v<版本>-lan.exe` | 局域网 IP | 内网地址 |
 
 发工具时两类地址分开发送，用户在内网就直接用内网那条（速度快、不绕公网）。
 
@@ -41,7 +41,7 @@
 
 ```
 POST /yoyo/gate/collect
-Authorization: Bearer {chatGateUploadToken}
+Authorization: Bearer {yoyoGateUploadToken}
 ```
 
 发工具前由机器人把地址/Token **只注入产物**，不改 `build/.env`。

@@ -62,8 +62,8 @@
 
 | 包 | 上传地址来源 | 下载地址来源 |
 |---|---|---|
-| 外网包 | `chatGateUploadUrl` → 自动探测公网 IP | 自定义 / 公网基址 |
-| 内网包 | `chatGateUploadUrlLan` → 局域网 IP | 局域网 IP |
+| 外网包 | `yoyoPanelPublicUrl` → 自动探测公网 IP | 自定义 / 公网基址 |
+| 内网包 | 局域网 IP | 局域网 IP |
 
 下载路由仍是 `/yoyo/download/yoyo-gate.exe`（旧链接不失效）；无票据时用 `?net=lan` 取内网包，默认外网包。
 
@@ -71,8 +71,8 @@
 
 机器人发工具前：
 
-1. 读配置 `chatGateUploadToken`（空则自动生成写入 `config/config.yaml`）
-2. 按网络类型解析上传 URL：外网包用 `chatGateUploadUrl`（空则探测公网），内网包用 `chatGateUploadUrlLan`（空则用局域网 IP）
+1. 读配置 `yoyoGateUploadToken`（不在默认配置里，首次打包自动生成并写入 `config/config.yaml`）
+2. 按网络类型解析上传 URL：外网包用 `yoyoPanelPublicUrl`（空则探测公网），内网包用局域网 IP
 3. 调用纯 Node `packGateExe({ server, token, net })`（`gate/pack.js`）拼 SFX
 
 只改产物内嵌的 `.env` 的 `YOYO_GATE_SERVER` / `YOYO_GATE_TOKEN`，**磁盘上的 `gate/build/.env` 保持可提交模板**（含 yoyo-gate 写入的 `YOYO_GATE_VERSION`）；运行时不需要 Python / MinGW。
@@ -81,7 +81,7 @@
 
 ```
 POST /yoyo/gate/collect
-Authorization: Bearer {chatGateUploadToken}
+Authorization: Bearer {yoyoGateUploadToken}
 Content-Type: application/json
 
 { ...yoyo-data 整包... }
@@ -98,17 +98,16 @@ Content-Type: application/json
 
 | 键 | 默认 | 说明 |
 |---|---|---|
-| `chatPanelPublicUrl` | `""` | 外网访问地址（CF Tunnel / 反代 / 自定义域名）。配置后所有外网链接都用它，且不再探测公网 IP |
-| `chatGateUploadToken` | `""` | 上传 Bearer；留空首次打包自动生成 |
-| `chatGateUploadUrl` | `""` | 外网包上传基址或完整 collect URL；空则用 `chatPanelPublicUrl`，再空则探测公网 IP |
-| `chatGateUploadUrlLan` | `""` | 内网包上传基址或完整 collect URL；空则用局域网 IP |
+| `yoyoPanelPublicUrl` | `""` | 外网访问地址（CF Tunnel / 反代 / 自定义域名）。配置后所有外网链接都用它，且不再探测公网 IP |
+
+> `yoyoGateUploadToken` 不写在默认配置里，首次打包时自动生成随机值并写入 `config/config.yaml`，无需手动配置。
 
 ### 5.1 家用宽带 + CF Tunnel 部署
 
 家用宽带没有固定公网 IP（或在 NAT 后），自动探测到的公网 IP 链接会失效。用 Cloudflare Tunnel 把域名映射到本机 `:2536` 后，只需配置：
 
 ```yaml
-chatPanelPublicUrl: "https://yoyo.example.com"
+yoyoPanelPublicUrl: "https://yoyo.example.com"
 ```
 
 之后以下全部自动改用该域名：
@@ -122,12 +121,36 @@ chatPanelPublicUrl: "https://yoyo.example.com"
 
 > 关键细节：显式写了协议（`https://`）的地址按标准端口处理，不会补本地 `:2536`——CF Tunnel 会把 443 映射到本地端口。裸主机名（如 `192.168.1.10`）才会补端口。
 
+### 5.2 ⚠️ 兼容模式（下个版本删除）
+
+配置键从 `chat*` 改名为 `yoyo*`，旧键名暂时保留自动迁移，**下个正式版将移除**。
+
+| 旧键名（兼容读取） | 新键名 | 迁移行为 |
+|---|---|---|
+| `chatGateUploadToken` | `yoyoGateUploadToken` | 读到旧键即写回新键并删除旧键 |
+| `chatPanelPublicUrl` | `yoyoPanelPublicUrl` | 同上 |
+
+**为什么需要兼容**：直接改名会导致旧 token 读不到，`ensureGateUploadToken()` 会生成新 token，而用户手上已下载的 `yoyo-gate.exe` 内嵌的仍是旧 token，**全部上传失败（401）**。
+
+**迁移规则**：
+
+- 旧键有值、新键为空 → 旧值写入新键，删除旧键，日志 `兼容模式：已把 X 迁移为 Y`
+- 旧键、新键都有值 → 保留新键，删除旧键，日志 `检测到旧键与新键并存，已删除旧键`
+- 只在读配置时触发，无需手动操作；迁移后写回 `config/config.yaml`
+
+**迁移时机**：
+
+- `yoyoGateUploadToken`：`ensureGateUploadToken()`（打包采集器时）／`getGateUploadToken()`（校验上传时，只读不写）
+- `yoyoPanelPublicUrl`：`resolvePanelBaseUrls()`（任何生成地址的场景）
+
+**TODO**：下个正式版删除 `gate/collect.js` 的 `LEGACY_TOKEN_KEY` 与 `migrateLegacyToken()`，以及 `utils/panel/panel-url.js` 的 `chatPanelPublicUrl` 分支。
+
 （已废弃：`gachaDownloadUrl` 外链方式，改由本机打包下发。）
 
 ## 6. 关键代码与单测
 
 - `utils/gacha/analyze.js`：data.json v2 解析 / 合并 / 落盘 / 角色+灵子分析（Wiki 回填名字星级）
-- `utils/panel/panel-url.js`：地址解析（`chatPanelPublicUrl` > 云崽配置 > 公网探测 > 局域网）
+- `utils/panel/panel-url.js`：地址解析（`yoyoPanelPublicUrl` > 云崽配置 > 公网探测 > 局域网）
 - `utils/user.js`：`ensurePackedGachaTool` / `sendImportDataHelp`（外网 / 内网两套包）
 - `gate/collect.js`：Token、外网/内网上传 URL 解析、`handleGateCollect`
 - `gate/pack.js`：纯 Node 注入打包（预编译 `launcher/yoyo_gate_launcher.exe`），版本读 yoyo-gate 的 `YOYO_GATE_VERSION`

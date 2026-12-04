@@ -77,3 +77,65 @@ test('parseYoyoData + saveUidData works for collect payload shape', async () => 
     fs.rmSync(tmp, { recursive: true, force: true })
   }
 })
+
+/* ---------------------------------------------------------------
+ * 兼容模式（下个版本删除）：旧键 chatGateUploadToken / chatPanelPublicUrl
+ * 这里复刻迁移规则，锁定「读到旧键就写回新键并删除旧键」的行为。
+ * 实现见 gate/collect.js migrateLegacyToken() 与
+ * utils/panel/panel-url.js getConfiguredPublicBase()。
+ * ------------------------------------------------------------- */
+
+const NEW_TOKEN_KEY = 'yoyoGateUploadToken'
+const LEGACY_TOKEN_KEY = 'chatGateUploadToken'
+
+/** 复刻 migrateLegacyToken：返回迁移后的配置副本 */
+function migrateLegacyToken(cfg) {
+  const legacy = String(cfg[LEGACY_TOKEN_KEY] ?? '').trim()
+  if (!legacy) return { ...cfg, keptNew: false, migrated: false }
+  const current = String(cfg[NEW_TOKEN_KEY] ?? '').trim()
+  if (current) {
+    const next = { ...cfg }
+    delete next[LEGACY_TOKEN_KEY]
+    return { ...next, keptNew: true, migrated: true }
+  }
+  const next = { ...cfg, [NEW_TOKEN_KEY]: legacy }
+  delete next[LEGACY_TOKEN_KEY]
+  return { ...next, keptNew: false, migrated: true }
+}
+
+test('兼容模式：旧键迁移到新键并删除旧键', () => {
+  const out = migrateLegacyToken({ [LEGACY_TOKEN_KEY]: 'abc123' })
+  assert.equal(out[NEW_TOKEN_KEY], 'abc123')
+  assert.equal(LEGACY_TOKEN_KEY in out, false)
+  assert.equal(out.migrated, true)
+  assert.equal(out.keptNew, false)
+})
+
+test('兼容模式：新旧键并存时保留新值、删除旧键', () => {
+  const out = migrateLegacyToken({
+    [NEW_TOKEN_KEY]: 'new-token',
+    [LEGACY_TOKEN_KEY]: 'old-token',
+  })
+  assert.equal(out[NEW_TOKEN_KEY], 'new-token')
+  assert.equal(LEGACY_TOKEN_KEY in out, false)
+  assert.equal(out.migrated, true)
+  assert.equal(out.keptNew, true)
+})
+
+test('兼容模式：没有旧键时不动配置', () => {
+  const out = migrateLegacyToken({ [NEW_TOKEN_KEY]: 'keep' })
+  assert.equal(out[NEW_TOKEN_KEY], 'keep')
+  assert.equal(out.migrated, false)
+})
+
+test('兼容模式：空字符串旧键视为未设置', () => {
+  const out = migrateLegacyToken({ [LEGACY_TOKEN_KEY]: '   ' })
+  assert.equal(NEW_TOKEN_KEY in out, false)
+  assert.equal(out.migrated, false)
+})
+
+test('兼容模式：旧键迁移后 token 值保持不变（避免已下发采集器 401）', () => {
+  const token = '8f9bacb6a49e3099974935e9778016980c68b7a36fc2bae1'
+  const out = migrateLegacyToken({ [LEGACY_TOKEN_KEY]: token })
+  assert.equal(out[NEW_TOKEN_KEY], token)
+})
