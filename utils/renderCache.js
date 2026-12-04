@@ -79,13 +79,42 @@ export function buildAtlasKey(tpl, renderData = {}) {
 }
 
 /**
- * 预留：角色面板缓存 key
+ * 角色面板缓存 key
+ *
+ * 带模板与样式的短指纹：改了 character.html / character.css 后，
+ * 旧缓存自动失效，用户不必等 30 天或手动删目录。
  * @param {string} uid
  * @param {string} tpl
  */
 export function buildPanelKey(uid, tpl) {
-  const page = tpl.replace(/\.html$/, '').split('/').filter(Boolean).pop() || 'panel'
-  return `${uid}/${page}`
+  const clean = String(tpl || '').replace(/\.html$/, '')
+  const page = clean.split('/').filter(Boolean).pop() || 'panel'
+  const fp = templateFingerprint(`resources/${clean}.html`)
+  return `${uid}/${fp ? `${fp}/` : ''}${page}`
+}
+
+/** 模板/样式文件的短指纹（mtime + 大小，8 位） @returns {string} */
+function templateFingerprint(relPath) {
+  try {
+    const abs = path.join(setting.path, relPath)
+    const st = fs.statSync(abs)
+    let extra = ''
+    // 面板同时依赖 character.css；同目录同名 css 存在就一起算
+    const cssPath = abs.replace(/\.html$/, '.css')
+    if (fs.existsSync(cssPath)) {
+      const cs = fs.statSync(cssPath)
+      extra = `-${cs.mtimeMs}-${cs.size}`
+    }
+    const raw = `${st.mtimeMs}-${st.size}${extra}`
+    let h = 0
+    for (let i = 0; i < raw.length; i++) {
+      h = (h * 31 + raw.charCodeAt(i)) | 0
+    }
+    return Math.abs(h).toString(36).slice(0, 8)
+  } catch (err) {
+    logger?.debug?.(`[yoyo-plugin][renderCache] fingerprint failed: ${err?.message}`)
+    return ''
+  }
 }
 
 export function getCachedPath(scope, key) {
