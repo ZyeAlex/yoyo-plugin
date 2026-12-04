@@ -204,7 +204,6 @@ export function buildCharacterPanel(uidData, heroId, gameMaps = {}) {
       groupIcon: wiki?.groupData?.icon?.[2] || wiki?.groupData?.icon?.[0] || '',
       race: wiki?.race || '',
       birthday: wiki?.birthday || '',
-      desc: wiki?.desc || '',
       rarityClass: rarityIndex + 1,
       portraitIcon,
       headIcon,

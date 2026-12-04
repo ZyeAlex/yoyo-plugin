@@ -507,35 +507,6 @@ body.yo-theme-light {
   text-overflow: ellipsis;
 }
 
-/* 登场台词引文卡（对齐图鉴 .ap-hd-quote） */
-.ap-ed-quote {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 10px 13px;
-  border-radius: 13px;
-  background: linear-gradient(90deg, rgba(254, 243, 199, 0.65) 0%, rgba(255, 255, 255, 0.85) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.34);
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #3b5578;
-}
-
-.ap-quote-mark {
-  font-family: Georgia, serif;
-  font-size: 24px;
-  line-height: 0.9;
-  color: #d97706;
-  font-weight: 900;
-}
-
-.ap-quote-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 /* ========== 轻盈章节分隔带 ========== */
 .ap-ed-section-bar {
   position: relative;
