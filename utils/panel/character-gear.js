@@ -87,6 +87,7 @@ function shortStatLabel(name) {
 }
 
 function computeSpiritAttrs(spirit, raw) {
+  if (Array.isArray(raw?.main_attrs)) return observedAttributes(raw.main_attrs)
   const attrs = Array.isArray(spirit?.attrs) ? spirit.attrs : []
   const rawLv = Number(raw?.level ?? raw?.lv)
   const hasLevel = Number.isFinite(rawLv) && rawLv > 0
@@ -117,6 +118,7 @@ function computeSpiritAttrs(spirit, raw) {
 }
 
 function computeAccessoryMainAttrs(accessory, raw, stars) {
+  if (Array.isArray(raw?.main_attrs)) return observedAttributes(raw.main_attrs)
   const mainAttrs = Array.isArray(accessory?.mainAttrs) ? accessory.mainAttrs : []
   if (!mainAttrs.length) return []
 
@@ -168,7 +170,19 @@ function computeAccessoryMainAttrs(accessory, raw, stars) {
   }).filter((m) => m.name && m.value)
 }
 
+function observedAttributes(rows) {
+  return rows.filter((row) => row?.name && row?.value != null).map((row) => ({
+    name: shortStatLabel(row.name),
+    fullName: row.name,
+    value: formatSignedValue(row.display ?? (row.is_percent ? `${Number(row.value).toFixed(1)}%` : String(row.value))),
+    source: row.source,
+  }))
+}
+
 function normalizeRawSubAttrs(raw, accessory) {
+  if (Array.isArray(raw?.sub_attrs) && raw.sub_attrs.every((row) => row?.attr_id != null)) {
+    return observedAttributes(raw.sub_attrs)
+  }
   const fromRaw = raw?.sub_attrs || raw?.subAttrs || raw?.affixes || raw?.props
   if (Array.isArray(fromRaw) && fromRaw.length) {
     return fromRaw
@@ -261,7 +275,7 @@ export function enrichSpirit(raw, spiritMap = {}) {
     typeName: spirit?.profession || '灵子',
     profession: spirit?.profession || '',
     professionIcon: spirit?.professionData?.icon?.[0] || '',
-    mainAttrs: spirit ? computeSpiritAttrs(spirit, raw) : [],
+    mainAttrs: Array.isArray(raw.main_attrs) ? observedAttributes(raw.main_attrs) : spirit ? computeSpiritAttrs(spirit, raw) : [],
     skillName: String(spirit?.skillName || '').trim(),
     skillDesc: String(spirit?.skillDesc || '').replace(/\s+/g, ' ').trim(),
   }
@@ -295,12 +309,13 @@ export function enrichEquipment(raw, accessoryList = [], spiritMap = {}, slotSpe
 
   const icon = accessory?.image || spirit?.image2 || spirit?.image || ''
   const typeName = accessory?.typeName || (spirit ? '灵子' : fallbackLabel)
-  const mainAttrs = accessory
+  const mainAttrs = Array.isArray(raw.main_attrs) ? observedAttributes(raw.main_attrs) : accessory
     ? computeAccessoryMainAttrs(accessory, raw, stars)
     : spirit
       ? computeSpiritAttrs(spirit, raw).slice(0, 2)
       : []
-  const subAttrs = accessory
+  const subAttrs = Array.isArray(raw.sub_attrs) && raw.sub_attrs.every((row) => row?.attr_id != null)
+    ? observedAttributes(raw.sub_attrs) : accessory
     ? normalizeRawSubAttrs(raw, accessory)
     : spirit
       ? computeSpiritAttrs(spirit, raw).slice(2, 4)

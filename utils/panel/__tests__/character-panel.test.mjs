@@ -62,14 +62,14 @@ test('buildCharacterPanel builds official-portrait + 10-stat + spirit + 5-equipm
   assert.equal(view.hero.portraitIcon, 'tex_icon_hero_get_101003.png')
   assert.equal(view.statList.length, 10)
   assert.equal(view.statList[0].value, '3235')
-  assert.equal(view.statList[1].value, '0')
-  assert.equal(view.statList[3].value, '0.0%')
+  assert.equal(view.statList[1].value, '—')
+  assert.equal(view.statList[3].value, '—')
   assert.equal(view.spirit.name, '花之舞')
   assert.equal(view.equipment.length, 5)
   assert.equal(view.equipment[2].name, '朝露之嬉')
   assert.equal(view.stats.hp, 3235)
-  assert.equal(view.stats.atk, 0)
-  assert.equal(view.stats.def, 0)
+  assert.equal(view.stats.atk, null)
+  assert.equal(view.stats.def, null)
 })
 
 test('buildCharacterPanel returns null when not owned', () => {
