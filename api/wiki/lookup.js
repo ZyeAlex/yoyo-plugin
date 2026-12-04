@@ -51,11 +51,15 @@ export function lookupGroup(name) {
   return groupList.find(item => item.name === name) || null
 }
 
-/** 奇波战斗标签 icon 约定 */
+/** 奇波战斗标签 icon 约定（兼容公测与早期命名） */
 const KIBO_TAG_ICONS = {
+  输出: 'tex_battle_tag_kibo_1.png',
   独猎: 'tex_battle_tag_kibo_1.png',
+  击破: 'tex_battle_tag_kibo_2.png',
   侵扰: 'tex_battle_tag_kibo_2.png',
   守护: 'tex_battle_tag_kibo_3.png',
+  恢复: 'tex_battle_tag_kibo_4.png',
+  辅助: 'tex_battle_tag_kibo_5.png',
 }
 
 export function lookupKiboTag(tag = '') {

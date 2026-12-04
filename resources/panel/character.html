@@ -6,342 +6,344 @@
 {{/block}}
 
 {{block 'main'}}
-<div class="ap-gacha-page ap-char-page" style="--hero-elem: {{hero.elementColor || '#38bdf8'}};">
-  <!-- 天穹背景双偏心星环与官方星盘纹装饰 -->
-  <div class="ap-sky-decor" aria-hidden="true">
-    <img class="ap-mandala-watermark" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
-    <svg class="ap-celestial-rings" viewBox="0 0 830 560" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="640" cy="140" rx="340" ry="155" transform="rotate(-14 640 140)" stroke="url(#apRingBlue)" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.55" />
-      <ellipse cx="640" cy="140" rx="292" ry="126" transform="rotate(-14 640 140)" stroke="url(#apRingGold)" stroke-width="1.2" opacity="0.5" />
-      <circle cx="135" cy="95" r="190" stroke="url(#apRingBlue)" stroke-width="1" opacity="0.28" />
-      <defs>
-        <linearGradient id="apRingBlue" x1="0" y1="0" x2="830" y2="320" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.05" />
-          <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.65" />
-          <stop offset="100%" stop-color="#6366F1" stop-opacity="0.1" />
-        </linearGradient>
-        <linearGradient id="apRingGold" x1="260" y1="0" x2="800" y2="300" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.08" />
-          <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.65" />
-          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15" />
-        </linearGradient>
-      </defs>
-    </svg>
+<%
+  const rawElemColor = '' + (hero.elementColor || '');
+  const elemTheme = (!rawElemColor || rawElemColor === '#888888' || hero.element === '无') ? '#4f7bd9' : rawElemColor;
+  const formattedGroup = ('' + (hero.group || '')).replace(/-/g, ' · ');
+  const isNeutral = hero.element === '无';
+  const resolvedHead = hero.headIcon || ('tex_icon_hero_l_' + hero.id + '.png');
+  const resolvedFallbackM = 'tex_icon_hero_m_' + hero.id + '.png';
+  const resolvedPortrait = hero.portraitIcon || ('tex_icon_hero_get_' + hero.id + '.png');
+
+  const highlightNums = (txt) => {
+    return ('' + (txt || ''))
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/(\+?\d+(?:\.\d+)?(?:%|秒|层|点|次|枚)?)/g, '<span class="ap-lg-num">$1</span>');
+  };
+
+  const isRareSub = (name) => {
+    const s = '' + (name || '');
+    return s.includes('暴击') || s.includes('会心') || s.includes('超限') || s.includes('伤害') || s.includes('充能') || s.includes('能量');
+  };
+
+  const spiritDescHtml = highlightNums(spirit && spirit.skillDesc ? spirit.skillDesc : '');
+
+  // 游戏实装 5 槽装备（武器/上装/下装/耳环/戒指），自动兼容旧 6 槽输入隐藏空「戒指·Ⅱ」
+  const rawEquipment = equipment || [];
+  const fiveEquipment = [];
+  for (let i = 0; i < rawEquipment.length; i++) {
+    const item = rawEquipment[i];
+    if (!item) continue;
+    const isGhostRing2 = rawEquipment.length === 6 && i === 5 && item.empty && (item.slotLabel === '戒指·Ⅱ' || item.slotEn === 'RING II');
+    if (isGhostRing2) continue;
+    if (fiveEquipment.length < 5) fiveEquipment.push(item);
+  }
+  let realEquipped = 0;
+  for (let i = 0; i < fiveEquipment.length; i++) {
+    if (!fiveEquipment[i].empty) realEquipped++;
+  }
+%>
+<div class="ap-editorial-panel <%= hero.isFiveStar ? 'is-five-star' : 'is-four-star' %>" style="--hero-accent: <%= elemTheme %>;">
+  <!-- 动态角色本色背景层：角色立绘柔光景深扩散 + 亮透晨雾薄纱（一人一色，彻底告别死板深蓝盒） -->
+  <div class="ap-ed-backdrop" aria-hidden="true">
+    <img
+      class="ap-ed-bg-blur"
+      src="{{pluResPath}}/UI/<%= resolvedHead %>"
+      onerror="this.style.display='none';"
+      alt=""
+    />
+    <div class="ap-ed-bg-veil"></div>
+    <div class="ap-ed-bg-orb is-a"></div>
+    <div class="ap-ed-bg-orb is-b"></div>
+    <img class="ap-ed-bg-mandala" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
   </div>
 
-  <!-- 顶栏：官方彩标 + 星临者身份铭牌（与 ~面板 / ~抽卡记录 完全一致） -->
-  <header class="ap-masthead">
-    <div class="ap-brand-group">
-      <img class="ap-game-logo" src="{{pluResPath}}/common/theme/logo_c.png" alt="蓝色星原：旅谣" />
-      <div class="ap-brand-divider"></div>
-      <div class="ap-brand-titles">
-        <div class="ap-doc-badge">
-          <span class="ap-four-star">✦</span>
-          <span>角色面板</span>
-        </div>
-        <span class="ap-doc-sub">普罗米利亚 · 单角色档案</span>
-      </div>
+  <!-- 极简轻盈顶栏 -->
+  <header class="ap-ed-topbar">
+    <div class="ap-ed-brand">
+      <img class="ap-ed-logo" src="{{pluResPath}}/common/theme/logo_c.png" alt="蓝色星原：旅谣" />
+      <span class="ap-ed-sep"></span>
+      <span class="ap-ed-doc">角色面板</span>
     </div>
 
-    <div class="ap-user-card">
-      <div class="ap-user-top">
-        {{if nickname}}<span class="ap-nickname">{{nickname}}</span>{{/if}}
-        <span class="ap-uid">UID {{uid}}</span>
-      </div>
-      <div class="ap-user-sub">
-        {{if level}}<span>冒险等级 Lv.{{level}}</span>{{/if}}
-        {{if level && updatedAt}}<span class="ap-dot-sep">·</span>{{/if}}
-        {{if updatedAt}}<span class="ap-updated">{{updatedAt}}</span>{{/if}}
-      </div>
+    <div class="ap-ed-user">
+      {{if nickname}}<span class="ap-ed-nick">{{nickname}}</span>{{/if}}
+      <span class="ap-ed-uid">UID {{uid}}</span>
+      {{if level || updatedAt}}
+      <span class="ap-ed-meta">
+        {{if level}}Lv.{{level}}{{/if}}{{if level && updatedAt}} · {{/if}}{{if updatedAt}}{{updatedAt}}{{/if}}
+      </span>
+      {{/if}}
     </div>
   </header>
 
-  <!-- 核心双层星盘大卡 -->
-  <section class="ap-overview-shell">
-    <!-- 第一幕：深邃星穹全幅立绘舞台（对齐 miao-plugin Splash Art 居中展开 + 右侧磨砂属性舱） -->
-    <div class="ap-hero-viewport ap-cp-viewport">
-      <span class="ap-cp-elem-glow" aria-hidden="true"></span>
-      <img class="ap-viewport-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
-      <img class="ap-viewport-runes" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_zuoxia_14.png" alt="" />
-      <img class="ap-viewport-dust" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_light_lingzi_gold_05.png" alt="" />
-      {{if hero.groupIcon}}
-      <img class="ap-cp-group-emblem" src="{{pluResPath}}/UI/{{hero.groupIcon}}" alt="" />
-      {{/if}}
-      <span class="ap-corner ap-corner-tl"></span>
-      <span class="ap-corner ap-corner-tr"></span>
-      <span class="ap-corner ap-corner-bl"></span>
-      <span class="ap-corner ap-corner-br"></span>
+  <!-- 第一幕：开放式全幅画报主视觉（无外框盒子、无科技折角） -->
+  <section class="ap-ed-hero">
+    <!-- 背后巨幅柔和阵营纹章与角色大名艺术底纹 -->
+    {{if hero.groupIcon}}
+    <img class="ap-ed-faction-wm" src="{{pluResPath}}/UI/{{hero.groupIcon}}" onerror="this.style.display='none';" alt="" />
+    {{/if}}
+    <div class="ap-ed-name-wm" aria-hidden="true">{{hero.name}}</div>
 
-      <!-- 左翼：纯粹无遮挡的官方竖幅半身立绘舞台 -->
-      <div class="ap-cp-stage">
-        <div class="ap-cp-splash-anchor">
-          <img
-            class="ap-cp-splash-img"
-            src="{{pluResPath}}/UI/{{hero.headIcon}}"
-            onerror="this.onerror=null;this.src='{{pluResPath}}/UI/{{hero.portraitIcon}}';"
-            alt="{{hero.name}}"
-          />
-        </div>
+    <!-- 左翼：无边框修长舒展的官方半身立绘 -->
+    <div class="ap-ed-art-col">
+      <div class="ap-ed-art-halo" aria-hidden="true"></div>
+      <div class="ap-ed-art-wrap">
+        <img
+          class="ap-ed-art-img"
+          src="{{pluResPath}}/UI/<%= resolvedHead %>"
+          onerror="if(!this.dataset.fb1){this.dataset.fb1=1;this.src='{{pluResPath}}/UI/<%= resolvedFallbackM %>';}else if(!this.dataset.fb2){this.dataset.fb2=1;this.src='{{pluResPath}}/UI/<%= resolvedPortrait %>';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+          alt="{{hero.name}}"
+        />
       </div>
+    </div>
 
-      <!-- 右翼：角色身份铭牌 + 5 技能等级条 + 10 项核心属性磨砂玻璃舱 -->
-      <div class="ap-cp-dossier">
-        <div class="ap-cp-header">
-          <div class="ap-cp-title-left">
-            <div class="ap-eyebrow ap-cp-eyebrow">
-              <span class="ap-eyebrow-diamond">❖</span>
-              <span>{{hero.englishName || 'PROMILIA RESONATOR'}}</span>
-            </div>
-            <div class="ap-cp-name-line">
-              <h1 class="ap-luck-title ap-cp-hero-name">{{hero.name}}</h1>
-              <div class="ap-cp-hero-star-badge {{hero.isFiveStar ? 'is-five' : 'is-four'}}">
-                <% for (let i = 0; i < (hero.stars || 4); i++) { %>✦<% } %>
-              </div>
-            </div>
-          </div>
-
-          <div class="ap-cp-lv-badge">
-            <span class="ap-cp-lv-tag">Lv.</span>
-            <span class="ap-cp-lv-val">{{hero.level}}</span>
+    <!-- 右翼：画报式身份排版 + 琉璃技能圆徽 + Liquid Glass 10项属性面板 -->
+    <div class="ap-ed-info-col">
+      <div class="ap-ed-title-block">
+        <div class="ap-ed-title-row">
+          <h1 class="ap-ed-hero-name">{{hero.name}}</h1>
+          <div class="ap-ed-lv-group">
+            <span class="ap-ed-lv-prefix">Lv.</span>
+            <span class="ap-ed-lv-num">{{hero.level}}</span>
           </div>
         </div>
 
-        <div class="ap-cp-chips">
-          {{each hero.elements el}}
-          <span class="ap-cp-chip">
-            {{if el.icon}}<img src="{{pluResPath}}/UI/{{el.icon}}" alt="{{el.name}}" />{{/if}}
-            <span>{{el.name}}</span>
+        <div class="ap-ed-sub-strip">
+          <span class="ap-ed-stars <%= hero.isFiveStar ? 'is-five' : 'is-four' %>">
+            <% for (let i = 0; i < (hero.stars || 4); i++) { %>★<% } %>
           </span>
-          {{/each}}
+          {{if hero.rank > 0}}
+          <span class="ap-ed-rank">星脉 {{hero.rank}} 阶</span>
+          {{/if}}
+          <span class="ap-ed-slash">/</span>
+
+          {{if hero.elements && hero.elements.length}}
+            {{each hero.elements el}}
+            <span class="ap-ed-el-inline">
+              {{if el.icon}}<img src="{{pluResPath}}/UI/{{el.icon}}" onerror="this.style.display='none';" alt="{{el.name}}" />{{/if}}
+              <span>{{el.name === '无' ? '无属性' : el.name}}</span>
+            </span>
+            {{/each}}
+          {{else if isNeutral}}
+            <span class="ap-ed-el-inline">无属性</span>
+          {{/if}}
 
           {{if hero.profession}}
-          <span class="ap-cp-chip">
-            {{if hero.professionIcon}}<img src="{{pluResPath}}/UI/{{hero.professionIcon}}" alt="{{hero.profession}}" />{{/if}}
-            <span>{{hero.profession}}</span>
-          </span>
+          <span class="ap-ed-slash">/</span>
+          <span class="ap-ed-meta-txt">{{hero.profession}}</span>
           {{/if}}
 
           {{if hero.weaponType}}
-          <span class="ap-cp-chip">{{hero.weaponType}}</span>
+          <span class="ap-ed-dot">·</span>
+          <span class="ap-ed-meta-txt">{{hero.weaponType}}</span>
           {{/if}}
 
-          {{if hero.group}}
-          <span class="ap-cp-chip is-dim">{{hero.group}}</span>
+          {{if hero.group && hero.group !== '无阵营'}}
+          <span class="ap-ed-slash">/</span>
+          <span class="ap-ed-meta-txt is-group"><%= formattedGroup %></span>
           {{/if}}
-
-          {{if hero.rank > 0}}
-          <span class="ap-cp-chip is-gold">✦ 星脉 {{hero.rank}}</span>
-          {{/if}}
-        </div>
-
-        {{if hero.skills && hero.skills.length}}
-        <div class="ap-cp-skills">
-          {{each hero.skills sk}}
-          <div class="ap-cp-skill-pill">
-            <div class="ap-cp-skill-disc">
-              {{if sk.icon}}
-              <img src="{{pluResPath}}/UI/{{sk.icon}}" alt="{{sk.shortKind}}" />
-              {{/if}}
-            </div>
-            <div class="ap-cp-skill-meta">
-              <span class="ap-cp-skill-name">{{sk.shortKind}}</span>
-              <span class="ap-cp-skill-lv-txt">Lv.{{sk.level}}</span>
-            </div>
-          </div>
-          {{/each}}
-        </div>
-        {{/if}}
-
-        <!-- 10 项核心战斗属性（5 行 × 2 列深空磨砂玻璃舱） -->
-        <div class="ap-cp-stats-glass">
-          {{each statList st}}
-          <div class="ap-cp-stat-item {{st.active ? 'is-active' : 'is-zero'}}">
-            <div class="ap-cp-stat-k">
-              <img class="ap-cp-stat-ico" src="{{pluResPath}}/panel/ui/{{st.icon}}" alt="" />
-              <span>{{st.label}}</span>
-            </div>
-            <span class="ap-cp-stat-v">{{st.value}}</span>
-          </div>
-          {{/each}}
         </div>
       </div>
-    </div>
 
-    <!-- 下半部：清透星晶画廊（灵子独立横卡 + 六槽 3×2 武装矩阵） -->
-    <div class="ap-overview-body ap-cp-body">
-      <!-- 第二幕：灵子独立宽卡（单层清爽结构，对齐 miao 星铁光锥横卡） -->
-      <div class="ap-cp-spirit-bar {{spirit.empty ? 'is-empty' : ''}} tier-border-{{spirit.rarityClass}}">
-        {{if !spirit.empty}}
-        <div class="ap-cp-spirit-left">
-          <div class="ap-cp-item-box is-lg rarity-tier-{{spirit.rarityClass}}">
-            {{if spirit.icon}}
-            <img class="ap-cp-item-img" src="{{pluResPath}}/UI/{{spirit.icon}}" alt="{{spirit.name}}" />
-            {{/if}}
+      <!-- 5 枚白玉琉璃技能圆徽（无黑底方盒，纯净圆盘 + 悬浮等级徽标） -->
+      {{if hero.skills && hero.skills.length}}
+      <div class="ap-ed-skills">
+        <% for (let i = 0; i < hero.skills.length; i++) { const sk = hero.skills[i]; const skLv = sk.level || 1; %>
+        <div class="ap-ed-sk-item <%= skLv >= 4 ? 'is-high' : '' %>">
+          <div class="ap-ed-sk-orb">
+            <% if (sk.icon) { %>
+            <img src="{{pluResPath}}/UI/<%= sk.icon %>" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" alt="<%= sk.shortKind %>" />
+            <% } %>
+            <span class="ap-ed-sk-lv"><%= skLv %></span>
           </div>
-          <div class="ap-cp-stars-pill tier-{{spirit.rarityClass}}">
-            <% for (let i = 0; i < (spirit.stars || 3); i++) { %>★<% } %>
-          </div>
+          <span class="ap-ed-sk-label"><%= sk.shortKind %></span>
         </div>
-
-        <div class="ap-cp-spirit-right">
-          <div class="ap-cp-spirit-top">
-            <div class="ap-cp-spirit-titlebar">
-              <span class="ap-cp-kind-pill">灵子</span>
-              <span class="ap-cp-spirit-name">{{spirit.name}}</span>
-              {{if spirit.profession}}
-              <span class="ap-cp-prof-tag">适配 · {{spirit.profession}}</span>
-              {{/if}}
-            </div>
-            <div class="ap-cp-head-pills">
-              {{if spirit.affix}}<span class="ap-cp-pill is-gold">谐振 {{spirit.affix}}阶</span>{{/if}}
-              <span class="ap-cp-pill is-navy">{{if spirit.hasLevel}}Lv.{{spirit.level}}{{else}}Lv.1 ~ 100{{/if}}</span>
-            </div>
-          </div>
-
-          {{if spirit.mainAttrs && spirit.mainAttrs.length}}
-          <div class="ap-cp-spirit-stat-grid">
-            {{each spirit.mainAttrs ma}}
-            <div class="ap-cp-spirit-stat {{ma.isSpecial ? 'is-special' : ''}}">
-              <span class="ap-cp-s-label">{{ma.name}}</span>
-              <span class="ap-cp-s-val">{{ma.value}}</span>
-            </div>
-            {{/each}}
-          </div>
-          {{/if}}
-
-          {{if spirit.skillDesc}}
-          <div class="ap-cp-spirit-passive">
-            {{if spirit.skillName}}<b>【{{spirit.skillName}}】</b>{{/if}}{{spirit.skillDesc}}
-          </div>
-          {{/if}}
-        </div>
-        {{else}}
-        <div class="ap-cp-spirit-empty-row">
-          <span class="ap-icon-badge is-spirit">
-            <img class="ap-section-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_lingzi4.png" alt="" />
-          </span>
-          <div class="ap-cp-spirit-empty-txt">
-            <b>灵子槽位 · 未装备</b>
-            <span>在游戏内装配灵子后发送「{{rulePrefix || '~'}}更新面板」即可同步属性与被动效果</span>
-          </div>
-        </div>
-        {{/if}}
+        <% } %>
       </div>
+      {{/if}}
 
-      <!-- 第三幕：星轨武装 · 六槽装备（3 列 × 2 行） -->
-      <div class="ap-gallery-box ap-cp-equip-box">
-        <div class="ap-gallery-head">
-          <div class="ap-gallery-title-wrap">
-            <span class="ap-icon-badge">
-              <img class="ap-section-icon" src="{{pluResPath}}/gacha/ui/tex_gacha_icon_gem4.png" alt="" />
-            </span>
-            <span class="ap-gallery-title">六槽装备</span>
+      <!-- Liquid Glass 10 项核心属性白玉玻璃面板（极简发丝分隔，告别 10 个黑框格子） -->
+      <div class="ap-ed-stats-glass">
+        {{each statList st}}
+        <div class="ap-ed-stat-row {{st.active ? 'is-active' : 'is-zero'}}">
+          <div class="ap-ed-stat-k">
+            <img class="ap-ed-stat-ico" src="{{pluResPath}}/panel/ui/{{st.icon}}" alt="" />
+            <span>{{st.label}}</span>
           </div>
-          <span class="ap-gallery-count">
-            已装备 <b class="is-azur">{{equippedCount}}</b> / 6
-          </span>
+          <span class="ap-ed-stat-v">{{st.value}}</span>
         </div>
-
-        <div class="ap-cp-equip-grid">
-          {{each equipment eq}}
-          <div class="ap-cp-eq-card {{eq.empty ? 'is-empty' : 'is-filled'}} tier-card-{{eq.rarityClass}}">
-            {{if !eq.empty}}
-            <div class="ap-cp-eq-head">
-              <div class="ap-cp-item-box is-md rarity-tier-{{eq.rarityClass}}">
-                {{if eq.icon}}
-                <img class="ap-cp-item-img" src="{{pluResPath}}/UI/{{eq.icon}}" alt="{{eq.name}}" />
-                {{else}}
-                <span class="ap-cp-item-fallback">{{eq.slotLabel.slice(0, 1)}}</span>
-                {{/if}}
-                <span class="ap-cp-eq-lv">{{if eq.hasLevel}}+{{eq.level}}{{else}}+0~{{eq.maxLevel}}{{/if}}</span>
-              </div>
-
-              <div class="ap-cp-eq-info">
-                <div class="ap-cp-eq-badges">
-                  <span class="ap-cp-slot-chip">{{eq.slotLabel}}</span>
-                  {{if eq.suitName}}
-                  <span class="ap-cp-suit-chip">{{eq.suitName}}</span>
-                  {{/if}}
-                </div>
-                <div class="ap-cp-eq-name">{{eq.name}}</div>
-                <div class="ap-cp-eq-stars tier-txt-{{eq.rarityClass}}">
-                  <% for (let i = 0; i < (eq.stars || 3); i++) { %>★<% } %>
-                </div>
-              </div>
-            </div>
-
-            <div class="ap-cp-eq-mains">
-              {{if eq.mainAttrs && eq.mainAttrs.length}}
-              {{each eq.mainAttrs ma}}
-              <div class="ap-cp-eq-main-line">
-                <span class="ap-cp-m-k">{{ma.name}}</span>
-                <span class="ap-cp-m-v">{{ma.value}}</span>
-              </div>
-              {{/each}}
-              {{else}}
-              <div class="ap-cp-eq-main-line is-muted">
-                <span class="ap-cp-m-k">主属性</span>
-                <span class="ap-cp-m-v">待收录</span>
-              </div>
-              {{/if}}
-            </div>
-
-            <div class="ap-cp-eq-subs">
-              {{if eq.subAttrs && eq.subAttrs.length}}
-              {{each eq.subAttrs sa}}
-              <div class="ap-cp-eq-sub-line">
-                <span class="ap-cp-sub-k">{{sa.name}}</span>
-                <span class="ap-cp-sub-v">{{sa.value}}</span>
-              </div>
-              {{/each}}
-              {{else}}
-              <div class="ap-cp-eq-sub-hint">◇ 强化 +0 → +{{eq.maxLevel}} 线性成长</div>
-              {{/if}}
-            </div>
-            {{else}}
-            <div class="ap-cp-eq-empty">
-              <div class="ap-cp-eq-empty-head">
-                <span class="ap-cp-slot-chip is-ghost">{{eq.slotLabel}}</span>
-                <span class="ap-cp-slot-en">{{eq.slotEn}}</span>
-              </div>
-              <div class="ap-cp-eq-empty-body">
-                <span class="ap-cp-empty-prism">✧</span>
-                <span class="ap-cp-empty-txt">空槽</span>
-              </div>
-            </div>
-            {{/if}}
-          </div>
-          {{/each}}
-        </div>
-
-        {{if suits && suits.length}}
-        <div class="ap-cp-suit-list">
-          {{each suits s}}
-          <div class="ap-cp-suit-item {{s.active2 ? 'is-active' : ''}}">
-            <div class="ap-cp-suit-head">
-              <span class="ap-cp-suit-name">{{s.name}}</span>
-              <span class="ap-cp-suit-count {{s.active4 ? 'is-4pc' : (s.active2 ? 'is-2pc' : '')}}">{{s.count}} 件</span>
-            </div>
-            <div class="ap-cp-suit-effects">
-              {{if s.effect2}}
-              <div class="ap-cp-suit-eff {{s.active2 ? 'is-on' : 'is-off'}}">
-                <span class="ap-cp-pc">2件</span>
-                <span>{{s.effect2}}</span>
-              </div>
-              {{/if}}
-              {{if s.effect4}}
-              <div class="ap-cp-suit-eff {{s.active4 ? 'is-on' : 'is-off'}}">
-                <span class="ap-cp-pc">4件</span>
-                <span>{{s.effect4}}</span>
-              </div>
-              {{/if}}
-            </div>
-          </div>
-          {{/each}}
-        </div>
-        {{/if}}
+        {{/each}}
       </div>
     </div>
   </section>
+
+  <!-- 轻盈细线章节分隔 -->
+  <div class="ap-ed-section-bar">
+    <div class="ap-ed-sec-left">
+      <span class="ap-ed-sec-mark"></span>
+      <span class="ap-ed-sec-title">灵子与装备</span>
+    </div>
+    <div class="ap-ed-sec-right">
+      <span class="ap-ed-sec-dots" aria-hidden="true">
+        <i class="<%= spirit && !spirit.empty ? ('is-on is-spirit tier-dot-' + spirit.rarityClass) : 'is-off' %>"></i>
+        <em class="ap-ed-dot-gap"></em>
+        <% for (let i = 0; i < fiveEquipment.length; i++) { const eqDot = fiveEquipment[i]; %>
+        <i class="<%= eqDot && !eqDot.empty ? ('is-on tier-dot-' + eqDot.rarityClass) : 'is-off' %>"></i>
+        <% } %>
+      </span>
+      <span class="ap-ed-sec-count">灵子 <b><%= spirit && !spirit.empty ? '1' : '0' %>/1</b> · 装备 <b><%= realEquipped %>/<%= fiveEquipment.length || 5 %></b></span>
+    </div>
+  </div>
+
+  <!-- 第二幕：Liquid Glass 1 灵子（首格）+ 5 装备 = 无框浮雕 3×2 六宫格 -->
+  <section class="ap-ed-hex-grid">
+    <!-- 格 1：灵子卡（首格，无装备方框，卡面轻浮于右上角） -->
+    <article class="ap-ed-card is-spirit <%= spirit.empty ? 'is-empty' : 'is-filled' %> tier-card-<%= spirit.rarityClass %>">
+      <div class="ap-ed-card-tint" aria-hidden="true"></div>
+      <% if (!spirit.empty) { %>
+        <% if (spirit.icon) { %>
+        <div class="ap-ed-float-art is-spirit-art">
+          <img
+            src="{{pluResPath}}/UI/<%= spirit.icon %>"
+            onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='{{pluResPath}}/UI/<%= spirit.cardImage %>';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+            alt="<%= spirit.name %>"
+          />
+        </div>
+        <% } %>
+
+        <div class="ap-ed-card-head">
+          <div class="ap-ed-card-tags">
+            <span class="ap-ed-tag is-accent">灵子</span>
+            <% if (spirit.profession) { %><span class="ap-ed-tag is-subtle"><%= spirit.profession %></span><% } %>
+          </div>
+          <h2 class="ap-ed-card-name"><%= spirit.name %></h2>
+          <div class="ap-ed-card-meta">
+            <% if (spirit.affix) { %><span class="ap-ed-pill-gold">谐振<%= spirit.affix %></span><% } %>
+            <span class="ap-ed-pill-ink"><%= spirit.hasLevel ? ('Lv.' + spirit.level) : 'Lv.1~100' %></span>
+            <span class="ap-ed-card-stars tier-txt-<%= spirit.rarityClass %>">
+              <% for (let s = 0; s < (spirit.stars || 3); s++) { %>★<% } %>
+            </span>
+          </div>
+        </div>
+
+        <% if (spirit.mainAttrs && spirit.mainAttrs.length) { %>
+        <div class="ap-ed-sp-grid">
+          <% for (let a = 0; a < spirit.mainAttrs.length; a++) { const ma = spirit.mainAttrs[a]; const compactVal = ('' + (ma.value || '')).replace(/\s*~\s*/g, '~'); %>
+          <div class="ap-ed-sp-kv <%= ma.isSpecial ? 'is-special' : '' %>">
+            <span class="ap-ed-spk"><%= ma.name %></span>
+            <span class="ap-ed-spv"><%= compactVal %></span>
+          </div>
+          <% } %>
+        </div>
+        <% } %>
+
+        <% if (spirit.skillDesc) { %>
+        <div class="ap-ed-sp-desc">
+          <% if (spirit.skillName) { %><b>【<%= spirit.skillName %>】</b><% } %><%- spiritDescHtml %>
+        </div>
+        <% } %>
+      <% } else { %>
+        <div class="ap-ed-empty-card">
+          <span class="ap-ed-tag is-ghost">灵子</span>
+          <div class="ap-ed-empty-mid"><span>未装配灵子</span></div>
+        </div>
+      <% } %>
+    </article>
+
+    <!-- 格 2~6：5 件真实装备（武器 / 上装 / 下装 / 耳环 / 戒指），无装备方框 -->
+    <% for (let idx = 0; idx < fiveEquipment.length; idx++) { const eq = fiveEquipment[idx]; const displaySlotLabel = eq.slotLabel === '戒指·Ⅰ' ? '戒指' : eq.slotLabel; %>
+    <article class="ap-ed-card is-equip <%= eq.empty ? 'is-empty' : 'is-filled' %> tier-card-<%= eq.rarityClass %>">
+      <div class="ap-ed-card-tint" aria-hidden="true"></div>
+      <% if (!eq.empty) { %>
+        <% if (eq.icon) { %>
+        <div class="ap-ed-float-art is-equip-art">
+          <img src="{{pluResPath}}/UI/<%= eq.icon %>" alt="<%= eq.name %>" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" />
+          <span class="ap-ed-float-lv"><%= eq.hasLevel ? ('+' + eq.level) : ('+0~' + eq.maxLevel) %></span>
+        </div>
+        <% } %>
+
+        <div class="ap-ed-card-head">
+          <div class="ap-ed-card-tags">
+            <span class="ap-ed-tag is-subtle"><%= displaySlotLabel %></span>
+            <% if (eq.suitName) { %><span class="ap-ed-tag is-suit"><%= eq.suitName %></span><% } %>
+          </div>
+          <h2 class="ap-ed-card-name"><%= eq.name %></h2>
+          <div class="ap-ed-card-meta">
+            <span class="ap-ed-card-stars tier-txt-<%= eq.rarityClass %>">
+              <% for (let s = 0; s < (eq.stars || 3); s++) { %>★<% } %>
+            </span>
+          </div>
+        </div>
+
+        <div class="ap-ed-eq-mains">
+          <% if (eq.mainAttrs && eq.mainAttrs.length) { %>
+            <% for (let m = 0; m < eq.mainAttrs.length; m++) { const ma = eq.mainAttrs[m]; %>
+            <div class="ap-ed-main-line">
+              <span class="ap-ed-mk"><%= ma.name %></span>
+              <span class="ap-ed-mv"><%= ma.value %></span>
+            </div>
+            <% } %>
+          <% } else { %>
+            <div class="ap-ed-main-line">
+              <span class="ap-ed-mk">主属性</span>
+              <span class="ap-ed-mv">待收录</span>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="ap-ed-eq-subs">
+          <% if (eq.subAttrs && eq.subAttrs.length) { %>
+            <% for (let k = 0; k < eq.subAttrs.length; k++) { const sa = eq.subAttrs[k]; const rare = isRareSub(sa.name); %>
+            <div class="ap-ed-sub-line <%= rare ? 'is-rare' : '' %>">
+              <span class="ap-ed-sk"><%= sa.name %></span>
+              <span class="ap-ed-sv"><%= sa.value %></span>
+            </div>
+            <% } %>
+          <% } else { %>
+            <div class="ap-ed-sub-hint">强化 +0 → +<%= eq.maxLevel %> 线性成长</div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="ap-ed-empty-card">
+          <span class="ap-ed-tag is-ghost"><%= displaySlotLabel %></span>
+          <div class="ap-ed-empty-mid"><span>待装配</span></div>
+        </div>
+      <% } %>
+    </article>
+    <% } %>
+  </section>
+
+  <!-- 第三幕：Liquid Glass 套装共鸣条 -->
+  {{if suits && suits.length}}
+  <section class="ap-ed-suits">
+    <% for (let i = 0; i < suits.length; i++) { const s = suits[i]; %>
+    <div class="ap-ed-suit-card <%= s.active4 ? 'is-active-4' : (s.active2 ? 'is-active-2' : '') %>">
+      <div class="ap-ed-suit-head">
+        <span class="ap-ed-suit-name"><%= s.name %></span>
+        <span class="ap-ed-suit-pill <%= s.active4 ? 'is-4pc' : (s.active2 ? 'is-2pc' : '') %>">
+          <%= s.count %> 件 · <%= s.active4 ? '四件共鸣' : (s.active2 ? '二件激活' : '未激活') %>
+        </span>
+      </div>
+      <div class="ap-ed-suit-effs">
+        <% if (s.effect2) { %>
+        <div class="ap-ed-suit-eff <%= s.active2 ? 'is-on' : 'is-off' %>">
+          <span class="ap-ed-pc">2件</span>
+          <span><%- highlightNums(s.effect2) %></span>
+        </div>
+        <% } %>
+        <% if (s.effect4) { %>
+        <div class="ap-ed-suit-eff <%= s.active4 ? 'is-on' : 'is-off' %>">
+          <span class="ap-ed-pc">4件</span>
+          <span><%- highlightNums(s.effect4) %></span>
+        </div>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
+  </section>
+  {{/if}}
 </div>
 {{/block}}

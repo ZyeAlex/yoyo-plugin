@@ -15,7 +15,8 @@ export default function () {
     const uiDir = path.join(setting.path, 'resources/UI')
     let UI = fs.existsSync(uiDir) ? fs.readdirSync(uiDir) : []
     let imgs = []
-    const pattern = /^tex_[a-zA-Z0-9_]+\.(png|jpg|jpeg|gif)$/
+    // Wiki 部分星赐图标名称含空格（如 common_gift T1_1），保留原始大小写与文件名。
+    const pattern = /^tex_[a-zA-Z0-9_ ]+\.(png|jpg|jpeg|gif)$/
     let logs = {}
 
     const { helpGroup } = setting.getData('config/help')
@@ -56,7 +57,8 @@ export default function () {
         Object.entries(this.heros || {}).forEach(([id, hero]) => {
             heroPortraits[id] = hero.portraitIcon || `tex_icon_hero_get_${id}.png`
             // 与首页角色导航一致的大头
-            heroHeads[id] = hero.headIcon || `tex_icon_hero_l_${id}.png`
+            // 旧缓存可能仍使用 Wiki 已失效的 tex_hero_head_big_*，同时补齐现行文件。
+            heroHeads[id] = `tex_icon_hero_l_${id}.png`
         })
         return {
             helpGroup,
@@ -67,6 +69,7 @@ export default function () {
             heroPortraits,
             heroHeads,
             pets: this.pets,
+            kiboBattleTags: Array.from({ length: 5 }, (_, i) => `tex_battle_tag_kibo_${i + 1}.png`),
             spirits: this.spirits,
             items: this.items,
             accessories: this.accessories,

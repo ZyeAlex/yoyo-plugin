@@ -5,16 +5,15 @@ import {
 import { isMissingDisplayName } from './display-name.js'
 
 /**
- * 蓝色星原角色 6 装备槽位规范（每行 3 个 × 2 行）：
- * 1=武器, 2=上装, 3=下装, 4=耳环, 5=戒指·Ⅰ, 6=戒指·Ⅱ
+ * 蓝色星原角色 5 装备槽位规范（配合首格灵子构成 3 列 × 2 行六宫格）：
+ * 1=武器, 2=上装, 3=下装, 4=耳环, 5=戒指
  */
 export const EQUIP_SLOTS_SPEC = [
   { slotIndex: 1, type: 1, slotLabel: '武器', slotEn: 'WEAPON' },
   { slotIndex: 2, type: 2, slotLabel: '上装', slotEn: 'TOP' },
   { slotIndex: 3, type: 3, slotLabel: '下装', slotEn: 'BOTTOM' },
   { slotIndex: 4, type: 4, slotLabel: '耳环', slotEn: 'EARRING' },
-  { slotIndex: 5, type: 5, slotLabel: '戒指·Ⅰ', slotEn: 'RING I' },
-  { slotIndex: 6, type: 5, slotLabel: '戒指·Ⅱ', slotEn: 'RING II' },
+  { slotIndex: 5, type: 5, slotLabel: '戒指', slotEn: 'RING' },
 ]
 
 export const EQUIP_SLOT_COUNT = EQUIP_SLOTS_SPEC.length
@@ -381,12 +380,11 @@ export function resolveEquipmentRaws(character, maps = {}) {
 }
 
 /**
- * 将装备按 6 槽（武器 / 上装 / 下装 / 耳环 / 戒指·Ⅰ / 戒指·Ⅱ）对号入座：
- * - type 1..4 对应槽 0..3
- * - type 5（戒指）依次填入槽 4（戒指·Ⅰ）、槽 5（戒指·Ⅱ）
+ * 将装备按 5 槽（武器 / 上装 / 下装 / 耳环 / 戒指）对号入座：
+ * - type 1..5 对应槽 0..4
  * - 其余未知类型按原槽位或剩余空位补齐
  */
-function placeEquipmentIntoSixSlots(rawList, accessoryList, spiritMap) {
+function placeEquipmentIntoFiveSlots(rawList, accessoryList, spiritMap) {
   const placed = new Array(EQUIP_SLOT_COUNT).fill(null)
   const leftovers = []
 
@@ -396,15 +394,12 @@ function placeEquipmentIntoSixSlots(rawList, accessoryList, spiritMap) {
     const acc = findAccessory(asId(raw.item_id ?? raw.id), accessoryList)
     const typeNum = Number(acc?.type) || 0
 
-    if (typeNum >= 1 && typeNum <= 4 && !placed[typeNum - 1]) {
-      placed[typeNum - 1] = raw
-    } else if (typeNum === 5 && !placed[4]) {
-      placed[4] = raw
-    } else if (typeNum === 5 && !placed[5]) {
-      placed[5] = raw
-    } else {
-      leftovers.push({ raw, origIdx: i })
+    if (typeNum >= 1 && typeNum <= 5) {
+      // 已知类型只能进入对应槽，重复戒指等旧数据不能占用其他类型的空槽。
+      if (!placed[typeNum - 1]) placed[typeNum - 1] = raw
+      continue
     }
+    leftovers.push({ raw, origIdx: i })
   }
 
   for (const item of leftovers) {
@@ -461,7 +456,7 @@ export function buildCharacterGear(character, maps = {}) {
   const accessoryList = maps.accessories || []
   const spirit = enrichSpirit(resolveSpiritRaw(character), spiritMap)
   const rawEquip = resolveEquipmentRaws(character, maps)
-  const equipment = placeEquipmentIntoSixSlots(rawEquip, accessoryList, spiritMap)
+  const equipment = placeEquipmentIntoFiveSlots(rawEquip, accessoryList, spiritMap)
   const suits = summarizeActiveSuits(equipment)
   return { spirit, equipment, suits }
 }

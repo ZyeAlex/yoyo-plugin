@@ -54,7 +54,7 @@ test('findOwnedCharacter matches by id', () => {
   assert.equal(findOwnedCharacter(uidData, '999'), null)
 })
 
-test('buildCharacterPanel builds official-portrait + 10-stat + spirit + 6-equipment view', () => {
+test('buildCharacterPanel builds official-portrait + 10-stat + spirit + 5-equipment view', () => {
   const view = buildCharacterPanel(uidData, 101003, { heroMap, spirits, accessories })
   assert.equal(view.nickname, '御坂')
   assert.equal(view.uid, '14923061903')
@@ -65,7 +65,7 @@ test('buildCharacterPanel builds official-portrait + 10-stat + spirit + 6-equipm
   assert.equal(view.statList[1].value, '0')
   assert.equal(view.statList[3].value, '0.0%')
   assert.equal(view.spirit.name, '花之舞')
-  assert.equal(view.equipment.length, 6)
+  assert.equal(view.equipment.length, 5)
   assert.equal(view.equipment[2].name, '朝露之嬉')
   assert.equal(view.stats.hp, 3235)
   assert.equal(view.stats.atk, 0)
@@ -74,4 +74,36 @@ test('buildCharacterPanel builds official-portrait + 10-stat + spirit + 6-equipm
 
 test('buildCharacterPanel returns null when not owned', () => {
   assert.equal(buildCharacterPanel(uidData, 108001, { heroMap, spirits, accessories }), null)
+})
+
+test('buildCharacterPanel preserves both canonical elements ahead of legacy element data', () => {
+  const wiki = {
+    ...heroMap[101003],
+    elements: [
+      { name: '火', petElem: 'fire.png', elementColor: '#ff6666' },
+      { name: '木', petElem: 'wood.png', elementColor: '#33cc88' },
+    ],
+    elementsData: [{ name: '冰', petElem: 'ice.png' }],
+  }
+  const view = buildCharacterPanel(uidData, 101003, { heroMap: { 101003: wiki } })
+  assert.deepEqual(view.hero.elements.map(e => e.name), ['火', '木'])
+  assert.deepEqual(view.hero.elements.map(e => e.icon), ['fire.png', 'wood.png'])
+  assert.equal(view.hero.element, '火')
+  assert.equal(view.hero.elementColor, '#ff6666')
+})
+
+test('buildCharacterPanel retains legacy elementsData and single-element fallbacks', () => {
+  const base = heroMap[101003]
+  const legacy = buildCharacterPanel(uidData, 101003, { heroMap: {
+    101003: { ...base, elements: [], elementsData: [{ name: '光', petElem: 'light.png' }, { name: '风', petElem: 'wind.png' }] },
+  } })
+  assert.deepEqual(legacy.hero.elements.map(e => e.name), ['光', '风'])
+  const single = buildCharacterPanel(uidData, 101003, { heroMap })
+  assert.deepEqual(single.hero.elements.map(e => e.name), ['冰'])
+})
+
+test('buildCharacterPanel replaces retired head names in cached wiki data', () => {
+  const wiki = { ...heroMap[101003], headIcon: 'tex_hero_head_big_101003.png' }
+  const view = buildCharacterPanel(uidData, 101003, { heroMap: { 101003: wiki } })
+  assert.equal(view.hero.headIcon, 'tex_icon_hero_l_101003.png')
 })

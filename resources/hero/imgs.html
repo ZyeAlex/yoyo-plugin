@@ -4,20 +4,44 @@
 {{/block}}
 
 {{block 'main'}}
+<div class="ap-hero-gallery" style="--gallery-theme: {{color || '#2568d8'}};">
+  <header class="ap-hg-banner">
+    <img class="ap-hg-pattern" src="{{pluResPath}}/gacha/ui/tex_gacha_dec_pattern_16.png" alt="" />
+    <div class="ap-hg-head-row">
+      <div class="ap-hg-title-group">
+        <span class="ap-hg-eyebrow">✦ PROMILIA GALLERY ARCHIVE</span>
+        <div class="ap-hg-title-line">
+          <h1 class="ap-hg-title">{{heroName}} · 角色图集</h1>
+          <span class="ap-hg-count">共 {{heroImgs ? heroImgs.length : 0}} 张</span>
+        </div>
+      </div>
+    </div>
 
-<div class="head">{{heroName}}图片列表 <span class="label">共{{heroImgs.length}}张</span> </div>
-<div class="nav">
-    <div class="item">发送 <mark>{{rulePrefix}}{{heroName}}图片1</mark> 获取一张角色图片</div>
-    <div class="item">发送 <mark>{{rulePrefix}}上传{{heroName}}图片(引用图片)</mark> 上传图片(支持批量上传) </div>
-    <div class="item">发送 <mark>{{rulePrefix}}删除{{heroName}}图片1</mark> 删除对应编号图片 </div>
-</div>
-<div class="main hero-imgs">
+    <div class="ap-hg-tips">
+      <div class="ap-hg-tip">
+        <span class="ap-hg-dot">▸</span>
+        <span>获取单图：发送 <mark>{{rulePrefix}}{{heroName}}图片1</mark></span>
+      </div>
+      <div class="ap-hg-tip">
+        <span class="ap-hg-dot">▸</span>
+        <span>投稿上传：发送 <mark>{{rulePrefix}}上传{{heroName}}图片</mark>（附带或引用图片）</span>
+      </div>
+      <div class="ap-hg-tip">
+        <span class="ap-hg-dot">▸</span>
+        <span>管理删除：发送 <mark>{{rulePrefix}}删除{{heroName}}图片1</mark></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="ap-hg-grid">
     {{each heroImgs heroImg idx}}
-    <div class="hero-img">
-        <img src="{{heroImg}}" alt="图片加载失败" />
-        <div class="hero-text">{{idx+1}}</div>
+    <div class="ap-hg-card">
+      <div class="ap-hg-frame">
+        <img src="{{heroImg}}" alt="No.{{idx + 1}}" onerror="this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';" />
+        <span class="ap-hg-badge">No.{{idx + 1}}</span>
+      </div>
     </div>
     {{/each}}
+  </section>
 </div>
-
-{{/block}}  
+{{/block}}

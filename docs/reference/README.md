@@ -1,28 +1,20 @@
-# 角色图鉴样式参考快照（只读）
+# 角色详情样式参考快照
 
-本目录存放 **已定稿** 的 `hero/atlas.html` + `hero/atlas.css` 完整副本，用于任意情况下 100% 还原。
+本目录保存 2026-12-01 经明确请求改版并完成渲染验证的角色详情 HTML / CSS 副本，用于恢复同一套版式。
 
 | 文件 | 对应生产路径 | 行数 | MD5 |
 |------|--------------|------|-----|
-| `hero-atlas.html` | `resources/hero/atlas.html` | 131 | `47345dfcbcd055e8da212d6d7bdec45b` |
-| `hero-atlas.css` | `resources/hero/atlas.css` | 348 | `1d17086d05f0019bb8891795f2549151` |
+| `hero-atlas.html` | `resources/hero/atlas.html` | 243 | `39dfa604fb71250eccf0cc94df38072f` |
+| `hero-atlas.css` | `resources/hero/atlas.css` | 793 | `b9c8da21e8b4366cf6bafcab122170c1` |
 
-**定稿时间**：2026-06（自 git `4a8c624` 版本固化；曾因 `43f77fc` 误覆盖回旧 CSS 导致右侧崩坏）。
-
-还原命令（在插件根目录）：
+恢复时同时复制两份文件：
 
 ```shell
 cp docs/reference/hero-atlas.html resources/hero/atlas.html
 cp docs/reference/hero-atlas.css resources/hero/atlas.css
 md5sum resources/hero/atlas.css resources/hero/atlas.html
-# 应与上表 MD5 一致
 ```
 
-Git 备选（若 reference 与仓库同步）：
+同时核对 `resources/hero/hero-skill.html` 、`hero-talent.html` 与 `hero-grade.html` 的子模板类名，并刷新角色图鉴缓存。Git 恢复应选择包含此次改版的已知提交。
 
-```shell
-git show 4a8c624:resources/hero/atlas.css > resources/hero/atlas.css
-git show 4a8c624:resources/hero/atlas.html > resources/hero/atlas.html
-```
-
-详细维护禁令与布局说明见 [../05-render-ui-styles.md](../05-render-ui-styles.md) §2.4。
+只有用户明确要求修改角色详情样式且渲染验收通过后，才更新本目录副本与校验值。布局和维护约束见 [样式说明](../05-render-ui-styles.md) 第 2 节。

@@ -1,35 +1,20 @@
-<style>
-    .hero-talent {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 12px 12px;
-    }
-
-    .hero-talent-img {
-        height: 100px
-    }
-
-    .hero-talent-name {
-        font-size: 26px;
-        margin-top: 12px;
-        color: var(--yo-text-secondary);
-        font-weight: 700;
-    }
-
-    .hero-talent-desc {
-        font-size: 24px;
-        margin-top: 12px;
-        text-align: center;
-        color: var(--yo-text-muted);
-        line-height: 1.5;
-    }
-</style>
-
-
-<div class="hero-talent">
-    <img class="hero-talent-img" src="{{pluResPath}}/UI/{{icon}}"
-        onerror="this.onerror=null; this.src='{{pluResPath}}/UI/tex_icon_item_equipmaterial15.png';">
-    <div class="hero-talent-name">{{name}}</div>
-    <div class="hero-talent-desc">{{@(desc.replace(/在星赐中赐予后，可获得以下提升：/g,'').replace(/\n/g,'<br />'))}}</div>
+<%
+  const rawIcon = ('' + (icon || '')).trim();
+  const lowerIcon = rawIcon.toLowerCase().replace(/\s+/g, '_');
+  const cleanedDesc = ('' + (desc || ''))
+    .replace(/^在星赐中赐予后，可获得以下提升：\s*/g, '')
+    .trim()
+    .replace(/\+([0-9.]+%?)/g, '<b class="ap-ht-num">+$1</b>')
+    .replace(/\n/g, '<br/>');
+%>
+<div class="ap-htalent-card">
+  <div class="ap-htalent-orb">
+    <img
+      src="{{pluResPath}}/UI/<%= rawIcon %>"
+      onerror="if(!this.dataset.fbl){this.dataset.fbl=1;this.src='{{pluResPath}}/UI/<%= lowerIcon %>';}else if(!this.dataset.fbd){this.dataset.fbd=1;this.src='{{pluResPath}}/UI/tex_icon_item_equipmaterial15.png';}else{this.onerror=null;this.src='{{pluResPath}}/common/hero/icon.png';}"
+      alt="{{name}}"
+    />
+  </div>
+  <div class="ap-htalent-name">{{name}}</div>
+  <div class="ap-htalent-desc"><%- cleanedDesc %></div>
 </div>
