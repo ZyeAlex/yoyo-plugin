@@ -1,5 +1,6 @@
 import os from 'os'
 import cfg from '../../../../lib/config/config.js'
+import setting from '../setting.js'
 
 const REMOTE_IP_CACHE_KEY = 'yoyo:panel:remote-ips'
 const REMOTE_IP_TTL = 86400
@@ -9,17 +10,32 @@ function isLoopbackHost(hostname) {
   return h === 'localhost' || h === '127.0.0.1' || h === '::1'
 }
 
+/**
+ * 规范化基址
+ *
+ * @param {string} urlOrHost 完整 URL 或裸主机名
+ * @param {number} [port] 仅在「裸主机名」或非默认端口时补端口；
+ *   显式写了协议（如 CF Tunnel 的 https://yoyo.example.com）则按标准端口处理，
+ *   不再补本地端口——CF 会把 443 映射到本地 2536。
+ */
 function normalizeBase(urlOrHost, port) {
-  let base = String(urlOrHost || '').trim()
-  if (!base) return null
-  if (!/^https?:\/\//i.test(base)) base = `http://${base}`
-  base = base.replace(/\/$/, '')
+  const raw = String(urlOrHost || '').trim()
+  if (!raw) return null
+
+  const hasScheme = /^https?:\/\//i.test(raw)
+  let base = hasScheme ? raw : `http://${raw}`
+  base = base.replace(/\/+$/, '')
   try {
     const u = new URL(base)
-    if (!u.port && port) {
-      return `${u.protocol}//${u.hostname}:${port}`
-    }
-    return `${u.protocol}//${u.host}`
+    const defaultPort = u.protocol === 'https:' ? '443' : '80'
+    // 保留路径（反代常带子路径，如 https://a.com/yoyo）
+    const pathPart = u.pathname && u.pathname !== '/' ? u.pathname.replace(/\/+$/, '') : ''
+
+    // 显式协议 + 未写端口：视为标准端口（CF Tunnel / 反代场景，不补本地端口）
+    if (hasScheme && !u.port) return `${u.protocol}//${u.host}${pathPart}`
+    if (!u.port && port) return `${u.protocol}//${u.hostname}:${port}${pathPart}`
+    if (u.port === defaultPort) return `${u.protocol}//${u.hostname}${pathPart}`
+    return `${u.protocol}//${u.host}${pathPart}`
   } catch {
     return null
   }
@@ -87,23 +103,54 @@ function joinRemoteIp(ip, port) {
   return `http://${ip}${port ? `:${port}` : ''}`
 }
 
-/** 解析面板基址：自定义 > 外网 > 内网 > 配置/回环 */
+/**
+ * 读取插件配置里的外网访问地址（CF Tunnel / 反代 / 自定义域名）
+ * @returns {string} 规范化后的基址，未配置返回 ''
+ */
+function getConfiguredPublicBase(port) {
+  try {
+    // 每次读最新配置，面板改完无需重启
+    const raw = String(setting.reloadConfig()?.chatPanelPublicUrl || '').trim()
+    if (!raw) return ''
+    return normalizeBase(raw, port) || ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * 解析面板基址
+ *
+ * 优先级：
+ *   1. 插件配置 chatPanelPublicUrl（外网自定义域名，配了就只用它）
+ *   2. 云崽 server.url / https.url（非回环）
+ *   3. 自动探测的公网 IP
+ *   4. 局域网 IP
+ *
+ * @returns {Promise<{ custom: string[], local: string[], remote: string[], all: string[] }>}
+ */
 export async function resolvePanelBaseUrls() {
   const server = cfg?.server || {}
   const port = Number(server.port) || 2536
+  const configured = normalizeBase(server.url, port)
 
   const custom = []
   const local = []
   const remote = []
 
-  const configured = normalizeBase(server.url, port)
-  if (configured && !isLoopbackHost(new URL(configured).hostname)) {
-    custom.push(configured)
-  }
-  if (server.https?.url) {
-    const httpsBase = normalizeBase(server.https.url, server.https.port || port)
-    if (httpsBase && !isLoopbackHost(new URL(httpsBase).hostname)) {
-      custom.push(httpsBase)
+  // 插件自己的外网域名优先级最高；配了就不再显示探测到的公网 IP
+  const publicBase = getConfiguredPublicBase(port)
+  if (publicBase) {
+    custom.push(publicBase)
+  } else {
+    if (configured && !isLoopbackHost(new URL(configured).hostname)) {
+      custom.push(configured)
+    }
+    if (server.https?.url) {
+      const httpsBase = normalizeBase(server.https.url, server.https.port || port)
+      if (httpsBase && !isLoopbackHost(new URL(httpsBase).hostname)) {
+        custom.push(httpsBase)
+      }
     }
   }
 
@@ -111,8 +158,11 @@ export async function resolvePanelBaseUrls() {
     local.push(`http://${ip}`.replace('http://http://', 'http://'))
   }
 
-  for (const ip of await fetchRemoteIps()) {
-    remote.push(joinRemoteIp(ip, port))
+  // 已配置自定义域名时，不再探测公网 IP（家用宽带下 IP 会变，显示出来只会误导）
+  if (!publicBase) {
+    for (const ip of await fetchRemoteIps()) {
+      remote.push(joinRemoteIp(ip, port))
+    }
   }
 
   const all = []
@@ -136,8 +186,12 @@ export async function resolvePanelBaseUrls() {
 export function getYoyoPanelUrl() {
   const server = cfg?.server || {}
   const port = Number(server.port) || 2536
-  const configured = normalizeBase(server.url, port)
 
+  // 配了自定义外网域名就优先用它
+  const publicBase = getConfiguredPublicBase(port)
+  if (publicBase) return `${publicBase}/yoyo/basic`
+
+  const configured = normalizeBase(server.url, port)
   if (configured && !isLoopbackHost(new URL(configured).hostname)) {
     return `${configured}/yoyo/basic`
   }
@@ -162,8 +216,11 @@ export async function buildPanelLoginUrlLines(token) {
     }
   }
 
-  pushSection('自定义地址', custom)
-  pushSection('外网地址', remote)
+  // 配了自定义域名时，custom 就是外网地址，避免出现两个标题
+  const port = Number(cfg?.server?.port) || 2536
+  const publicBase = getConfiguredPublicBase(port)
+  pushSection(publicBase ? '外网地址' : '自定义地址', custom)
+  if (!publicBase) pushSection('外网地址', remote)
   pushSection('内网地址', local)
 
   if (!lines.length) {

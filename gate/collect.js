@@ -39,8 +39,8 @@ function toCollectUrl(raw) {
 /**
  * 解析打进 exe 的上传 URL
  *
- * 外网包（wan）：chatGateUploadUrl 优先，否则自动探测公网基址
- * 内网包（lan）：chatGateUploadUrlLan 优先，否则用局域网基址
+ * 外网包（wan）：chatGateUploadUrl > 插件配置 chatPanelPublicUrl > 自动探测公网基址
+ * 内网包（lan）：chatGateUploadUrlLan > 局域网基址
  *
  * @param {{ net?: 'wan'|'lan' }} [opts]
  * @returns {Promise<string>}

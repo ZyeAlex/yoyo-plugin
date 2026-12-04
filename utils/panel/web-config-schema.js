@@ -130,6 +130,15 @@ export const WEB_FIELDS = [
     max: 65535,
   },
   {
+    key: 'chatPanelPublicUrl',
+    section: 'chat',
+    group: 'run',
+    label: '外网访问地址',
+    type: 'text',
+    span: 2,
+    help: 'CF Tunnel / 反代 / 自定义域名，如 https://yoyo.example.com。配置后外网链接都用它，不再显示探测到的公网 IP；留空则自动探测（需固定公网 IP）',
+  },
+  {
     key: 'chatGateUploadToken',
     section: 'chat',
     group: 'run',
@@ -145,7 +154,7 @@ export const WEB_FIELDS = [
     label: 'Gate 上传基址（外网）',
     type: 'text',
     span: 2,
-    help: '外网包用。完整 collect URL 或 http://host:2536；空则自动探测公网 IP',
+    help: '外网包用。完整 collect URL 或 http://host:2536；留空则用「外网访问地址」，再空则探测公网 IP',
   },
   {
     key: 'chatGateUploadUrlLan',

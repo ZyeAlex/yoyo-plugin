@@ -98,19 +98,40 @@ Content-Type: application/json
 
 | 键 | 默认 | 说明 |
 |---|---|---|
+| `chatPanelPublicUrl` | `""` | 外网访问地址（CF Tunnel / 反代 / 自定义域名）。配置后所有外网链接都用它，且不再探测公网 IP |
 | `chatGateUploadToken` | `""` | 上传 Bearer；留空首次打包自动生成 |
-| `chatGateUploadUrl` | `""` | 外网包上传基址或完整 collect URL；空则探测公网 IP |
+| `chatGateUploadUrl` | `""` | 外网包上传基址或完整 collect URL；空则用 `chatPanelPublicUrl`，再空则探测公网 IP |
 | `chatGateUploadUrlLan` | `""` | 内网包上传基址或完整 collect URL；空则用局域网 IP |
+
+### 5.1 家用宽带 + CF Tunnel 部署
+
+家用宽带没有固定公网 IP（或在 NAT 后），自动探测到的公网 IP 链接会失效。用 Cloudflare Tunnel 把域名映射到本机 `:2536` 后，只需配置：
+
+```yaml
+chatPanelPublicUrl: "https://yoyo.example.com"
+```
+
+之后以下全部自动改用该域名：
+
+- `~导入数据` 的**外网下载链接**
+- 采集器**外网包**的上传地址（`https://yoyo.example.com/yoyo/gate/collect`）
+- `#悠悠登录` 的**外网登录地址**
+- 面板启动日志里的地址
+
+同时**不再探测/显示公网 IP**，避免下发已失效的地址。内网地址仍按局域网 IP 自动生成，不受影响。
+
+> 关键细节：显式写了协议（`https://`）的地址按标准端口处理，不会补本地 `:2536`——CF Tunnel 会把 443 映射到本地端口。裸主机名（如 `192.168.1.10`）才会补端口。
 
 （已废弃：`gachaDownloadUrl` 外链方式，改由本机打包下发。）
 
 ## 6. 关键代码与单测
 
 - `utils/gacha/analyze.js`：data.json v2 解析 / 合并 / 落盘 / 角色+灵子分析（Wiki 回填名字星级）
+- `utils/panel/panel-url.js`：地址解析（`chatPanelPublicUrl` > 云崽配置 > 公网探测 > 局域网）
 - `utils/user.js`：`ensurePackedGachaTool` / `sendImportDataHelp`（外网 / 内网两套包）
 - `gate/collect.js`：Token、外网/内网上传 URL 解析、`handleGateCollect`
 - `gate/pack.js`：纯 Node 注入打包（预编译 `launcher/yoyo_gate_launcher.exe`），版本读 yoyo-gate 的 `YOYO_GATE_VERSION`
-- 单测：`node --test utils/gacha/__tests__/analyze.test.mjs gate/__tests__/collect.test.mjs gate/__tests__/pack.test.mjs`
+- 单测：`node --test utils/gacha/__tests__/analyze.test.mjs gate/__tests__/collect.test.mjs gate/__tests__/pack.test.mjs utils/panel/__tests__/*.mjs`
 
 ## 7. 抽卡记录 UI（星轨观测手札）
 

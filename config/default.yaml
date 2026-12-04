@@ -26,10 +26,13 @@ signWithdrawal: false # 签到撤回
 signInclude: [] # 签到包含群聊
 signExclude: [] # 签到排除群聊
 
+# 外网访问地址（反向代理 / 自定义域名 / 如：https://yoyo.example.com）
+chatPanelPublicUrl: ""
+
 # 抽卡记录 / yoyo-gate 自动上传（POST /yoyo/gate/collect）
 # chatGateUploadToken 留空时首次打包会自动生成并写入 config
 chatGateUploadToken: ""
-# 外网包用的上传基址 / 完整 URL；空则自动探测公网（不改 build/.env）
+# 外网包用的上传基址 / 完整 URL；空则用 chatPanelPublicUrl，再空则探测公网（不改 build/.env）
 chatGateUploadUrl: ""
 # 内网包用的上传基址 / 完整 URL；空则自动用局域网 IP
 chatGateUploadUrlLan: ""
