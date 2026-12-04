@@ -64,7 +64,7 @@ function buildSkillBadges(wiki = {}, character = {}) {
   })
 }
 
-function formatStatNum(val, fallback = '0', suffix = '') {
+function formatStatNum(val, fallback = '—', suffix = '') {
   if (val === undefined || val === null || val === '') return fallback
   const n = Number(val)
   if (!Number.isFinite(n)) return String(val)
@@ -80,9 +80,12 @@ function isPositiveStat(val) {
 
 /**
  * 参考 biligame wiki 角色属性表（如洛卿）精选 10 项核心战斗属性，
- * 筛除「受治疗加成/伤害减免/双防固定穿透/超限会心」等次要项；暂无抓包数值统一填 0 / 0.0%
+ * 百分比使用百分点（5=5%）；缺失观测显示 —，真实 0 仍显示 0。
  */
 function buildCombatStats(character = {}) {
+  if (character.stats_observation && character.stats_observation.status !== 'observed') {
+    character = {}
+  }
   const s = character.stats && typeof character.stats === 'object' ? character.stats : {}
   const hpRaw = character.hp ?? s.hp
   const atkRaw = character.atk ?? character.attack ?? s.atk
@@ -96,16 +99,16 @@ function buildCombatStats(character = {}) {
   const healRaw = character.heal_bonus ?? s.heal_bonus
 
   return [
-    { key: 'hp', label: '生命', icon: 'tex_icon_status_hp.png', value: formatStatNum(hpRaw, '0'), active: isPositiveStat(hpRaw) },
-    { key: 'atk', label: '攻击', icon: 'tex_icon_status_atk.png', value: formatStatNum(atkRaw, '0'), active: isPositiveStat(atkRaw) },
-    { key: 'def', label: '防御', icon: 'tex_icon_status_def.png', value: formatStatNum(defRaw, '0'), active: isPositiveStat(defRaw) },
-    { key: 'dmg', label: '伤害增幅', icon: 'tex_icon_status_zf.png', value: formatStatNum(dmgRaw, '0.0%', '%'), active: isPositiveStat(dmgRaw) },
-    { key: 'crit', label: '暴击率', icon: 'tex_icon_status_bjl.png', value: formatStatNum(crRaw, '0.0%', '%'), active: isPositiveStat(crRaw) },
-    { key: 'cdmg', label: '暴击伤害', icon: 'tex_icon_status_bjsh.png', value: formatStatNum(cdRaw, '0.0%', '%'), active: isPositiveStat(cdRaw) },
-    { key: 'overlimit', label: '超限强度', icon: 'tex_icon_status_jstk.png', value: formatStatNum(brkIntRaw, '0'), active: isPositiveStat(brkIntRaw) },
-    { key: 'tough', label: '破韧值', icon: 'tex_icon_status_star2.png', value: formatStatNum(toughRaw, '0'), active: isPositiveStat(toughRaw) },
-    { key: 'er', label: '能量回复', icon: 'tex_icon_status_nlhfzf.png', value: formatStatNum(erRaw, '0.0%', '%'), active: isPositiveStat(erRaw) },
-    { key: 'heal', label: '治疗加成', icon: 'tex_icon_status_zhljc.png', value: formatStatNum(healRaw, '0.0%', '%'), active: isPositiveStat(healRaw) },
+    { key: 'hp', label: '生命', icon: 'tex_icon_status_hp.png', value: formatStatNum(hpRaw), active: isPositiveStat(hpRaw) },
+    { key: 'atk', label: '攻击', icon: 'tex_icon_status_atk.png', value: formatStatNum(atkRaw), active: isPositiveStat(atkRaw) },
+    { key: 'def', label: '防御', icon: 'tex_icon_status_def.png', value: formatStatNum(defRaw), active: isPositiveStat(defRaw) },
+    { key: 'dmg', label: '伤害增幅', icon: 'tex_icon_status_zf.png', value: formatStatNum(dmgRaw, '—', '%'), active: isPositiveStat(dmgRaw) },
+    { key: 'crit', label: '暴击率', icon: 'tex_icon_status_bjl.png', value: formatStatNum(crRaw, '—', '%'), active: isPositiveStat(crRaw) },
+    { key: 'cdmg', label: '暴击伤害', icon: 'tex_icon_status_bjsh.png', value: formatStatNum(cdRaw, '—', '%'), active: isPositiveStat(cdRaw) },
+    { key: 'overlimit', label: '超限强度', icon: 'tex_icon_status_jstk.png', value: formatStatNum(brkIntRaw), active: isPositiveStat(brkIntRaw) },
+    { key: 'tough', label: '破韧值', icon: 'tex_icon_status_star2.png', value: formatStatNum(toughRaw), active: isPositiveStat(toughRaw) },
+    { key: 'er', label: '能量回复', icon: 'tex_icon_status_nlhfzf.png', value: formatStatNum(erRaw, '—', '%'), active: isPositiveStat(erRaw) },
+    { key: 'heal', label: '治疗加成', icon: 'tex_icon_status_zhljc.png', value: formatStatNum(healRaw, '—', '%'), active: isPositiveStat(healRaw) },
   ]
 }
 
@@ -181,7 +184,15 @@ export function buildCharacterPanel(uidData, heroId, gameMaps = {}) {
       stars,
       isFiveStar: stars >= 5 || rarityIndex >= 4,
       rarityIndex,
-      rank: Number(found.rank ?? found.cons ?? 0) || 0,
+      rank: Number(found.hero_grade ?? found.cons ?? found.rank ?? 0) || 0,
+      cons: found.hero_grade ?? found.cons ?? null,
+      ascension: found.ascension ?? null,
+      favorability: {
+        level: found.favorability_level ?? null,
+        exp: found.favorability_exp ?? null,
+        fightExp: found.fight_favorability_exp ?? null,
+      },
+      statsObservation: found.stats_observation ?? null,
       element: primaryElement.name,
       elementColor: primaryElement.color,
       elementIcon: primaryElement.icon,
@@ -202,9 +213,9 @@ export function buildCharacterPanel(uidData, heroId, gameMaps = {}) {
     },
     statList,
     stats: {
-      hp: Number(found.hp) || 0,
-      atk: Number(found.atk ?? found.attack) || 0,
-      def: Number(found.def ?? found.defense) || 0,
+      hp: statList[0].value === '—' ? null : Number(found.hp ?? found.stats?.hp),
+      atk: statList[1].value === '—' ? null : Number(found.atk ?? found.attack ?? found.stats?.atk),
+      def: statList[2].value === '—' ? null : Number(found.def ?? found.defense ?? found.stats?.def),
     },
     spirit: gear.spirit,
     equipment: gear.equipment,
