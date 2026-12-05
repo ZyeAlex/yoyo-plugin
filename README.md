@@ -2,7 +2,7 @@
 
 *云崽 QQ 机器人的「蓝色星原：旅谣」插件*
 
-![version](https://img.shields.io/badge/version-0.99--beta.7-blue)
+![version](https://img.shields.io/badge/version-0.99--beta.8-blue)
 ![](https://img.shields.io/badge/插件交流群-991709221-blue)
 [![GitHub stars](https://img.shields.io/github/stars/ZyeAlex/yoyo-plugin?style=flat)](https://github.com/ZyeAlex/yoyo-plugin)
 

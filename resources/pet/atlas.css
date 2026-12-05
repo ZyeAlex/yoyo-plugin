@@ -88,9 +88,15 @@ body.yo-theme-light > .background {
   height: 410px;
   flex-shrink: 0;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
   overflow: visible;
+}
+
+.ap-pet-stage:has(> .ap-pet-orb-fallback) {
+  align-items: center;
+  justify-content: center;
 }
 
 .ap-pet-3d-card {
@@ -98,8 +104,9 @@ body.yo-theme-light > .background {
   transform-style: preserve-3d;
   perspective: 1000px;
   width: 700px;
-  height: 700px;
-  transform: scale(0.56) translateX(-36px) translateY(22px);
+  height: 500px;
+  flex-shrink: 0;
+  transform: scale(0.51) translateX(-56px) translateY(-10px);
   transform-origin: 0% 100%;
   overflow: visible;
 }
@@ -111,10 +118,12 @@ body.yo-theme-light > .background {
   position: absolute;
   right: 50px;
   bottom: 70px;
-  transform: rotateY(-22deg) rotateZ(4deg);
+  top: auto;
+  transform: rotateY(-25deg) rotateZ(5deg);
   z-index: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 18px 38px rgba(15, 37, 71, 0.24);
+  overflow: visible;
 }
 
 .ap-pet-3d-bg img {
@@ -130,7 +139,7 @@ body.yo-theme-light > .background {
   width: 800px;
   bottom: -50px;
   right: -50px;
-  opacity: 0.82;
+  opacity: 0.8;
   pointer-events: none;
 }
 
@@ -138,7 +147,7 @@ body.yo-theme-light > .background {
   position: absolute;
   transform: translateX(-60%) translateZ(300px);
   left: 400px;
-  bottom: 46px;
+  bottom: 50px;
   filter: drop-shadow(0 14px 24px rgba(15, 37, 71, 0.22));
 }
 
